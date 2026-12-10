@@ -161,8 +161,8 @@ await test('open file-only', async (page) => {
   check(!JSON.stringify(await stored(page)).includes(MARK), 'file-only: nothing is written to browser storage, even after edits', 'file data was written to browser storage');
   check(/Unsaved changes/.test(await mainText(page)), 'unsaved changes are flagged', 'no unsaved-changes notice');
   await page.click('button[data-a="vfclose"]');
-  await page.click('button[data-a="vfclose"]');
-  await page.waitForTimeout(200);
+  await Promise.all([page.waitForEvent('load'), page.click('button[data-a="vfclose"]')]);
+  await page.waitForTimeout(300);
   check(!(await pipelineText(page)).includes(MARK) && !JSON.stringify(await stored(page)).includes(MARK), 'Close and forget leaves nothing on the page or in storage', 'data left behind after Close and forget');
   const leak = page.outbound.filter((r) => (r.url + r.body).includes(MARK) || r.method !== 'GET');
   check(!leak.length, 'opening and editing sends nothing off the page', `sent ${leak.map((r) => r.method + ' ' + r.url).join(', ')}`);
@@ -243,6 +243,42 @@ console.log('\n  [signed in: file-only never touches the account]');
   }, ctx);
   await ctx.close();
 }
+
+
+console.log('\n  [your saved copy here is safe around a file visit]');
+await test('stored copy', async (page) => {
+  await page.goto(BASE);
+  await addJob(page, 'Stored Co');
+  await page.waitForTimeout(200);
+  const err = await openFile(page, saved);
+  check(!err, 'the file opens over an existing browser copy', `open failed: ${err}`);
+  await page.evaluate(() => { window.__tail = 1; });
+  await page.click('button[data-a="vfclose"]');
+  await Promise.all([page.waitForEvent('load'), page.click('button[data-a="vfclose"]')]);
+  await page.waitForTimeout(300);
+  check(!(await page.evaluate(() => window.__tail)), 'Close and forget reloads the page, so nothing held in the tab survives', 'the tab kept its memory after Close and forget');
+  const t = await pipelineText(page);
+  check(t.includes('Stored Co') && !t.includes(MARK), 'after closing, the browser’s own saved copy is back, unchanged', 'the saved copy was not restored after closing');
+  await addJob(page, 'After Close Co');
+  await page.waitForTimeout(200);
+  const st = JSON.stringify(await stored(page));
+  check(st.includes('Stored Co') && st.includes('After Close Co'), 'a later edit adds to the saved copy instead of overwriting it', 'the saved copy was overwritten after closing');
+});
+
+console.log('\n  [keep a copy, then keep nothing here]');
+await test('keep then forget', async (page) => {
+  await page.goto(BASE);
+  const err = await openFile(page, saved, PASS, true);
+  check(!err, 'the file opens with "keep a copy" on', `open failed: ${err}`);
+  check(JSON.stringify(await stored(page)).includes(MARK), 'the copy is kept in this browser', 'no copy kept in this browser');
+  await addJob(page, 'Newer Edit Co');
+  await page.waitForTimeout(200);
+  check(/Unsaved changes/.test(await mainText(page)), 'an edit after keeping a copy marks the file out of date', 'the file was not marked out of date');
+  await page.click('button[data-a="vfonly"]');
+  await page.click('button[data-a="vfonly"]');
+  await page.waitForTimeout(300);
+  check(JSON.stringify(await stored(page)).includes('Newer Edit Co'), '"Keep nothing here" refuses while the file is out of date', 'the browser copy was removed while the file was out of date');
+});
 
 console.log('\n  [sample walkthrough]');
 await test('walkthrough', async (page) => {

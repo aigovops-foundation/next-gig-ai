@@ -405,6 +405,8 @@ await test('pick your tools', async (page) => {
   await page.click('button[data-a="suguide"][data-n="Final Round AI"]');
   g = await mainText(page);
   check(/You chose copy and paste for Final Round AI/.test(g) && (await page.locator('button[data-a="sucopy"][data-n="Final Round AI"]').count()) === 0, 'a copy-and-paste service shows its questions without saved answers', 'saved answers were shown for a copy-and-paste service');
+  const fo = await page.evaluate(() => foRequest());
+  check(/Stop and ask me before/.test(fo) && fo.includes('Mercor: ') && fo.includes('me-contract') && /answer this one myself/.test(fo) && !/Teal/.test(fo), 'the request for Fo lists only chosen services, their answers and when to stop', 'the request for Fo is wrong: ' + fo.slice(0, 200));
   check(Object.keys(await stored(page)).length === 0, 'with "Only in my data file", picks and answers stay out of browser storage', 'picks or answers were written to browser storage');
   check(!page.outbound.some((r) => r.body.includes('me-contract')), 'no pick or answer is sent anywhere', 'a request carried a saved answer');
   await go(page, 'data');
@@ -421,6 +423,19 @@ await test('picks travel in the file', async (page) => {
   check(await page.inputValue('input[data-tov="Mercor"][data-k="linkedin"]') === 'https://www.linkedin.com/in/me-contract', 'the per-service answer comes back from the locked file', 'the per-service answer was lost');
   const r = await page.evaluate(() => { const x = fix(JSON.parse('{"tooluse":{"__proto__":{"use":"yes"},"Not a tool":{"use":"yes"},"Simplify":{"use":"maybe","how":"x","ov":{"email":"a@example.com","city":"x","evil":"<img src=x onerror=alert(1)>","phone":7,"location":"Austin"}}}}')); return JSON.stringify(x.tooluse); });
   check(r === '{"Simplify":{"use":"","how":"saved","ov":{"location":"Austin"}}}', 'unknown services, bad values, unknown answer keys and per-service emails are dropped', 'bad tool picks survived: ' + r);
+});
+
+console.log('\n  [Wajo offer on the first screen]');
+await test('wajo offer', async (page) => {
+  await page.goto(BASE);
+  const h = await page.evaluate(() => { const x = document.querySelector('main section'); return x ? x.getAttribute('aria-label') + '|' + x.innerText : ''; });
+  check(h.startsWith('Let Fo do your sign-ups|'), 'the Fo offer is the first thing on Get started', 'the Fo offer is not first: ' + h.slice(0, 60));
+  const ref = await page.evaluate(() => { const a = [...document.querySelectorAll('main section a')].find((x) => /wajo_invite=/.test(x.href)); return a ? a.closest('section').innerText : ''; });
+  if (ref) check(/Disclosure: this is Bob Rapp’s referral link/.test(ref) && /Join without a referral/.test(ref), 'the referral link has its disclosure and a no-referral link beside it', 'the referral link is missing its disclosure or plain link');
+  else check(await page.locator('main a[href="https://wajo.ai"]').count() > 0, 'after the offer ends, only a plain Wajo link shows', 'no Wajo link');
+  await page.click('button[data-a="demostart"]');
+  await go(page, 'start');
+  check(!/Let Fo do your sign-ups/.test(await mainText(page)), 'the Fo offer is hidden in the walkthrough', 'the Fo offer shows in the walkthrough');
 });
 
 await browser.close();

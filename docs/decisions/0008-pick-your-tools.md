@@ -34,6 +34,13 @@ tool's questions (`ASKS`) and pre-fills them from the member's own data. `docs/s
   answer at 300 characters.
 - Nothing is sent to any service. The member still opens each sign-up page and pastes each answer.
 
+- **Optional hand-off to Fo (Bob, Dec 10).** Get started opens with a card for Wajo's assistant Fo.
+  The disclosed referral link (ADR-level honesty rule in `check-app.mjs`) sits beside a plain
+  wajo.ai link. Pick your tools can copy a plain-text request (the services, their answers, and
+  "stop and ask me" for passwords, terms, codes, payment and every submit) to the clipboard. The
+  member pastes it into their own Wajo account. Next Gig never calls Wajo for members, and the
+  Foundation does not run Wajo.
+
 ## Consequences
 
 - Guided sign-up stays copy and paste. There is still no autofill or automation (ADR 0005).

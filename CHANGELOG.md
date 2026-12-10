@@ -7,6 +7,8 @@
   the check-in (#5).
 - An unknown link fragment such as `#constructor` now opens the default view instead of showing
   `[object Object]`, and CI checks the route lookup (#12).
+- README links the claude.ai app directly and SUPPORT.md uses the full issue-chooser link, so both
+  work outside GitHub (#13).
 - New look from the Floot design: off-white page with white cards, compact phone header, a
   light/dark switch, and a phone tab bar with icons. The page can be installed on phones
   (manifest and icons). Optional `mobile/` Capacitor wrapper and a `floot-app/` hosted template

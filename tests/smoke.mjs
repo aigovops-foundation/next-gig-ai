@@ -52,6 +52,23 @@ await test('first visit opens Get started', async (page) => {
   /First, where are you\?/.test(await mainText(page)) ? ok('first visit opens Get started') : bad('first visit did not open Get started');
 });
 
+await test('opening the page contacts no third party', async (page) => {
+  const third = [];
+  page.on('request', (r) => { const u = r.url(); if (!u.startsWith(BASE) && !/^(data|blob):/.test(u)) third.push(u); });
+  for (const v of ['start', 'today', 'pipeline', 'interview', 'profile', 'reflect', 'tools']) { await page.goto(BASE + '#' + v); await page.waitForLoadState('networkidle'); }
+  third.length ? bad(`page load contacted ${[...new Set(third)].join(', ')}`) : ok('opening the page contacts no third party (fonts are built in)');
+});
+
+await test('unknown link fragments fall back', async (page) => {
+  const odd = [];
+  for (const h of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'no-such-view']) {
+    await page.goto(BASE + '#' + h);
+    await page.waitForTimeout(150);
+    if (!/First, where are you\?/.test(await mainText(page))) odd.push(h);
+  }
+  odd.length ? bad(`these fragments did not fall back to Get started: ${odd.join(', ')}`) : ok('unknown link fragments open Get started');
+});
+
 await test('every view renders', async (page) => {
   await page.goto(BASE);
   const views = await page.evaluate(() => [...document.querySelectorAll('#more a, #nav a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)).filter(Boolean));

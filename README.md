@@ -49,7 +49,7 @@ community runs itself:
 | Put it on your phone | Open the Pages copy, then Share > Add to Home Screen (iPhone) or menu > Install app (Android). It opens full screen and keeps data on the phone |
 | Build iOS or Android apps | Optional: see [`mobile/`](mobile/README.md), a Capacitor wrapper of the same file. Build and publish your own copy |
 | Run it offline | Download [`index.html`](index.html) and open it. No install, no build |
-| Use it with Claude | Open the app from its claude.ai link and sign in |
+| Use it with Claude | Open the [app on claude.ai](https://claude.ai/artifact/CDGJ3qaNFpi51WZoGndX3w) and sign in with your Claude account (data is kept in your own Claude account) |
 | Change it | Edit `index.html`, run `node scripts/check-app.mjs`, open a PR |
 
 ## Your data
@@ -68,7 +68,7 @@ assistant only run when you click them inside Claude, and say what they send.
 - `mobile/` — optional Capacitor wrapper for iOS and Android, built from `index.html` (not built or published by the Foundation)
 - `floot-app/` — a template others can deploy for a hosted copy with sign-in, built with Floot and the source of the app's look. The Foundation does not run it; whoever deploys it holds that data
 - `scripts/vendor-lock.json` — version, license and SHA-256 of each library and font inlined in the page
-- `THIRD_PARTY_LICENSES.md` — licenses of PDF.js and mammoth.js
+- `THIRD_PARTY_LICENSES.md` — licenses of PDF.js, mammoth.js and the Lucide icon shapes
 - `SUPPORT.md` — where to get help (it's self-serve)
 - `PRIVACY.md`, `SECURITY.md` — what the app does with your data, and how to report a problem
 - `docs/decisions/` — architecture decision records

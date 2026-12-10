@@ -17,7 +17,8 @@ Fast facts:
 This repo is part of the AiGovOps Foundation work queue. Follow
 [queue/WORK.md](https://github.com/aigovops-foundation/aigovops/blob/main/queue/WORK.md) for every
 ticket labelled `queue`: lock with `in-progress`, branch `<worker>/<unix-time>-issue-<n>`, open one PR
-whose body starts "Fixes aigovops-foundation/next-gig-ai#<n>", post a Receipt, and stop.
+whose body starts "Fixes aigovops-foundation/<issue-repository>#<n>", naming the repository that
+holds the ticket (often `aigovops`, not this one), then post a Receipt and stop.
 
 - Start labels: `ready:lite` (copy, docs, one-file fix), `ready` (a change with a test),
   `ready:ultra` (build, CI, storage, privacy, connectors, unknown root cause; always Devin).

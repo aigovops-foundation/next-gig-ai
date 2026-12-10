@@ -1,4 +1,4 @@
-# ADR 0005: A sandboxed sample walkthrough, and one private store per person
+# ADR 0006: A sandboxed sample walkthrough, and one private store per person
 
 - Status: Proposed
 - Date: 2026-12-10

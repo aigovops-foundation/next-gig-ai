@@ -2,8 +2,15 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Where am I and PRIVACY.md now separate browser storage, Claude account storage and use in a
+  Claude prompt, name the "what's next" copy-to-profile exception, and note that backups include
+  the check-in (#5).
 - An unknown link fragment such as `#constructor` now opens the default view instead of showing
   `[object Object]`, and CI checks the route lookup (#12).
+- NOTICE and THIRD_PARTY_LICENSES.md credit the Lucide icon shapes (ISC, with MIT for
+  Feather-derived icons); LICENSE-DOCS and NOTICE say `floot-app/` and `mobile/` are Apache-2.0 (#14).
+- README links the claude.ai app directly and SUPPORT.md uses the full issue-chooser link, so both
+  work outside GitHub (#13).
 - PDF reader upgraded from PDF.js 2.16.105 to 6.5.438 (legacy build) and Word reader from
   mammoth.js 1.6.0 to 1.13.1, clearing GHSA-wgrm-67xf-hhpq and GHSA-rmjr-87wv-gf87. New
   `scripts/check-advisories.mjs` checks every locked library against OSV in CI and weekly (#8).

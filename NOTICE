@@ -9,6 +9,13 @@ Copyright 2024 Mozilla Foundation) and mammoth.js 1.13.1 (BSD-2-Clause, Copyrigh
 Williamson); see THIRD_PARTY_LICENSES.md. Fonts are served by Google Fonts under the SIL Open Font
 License 1.1.
 
+index.html also draws icon shapes from Lucide (ISC License, Copyright (c) Lucide Icons and
+Contributors; icons derived from Feather are MIT, Copyright (c) 2013-present Cole Bemis); see
+THIRD_PARTY_LICENSES.md.
+
+The optional floot-app/ template and mobile/ wrapper are original code under Apache-2.0. The
+packages they install (for example React, Capacitor, lucide-react) keep their own licenses.
+
 Claude is a trademark of Anthropic, PBC. LinkedIn is a trademark of LinkedIn Corporation. Gmail and
 Google Drive are trademarks of Google LLC. Wajo is a trademark of its owner. Every job board, tool
 and community the app links to is named for the reader's convenience only. Naming one indicates no

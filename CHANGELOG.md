@@ -8,6 +8,11 @@
 - Security fixes from the December 2026 red-team review (see SECURITY.md): escaped and validated
   backup restore, inlined hash-pinned PDF.js and mammoth.js, honest data notices, complete delete,
   disclosed referral link.
+- Fixes from the automated PR review: share links built from the current choices (no employer after
+  opt-out), Buddy Search names never sent to Claude, restore keeps old data if the backup fails to
+  render, delete lists and awaits every cloud doc and reports failures, Google Contacts CSV email
+  parsing, referral link only next to its disclosure, and "this goes to Claude/Wajo" notices on
+  every action that sends text.
 - Simpler navigation, a hired flow, scam checks, tailoring to a posting and Autopilot follow-ups.
 - Foundation repo standards: licenses, code of conduct, security policy, governance, CI with
   SHA-pinned actions, Dependabot, issue and PR templates.

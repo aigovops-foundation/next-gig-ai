@@ -12,7 +12,8 @@ Next Gig is one HTML file (about 2.8 MB, because it carries its PDF and Word rea
 
 | Tab | What you do there |
 |---|---|
-| Start here | A 14-step walkthrough: prepare, run the search, interview, get hired |
+| Where am I | A private check-in on how you're doing, your values and what you want next, with free self-assessments and support lines |
+| Start here | A step-by-step walkthrough: prepare, run the search, interview, get hired |
 | Today | Your plan for the day, with an Autopilot that drafts the next few moves |
 | Load my story | Turn a LinkedIn "Save to PDF" or your resume (PDF or DOCX) into a profile |
 | Buddy search | Match your phone contacts with your LinkedIn connections to find warm intros |

@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- App v7: a new first step, Where am I (private check-in, values, interests, what's next, free
+  self-assessments, American Job Centers and support lines; never sent to Claude or Wajo), and
+  self-organizing wording throughout the app.
 - State the operating model: self-organizing. The Foundation shares the app, resources and code and
   hosts or manages nothing (ADR 0002, README, GOVERNANCE, PRIVACY, new SUPPORT.md).
 - First public cut of Next Gig as an AiGovOps Foundation incubation project.

@@ -21,6 +21,10 @@ you share, and if someone hosts their own copy of the app, ask them how they run
 | From its claude.ai link, signed in | Your own private storage in your Claude account. Only you can see it |
 | As a downloaded file, or from GitHub Pages | Your browser's local storage on that device (`aigovops-nextgig-v1`, `aigovops-nextgig-lib-v1`) |
 
+The **Where am I** check-in (feelings, energy, values, what's next) is never sent to Claude or
+Wajo. It stays on your device, or in your own Claude account if you're signed in. Next Gig is not a
+counsellor; if you're struggling, the support lines in that step are free and confidential.
+
 Buddy search contact lists (phone contacts, LinkedIn Connections.csv) never leave your device.
 
 ## What can leave your device, and only when you click

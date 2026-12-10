@@ -24,11 +24,27 @@ your data in your own Claude account and can use Claude to draft and polish. Ope
 file or from GitHub Pages, it keeps everything in your browser's local storage and gives you
 copy-and-paste prompts instead.
 
+## How it works: self-organizing
+
+The AiGovOps Foundation shares the app, the resources and the source code. That's all. **We don't
+host pods, run sessions, match people, or manage anyone's job hunt.** Each person, pod or
+community runs itself:
+
+- **Use it yourself.** Open the app and go. No sign-up with us, no account, no approval.
+- **Start a pod.** Invite a few people you trust and meet however you like. Your pod sets its own
+  rhythm and rules, and keeps its own records.
+- **Run it for your community.** A meetup, alumni group, union local or library can share the
+  link, or fork the repo and host its own copy (it's one static file). You don't need our
+  permission. Apache-2.0 lets you change and rebrand it, as long as you keep the license notices.
+- **Make it better.** Fixes and ideas come back here as issues and pull requests, so every
+  community benefits.
+
 ## Try it
 
 | You want to... | Do this |
 |---|---|
 | Use it in your browser | Open the [GitHub Pages copy](https://aigovops-foundation.github.io/next-gig-ai/) (data stays in this browser) |
+| Host it for your group | Fork this repo and turn on GitHub Pages, or put `index.html` on any static host |
 | Run it offline | Download [`index.html`](index.html) and open it. No install, no build |
 | Use it with Claude | Open the app from its claude.ai link and sign in |
 | Change it | Edit `index.html`, run `node scripts/check-app.mjs`, open a PR |
@@ -47,6 +63,7 @@ assistant only run when you click them inside Claude, and say what they send.
   Subresource Integrity on any external script, no secrets, no claims the app can't keep
 - `scripts/vendor-lock.json` — version, license and SHA-256 of each library inlined in the page
 - `THIRD_PARTY_LICENSES.md` — licenses of PDF.js and mammoth.js
+- `SUPPORT.md` — where to get help (it's self-serve)
 - `PRIVACY.md`, `SECURITY.md` — what the app does with your data, and how to report a problem
 - `docs/decisions/` — architecture decision records
 - `.github/` — CI, Dependabot, code owners, issue and PR templates
@@ -55,6 +72,11 @@ assistant only run when you click them inside Claude, and say what they send.
 
 GitHub Pages serves the `main` branch from the repo root (`.nojekyll` turns off Jekyll). There is
 no build step: merging to `main` publishes the site.
+
+## Getting help
+
+See [SUPPORT.md](SUPPORT.md). In short: ask your pod or community first, and open an issue here for
+bugs and ideas. There is no help desk and no one at the Foundation is monitoring your job hunt.
 
 ## Contributing
 

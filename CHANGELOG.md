@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- State the operating model: self-organizing. The Foundation shares the app, resources and code and
+  hosts or manages nothing (ADR 0002, README, GOVERNANCE, PRIVACY, new SUPPORT.md).
 - First public cut of Next Gig as an AiGovOps Foundation incubation project.
 - Start here walkthrough (prepare, search, interview, get hired), Today with Autopilot, Load my
   story (LinkedIn PDF, resume PDF/DOCX), Buddy search, Coffee asks, Pod and tool sign-up checklist.

@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Help using the app
+    url: https://github.com/aigovops-foundation/next-gig-ai/blob/main/SUPPORT.md
+    about: Next Gig is self-organizing. Start with your pod or community; there is no help desk.
   - name: Report a security vulnerability
     url: mailto:security@aigovops-foundation.com
     about: Please do not file public issues for unpatched vulnerabilities.

@@ -79,7 +79,7 @@ hit ? bad('possible secret matches ' + hit) : good('no secrets found');
 
 console.log('\n  [repo standards]');
 for (const f of ['README.md', 'LICENSE', 'LICENSE-DOCS', 'NOTICE', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md',
-  'SECURITY.md', 'PRIVACY.md', 'THIRD_PARTY_LICENSES.md', 'GOVERNANCE.md', 'MAINTAINERS.md', 'CHANGELOG.md', '.github/CODEOWNERS']) {
+  'SECURITY.md', 'SUPPORT.md', 'PRIVACY.md', 'THIRD_PARTY_LICENSES.md', 'GOVERNANCE.md', 'MAINTAINERS.md', 'CHANGELOG.md', '.github/CODEOWNERS']) {
   existsSync(join(ROOT, f)) ? good(f) : bad('missing ' + f);
 }
 

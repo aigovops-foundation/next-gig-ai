@@ -4,7 +4,15 @@ Next Gig is built for people in a hard moment. Their data is theirs.
 
 ## What the project collects
 
-Nothing. The AiGovOps Foundation runs no server, analytics or tracking for this app.
+Nothing. The AiGovOps Foundation runs no server, analytics or tracking for this app, and it does
+not host pods or groups. It never receives your job-hunt data.
+
+## Pods and groups
+
+Pods and communities that use Next Gig organize themselves. Whatever you share with your pod
+(progress, notes, contact details) goes only to the people you share it with, through whatever
+channel your pod chose. The Foundation can't see it, store it or delete it. Agree as a pod on what
+you share, and if someone hosts their own copy of the app, ask them how they run it.
 
 ## Where your data lives
 

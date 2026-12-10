@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- NOTICE and THIRD_PARTY_LICENSES.md credit the Lucide icon shapes (ISC, with MIT for
+  Feather-derived icons); LICENSE-DOCS and NOTICE say `floot-app/` and `mobile/` are Apache-2.0 (#14).
 - New look from the Floot design: off-white page with white cards, compact phone header, a
   light/dark switch, and a phone tab bar with icons. The page can be installed on phones
   (manifest and icons). Optional `mobile/` Capacitor wrapper and a `floot-app/` hosted template

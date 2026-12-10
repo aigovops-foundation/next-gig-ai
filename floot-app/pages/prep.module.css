@@ -1,0 +1,54 @@
+.doc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+}
+.muted {
+  color: var(--muted-foreground);
+}
+.add {
+  margin-top: var(--spacing-3);
+  border-top: 1px solid var(--border);
+  padding-top: var(--spacing-3);
+}
+.add summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin-bottom: var(--spacing-2);
+}
+.mt {
+  margin-top: var(--spacing-3);
+}
+.mb {
+  margin-bottom: var(--spacing-4);
+}
+.q {
+  border-top: 1px solid var(--border);
+  padding: var(--spacing-3) 0;
+}
+.q:first-of-type {
+  border-top: 0;
+}
+.a {
+  white-space: pre-wrap;
+  margin: var(--spacing-2) 0;
+  font-size: 0.95rem;
+}
+.gap {
+  color: var(--primary);
+  margin: var(--spacing-2) 0;
+}
+.tall {
+  min-height: 140px;
+}
+.tail {
+  margin-top: var(--spacing-4);
+}
+.fit {
+  font-family: var(--font-family-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin: 0 0 var(--spacing-2);
+}

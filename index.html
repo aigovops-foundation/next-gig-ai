@@ -2,7 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Next Gig">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{const t=localStorage.getItem('ng-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>AIGovOps Next Gig</title>
 <meta name="claude:search" content="Includes an Autopilot that plans the day and drafts messages, and a shareable hired story card. A free job-hunt app for people laid off or reskilling into AI roles. Load your story from a LinkedIn PDF, resume or voice answers, and match phone contacts with LinkedIn connections to find search buddies. A 14-step walkthrough from prep to hire, a pipeline board linked to AI job agents and tools with a sign-up checklist, outreach templates, a LinkedIn profile builder, a 90-day playbook, and an interview-prep agent that drafts answers only from documents the person approves. Signed-in users keep private data; deep blue header with magenta accents, tabs and cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +23,7 @@
    COLOUR oxford blue #0b1f4b band, white panels, magenta #e0115f for what needs you now
    TYPE Red Hat Display + Red Hat Text
    LAYOUT blue band with title and tabs; working view right under it; stacks to one column under 600px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#101528,#e9edf8);--mute:light-dark(#566079,#9ba7c6);--panel:light-dark(#f3f5fa,#0e1a3a);--line:light-dark(#d8deeb,#22335e);--band:#0b1f4b;--acc:light-dark(#d10f58,#ff4f8f);--blue:light-dark(#1d3f8f,#8fb3ff);--ok:light-dark(#11795a,#53d3a5);--card:light-dark(#ffffff,#122149)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f9fd,#070f26);--ink:light-dark(#101528,#e9edf8);--mute:light-dark(#566079,#9ba7c6);--panel:light-dark(#eef2f9,#0e1a3a);--line:light-dark(#d8deeb,#22335e);--band:#0b1f4b;--acc:light-dark(#d10f58,#ff4f8f);--blue:light-dark(#1d3f8f,#8fb3ff);--ok:light-dark(#11795a,#53d3a5);--card:light-dark(#ffffff,#122149)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -24,7 +33,11 @@ h1,h2,h3{font-family:"Red Hat Display","Red Hat Text",system-ui,sans-serif;lette
 h2{font-size:24px;margin-bottom:6px}
 h3{font-size:17px}
 a{color:var(--blue)}
-.top{background:var(--band);color:#fff;padding:22px max(4vw,16px) 0}
+.top{background:var(--band);color:#fff;padding:max(22px,env(safe-area-inset-top)) max(4vw,16px) 0}
+.hdr{display:flex;align-items:center;gap:8px}
+.themebtn{min-height:40px;width:40px;padding:0;justify-content:center;background:transparent;border:1px solid #ffffff40;color:#fff}
+.themebtn:hover{border-color:#fff}
+.themebtn svg{width:18px;height:18px}
 .top .in{max-width:1240px;margin:auto}
 .brand{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
 .brand h1{font-size:clamp(30px,5vw,46px);font-weight:800}
@@ -126,14 +139,14 @@ dialog h2{margin-bottom:14px}
 .sample{font-size:15px;color:var(--mute);margin:-8px 0 16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){#nav,.morerow{display:none!important}.bnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--band);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}.bnav a,.bnav button{color:#dfe6fb;background:none;border:0;text-decoration:none;font-size:13px;min-height:48px;display:grid;place-items:center;text-align:center;padding:2px;border-radius:8px}.bnav [aria-current]{background:#ffffff22;color:#fff;font-weight:700}.sheet{position:fixed;left:0;right:0;bottom:60px;z-index:8;background:var(--band);padding:10px;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.sheet.on{display:grid}.sheet a{color:#fff;text-decoration:none;padding:12px 6px;text-align:center;border-radius:8px;background:#ffffff14;font-size:14px}body{padding-bottom:72px}.grid,.two{grid-template-columns:minmax(0,1fr)}.route,.route.r4{grid-template-columns:minmax(0,1fr);gap:0}.route::before{left:26px;right:auto;top:20px;bottom:20px;width:8px;height:auto;background:linear-gradient(180deg,var(--blue),var(--acc))}.st{display:grid;grid-template-columns:76px minmax(0,1fr);text-align:left;align-items:center;gap:0 12px}.st .dot{margin:6px 0;width:60px;height:60px;font-size:22px}.st span{grid-column:2}.st b{grid-column:2;grid-row:1;align-self:end}.st .dot{grid-row:1/3}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}}
+@media(max-width:600px){#nav,.morerow{display:none!important}.brand p{display:none}.top{padding-bottom:16px}main{padding-top:16px}.bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom,0px)}.bnav a,.bnav button{color:var(--mute);background:none;border:0;text-decoration:none;font-size:12px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:6px 2px;border-radius:0}.bnav svg{width:22px;height:22px}.bnav [aria-current]{color:var(--acc);font-weight:700}.sheet{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:8;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -12px 32px #0b1f4b24;padding:12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sheet.on{display:grid}.sheet a{color:var(--ink);text-decoration:none;padding:12px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px;font-weight:500;min-height:48px}body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}.grid,.two{grid-template-columns:minmax(0,1fr)}.route,.route.r4{grid-template-columns:minmax(0,1fr);gap:0}.route::before{left:26px;right:auto;top:20px;bottom:20px;width:8px;height:auto;background:linear-gradient(180deg,var(--blue),var(--acc))}.st{display:grid;grid-template-columns:76px minmax(0,1fr);text-align:left;align-items:center;gap:0 12px}.st .dot{margin:6px 0;width:60px;height:60px;font-size:22px}.st span{grid-column:2}.st b{grid-column:2;grid-row:1;align-self:end}.st .dot{grid-row:1/3}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <div class="brand">
     <div><h1>Next <b>Gig</b></h1><p>The AIGovOps job-hunt kit: find roles, skill up, build your profile, network, apply, track, and never search alone.</p></div>
-    <div class="priv" id="acct">Free to share.</div>
+    <div class="hdr"><div class="priv" id="acct">Free to share.</div><button class="themebtn" id="themetog" type="button" aria-label="Colour theme: match device" title="Colour theme: match device"></button></div>
   </div>
   <nav id="nav" aria-label="Main sections"></nav><nav class="morerow" id="more" aria-label="More sections"></nav>
 </div></header>
@@ -678,12 +691,20 @@ function restore(txt){const prev=S;try{const o=JSON.parse(txt);if(!o||typeof o!=
 /* ---------- routing & events ---------- */
 let view='today';
 let moreOpen=false;
+// Phone tab-bar icons (Lucide shapes, ISC licence), drawn inline so nothing is fetched.
+const svgI=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO={today:svgI('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>'),pipeline:svgI('<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>'),interview:svgI('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),profile:svgI('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>'),more:svgI('<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>')};
+// Colour theme: match the device, or force light or dark. Kept in this browser only.
+const THEMES=[['','match device',svgI('<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>')],['light','light',svgI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')],['dark','dark',svgI('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>')]];
+function paintTheme(){const cur=document.documentElement.dataset.theme||'',t=THEMES.find(x=>x[0]===cur)||THEMES[0],b=document.getElementById('themetog');if(b){b.innerHTML=t[2];b.setAttribute('aria-label','Colour theme: '+t[1]);b.title='Colour theme: '+t[1]}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#themetog');if(!b)return;const cur=document.documentElement.dataset.theme||'',nx=THEMES[(THEMES.findIndex(x=>x[0]===cur)+1)%THEMES.length][0];if(nx)document.documentElement.dataset.theme=nx;else delete document.documentElement.dataset.theme;try{nx?localStorage.setItem('ng-theme',nx):localStorage.removeItem('ng-theme')}catch(_){}paintTheme()});
+paintTheme();
 function render(){let h=location.hash.slice(1);if(h==='load'||h==='journey')h='start';view=V[h]?h:(S.jobs.length?'today':'start');
 const lab=k=>(VIEWS.find(v=>v[0]===k)||[k,k])[1],inMore=NAVMORE.includes(view);
 $('#nav').innerHTML=NAVMAIN.map(([k,l])=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${l}</a>`).join('')+`<a href="#" id="moretog" role="button" aria-expanded="${moreOpen||inMore}" ${inMore?'aria-current="page"':''}>More${inMore?': '+lab(view):''}</a>`;
 $('#more').className='morerow'+((moreOpen||inMore)?' on':'');$('#more').innerHTML=NAVMORE.map(k=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${lab(k)}</a>`).join('');
-$('#bnav').innerHTML=NAVMAIN.map(([k,l])=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${l}</a>`).join('')+`<button id="sheettog" ${inMore?'aria-current="page"':''} aria-expanded="false">More</button>`;
-$('#sheet').innerHTML=NAVMORE.map(k=>`<a href="#${k}">${lab(k)}</a>`).join('');$('#sheet').classList.remove('on');
+$('#bnav').innerHTML=NAVMAIN.filter(([k])=>k!=='start').map(([k,l])=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${ICO[k]||''}<span>${l}</span></a>`).join('')+`<button id="sheettog" ${inMore||view==='start'?'aria-current="page"':''} aria-expanded="false">${ICO.more}<span>More</span></button>`;
+$('#sheet').innerHTML=['start',...NAVMORE].map(k=>`<a href="#${k}">${lab(k)}</a>`).join('');$('#sheet').classList.remove('on');
 main.innerHTML=V[view]();
 if(view==='profile')renderGen();
 if(view==='load'||view==='buddies'){}
@@ -694,7 +715,7 @@ function renderTpl(){const o=$('#tplout');if(o)o.textContent=fillTpl(+$('#tpl').
 function commit(){save();render()}
 window.addEventListener('hashchange',()=>{render();main.focus({preventScroll:true});window.scrollTo(0,0)});
 
-document.addEventListener('click',e=>{if(e.target.id==='moretog'){e.preventDefault();moreOpen=!moreOpen;$('#more').classList.toggle('on',moreOpen||NAVMORE.includes(view));e.target.setAttribute('aria-expanded',String(moreOpen));return}if(e.target.id==='sheettog'){const sh=$('#sheet');sh.classList.toggle('on');e.target.setAttribute('aria-expanded',String(sh.classList.contains('on')));return}
+document.addEventListener('click',e=>{if(e.target.id==='moretog'){e.preventDefault();moreOpen=!moreOpen;$('#more').classList.toggle('on',moreOpen||NAVMORE.includes(view));e.target.setAttribute('aria-expanded',String(moreOpen));return}const stg=e.target.closest&&e.target.closest('#sheettog');if(stg){const sh=$('#sheet');sh.classList.toggle('on');stg.setAttribute('aria-expanded',String(sh.classList.contains('on')));return}
 const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
 const job=id&&S.jobs.find(j=>j.id===id),con=id&&S.contacts.find(c=>c.id===id);
 switch(a){

@@ -1,0 +1,4 @@
+Thread: a transit route. Every role a member chases travels Saved > Applied > Screen > Interview > Offer, and nobody rides alone. The route (stations on a blue-to-magenta line) is the signature on Today; boards and cards everywhere else.
+Modes: both light and dark. Light is white panels on a cool off-white ground; dark is deep navy.
+Pacing: tight-to-medium. It is a work tool for people in a hard moment: calm, direct, encouraging. Short labels, one clear next action per panel.
+Character: oxford blue band (#0b1f4b) across the top with the title and tabs; panels with a 1px cool border and 14px radius, no heavy shadows. Magenta (#e0115f) is the single signal colour, used only for what needs the member now (overdue follow-ups, the primary action). Green only for done. Red Hat Display for headings (heavy, tight tracking), Red Hat Text for body at 16px. Phone first: bottom tab bar under 760px, large tap targets (40px+), one column.

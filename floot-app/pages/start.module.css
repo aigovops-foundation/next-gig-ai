@@ -1,0 +1,96 @@
+.first {
+  margin-bottom: var(--spacing-4);
+}
+.mt {
+  margin-top: var(--spacing-3);
+}
+.progress {
+  display: flex;
+  gap: var(--spacing-6);
+  align-items: center;
+  margin-bottom: var(--spacing-4);
+}
+.ring {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) calc(var(--p) * 1%), var(--border) 0);
+  flex: none;
+}
+.ring b {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--surface);
+  font: 800 1.5rem var(--font-family-display);
+}
+.h3 {
+  font-family: var(--font-family-display);
+  margin: 0 0 4px;
+}
+.jump {
+  color: var(--secondary);
+  font-weight: 700;
+}
+.phase {
+  margin-bottom: var(--spacing-6);
+  scroll-margin-top: var(--spacing-4);
+}
+.ph {
+  font-family: var(--font-family-display);
+  font-size: 1.3rem;
+  margin: 0 0 var(--spacing-2);
+}
+.step {
+  border-top: 1px solid var(--border);
+  padding: var(--spacing-3) 0;
+}
+.step:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.d {
+  margin: 2px 0 var(--spacing-2) 34px;
+  font-size: 0.95rem;
+}
+.d a {
+  color: var(--secondary);
+  font-weight: 700;
+}
+.ex {
+  margin: 0 0 0 34px;
+  gap: var(--spacing-2) var(--spacing-4);
+}
+.exP {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted-foreground);
+}
+.exP b {
+  color: var(--foreground);
+}
+.path {
+  margin-bottom: var(--spacing-3);
+}
+@media (max-width: 600px) {
+  .progress {
+    gap: var(--spacing-4);
+  }
+  .ring {
+    width: 80px;
+    height: 80px;
+  }
+  .ring b {
+    width: 60px;
+    height: 60px;
+    font-size: 1.1rem;
+  }
+  .d,
+  .ex {
+    margin-left: 0;
+  }
+}

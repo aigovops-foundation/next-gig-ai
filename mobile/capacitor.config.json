@@ -1,0 +1,8 @@
+{
+  "appId": "org.example.nextgig",
+  "appName": "Next Gig",
+  "webDir": "www",
+  "backgroundColor": "#0b1f4b",
+  "ios": { "contentInset": "never" },
+  "android": { "allowMixedContent": false }
+}

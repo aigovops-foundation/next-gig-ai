@@ -1,0 +1,30 @@
+.list {
+  display: grid;
+  gap: var(--spacing-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  color: var(--foreground);
+  text-decoration: none;
+  min-height: 64px;
+}
+.item:hover {
+  border-color: var(--secondary);
+}
+.item b {
+  display: block;
+  font-family: var(--font-family-display);
+}
+.item small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.86rem;
+}

@@ -23,8 +23,9 @@ real, public background facts and make no claims about job outcomes.
   Claude account.
 - Your own entries are put to one side when it starts, and come back exactly as they were when you
   press **Exit and remove the sample**, **Finish**, or reload the page.
-- Anything that would act on your real data or the outside world is off while it runs: delete,
-  restore, backups, file uploads, Gmail and Drive search, Hand to Wajo, and sharing.
+- Anything that would act on your real data or the outside world is off while it runs: Claude
+  features (Autopilot, interview agent, tailoring, reading a resume), voice mode, delete, restore,
+  backups, file uploads, Gmail and Drive search, Hand to Wajo, and sharing.
 
 `tests/privacy.mjs` checks each of these on every pull request.
 

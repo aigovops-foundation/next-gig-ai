@@ -15,11 +15,13 @@ signed in, so two people signed in on one browser could see each other's contact
 
 - The sample walkthrough follows a made-up person (Jordan) and runs in memory only. While it runs,
   the member's own state, library and buddy lists are held aside unchanged; every save path writes
-  nothing; delete, restore, backups, uploads, Gmail and Drive search, Wajo and sharing are blocked.
+  nothing; Claude features, voice, delete, restore, backups, uploads, Gmail and Drive search, Wajo
+  and sharing are blocked, so no Claude reply can land after exit and be saved over real data.
   Exit, Finish or a reload removes it. "Load sample data" is removed.
 - Signed in, each person's data lives only under their own `data/users/<id>/`, which the platform
   keeps private even from the publisher. Buddy lists, which never leave the browser, use a key per
-  login when signed in.
+  login when signed in. Delete and Remove from this browser clear only the device data and the
+  current login's own list, never another login's.
 - `tests/privacy.mjs` checks these promises in CI.
 
 ## Consequences

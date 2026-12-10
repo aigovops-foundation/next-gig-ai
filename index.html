@@ -312,7 +312,7 @@ let storeOk=true,mode='local',DOC=null,DBC=null,ME=null,LIB=[];
 try{LIB=cleanLib(JSON.parse(localStorage.getItem(LIBKEY)||'[]'))}catch(e){LIB=[]}
 let wBusy=false,wAgain=false,stT;
 async function cloudWrite(){if(wBusy){wAgain=true;return}wBusy=true;try{await DOC.set({json:JSON.stringify(realS()),at:Date.now()});storeOk=true}catch(e){storeOk=false;toast('Could not save to your account. Copy a backup.')}wBusy=false;if(wAgain){wAgain=false;cloudWrite()}}
-function save(){if(DEMO)return;if(S.log.length>400)S.log=S.log.slice(-400);if(mode==='cloud'){clearTimeout(stT);stT=setTimeout(cloudWrite,500);return}try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch(e){storeOk=false}}
+function save(){if(DEMO)return;if(S.log.length>400)S.log=S.log.slice(-400);if(mode==='cloud'){clearTimeout(stT);stT=setTimeout(()=>{stT=null;cloudWrite()},500);return}try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch(e){storeOk=false}}
 function libSave(it){if(DEMO)return;if(mode==='cloud'){DBC.doc('lib_'+it.id).set({json:JSON.stringify(it)}).catch(()=>toast('Could not save that document'));return}try{localStorage.setItem(LIBKEY,JSON.stringify(LIB))}catch(e){toast('This browser is out of room for documents')}}
 function libDel(id){if(DEMO)return;if(mode==='cloud'){DBC.doc('lib_'+id).delete().catch(()=>{});return}try{localStorage.setItem(LIBKEY,JSON.stringify(LIB))}catch(e){}}
 const caps={};function cap(n){if(!(n in caps))caps[n]=(window.claude&&window.claude.use)?Promise.race([Promise.resolve(window.claude.use(n)).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),15000))]):Promise.resolve(null);return caps[n]}
@@ -336,26 +336,26 @@ const TOUR=[
 {go:'start',t:'Load my story',d:'Jordan dropped in a resume and the app filled in the profile, which Jordan then checked line by line. Uploads and Gmail or Drive search are off in the walkthrough; use them in your own copy.'},
 {go:'today',t:'Today',d:'Today lists what is due: follow-ups, people to thank and this week’s goals. Try +1 on a goal. Nothing you do here is saved.'},
 {go:'pipeline',t:'Pipeline',d:'Seven roles, from Saved to Closed. Move a card with the arrows. Northwind AI, where a former teammate referred Jordan, has made an offer.'},
-{go:'interview',t:'Prep',d:'The interview agent writes questions and draft answers only from the documents Jordan ticked, here a sample resume. Answers worth keeping go to the answer bank.'},
+{go:'interview',t:'Prep',d:'In your own copy, the interview agent writes questions and draft answers only from the documents you tick, here a sample resume. Answers worth keeping go to the answer bank. Claude features are off in the walkthrough.'},
 {go:'coffee',t:'Coffee asks',d:'Ten minutes of wisdom for a coffee. Grace said yes and shared one piece of advice. Sam is next on the list.'},
 {go:'pipeline',t:'Hired',d:'Tap Mark hired on the Northwind AI card, or press Next and the walkthrough does it for you.',hire:1},
 {go:'pod',t:'Give back',d:'Jordan thanks the pod and stays 30 days as a referrer. Sharing the story and the Hired card are off here, because Jordan is not a real person and this is not a real result.'}];
-const DEMO_BLOCK={export:1,copyjson:1,copycsv:1,importtxt:1,clear:1,wipelocal:1,pulllocal:1,storyshare:1,card:1,copystory:1,cfpost:1,cfwajo:1,auwajo:1,find:1};
-const DEMO_OFF='That is off in the sample walkthrough. Exit it to use your own data.';
+const DEMO_BLOCK={auto:1,runiv:1,fbiv:1,tailor:1,importfound:1,applyparse:1,voice:1,export:1,copyjson:1,copycsv:1,importtxt:1,clear:1,wipelocal:1,pulllocal:1,storyshare:1,card:1,copystory:1,cfpost:1,cfwajo:1,auwajo:1,find:1};
+const DEMO_OFF='That is off in the sample walkthrough: it saves nothing and sends nothing to Claude or anyone else. Exit it to use your own data.';
 const DEMO_CV='Jordan (sample person, not real)\nSenior engineering manager, cloud platforms and developer tools, 14 years.\n- Led a 40-person platform team through a cloud migration.\n- Cut release time from two days to four hours.\n- Shipped an internal LLM assistant used by 2,000 engineers.\nSkills: Python, LLM apps, RAG, evaluation, agent frameworks.\nCertification: AWS Certified AI Practitioner.';
 function demoState(){const d=fix(sample()),t=today();d.sample=false;
 d.reflect=Object.assign(d.reflect,{checks:[{id:uid(),d:addDays(t,-14),feel:2,energy:2,runway:'7',note:'Two weeks since the layoff. Angry, then tired.'},{id:uid(),d:t,feel:4,energy:4,runway:'6',note:'A plan and a pod help.'}],values:RVALS.slice(0,3),best:'Getting the first customer team live on the LLM assistant.',more:'Working with customers',done:'Status reporting',next:'Next I want to put AI to work alongside customer teams, remote or in Seattle, because I do my best work close to real users.'});
 const nw=d.jobs.find(j=>j.company==='Northwind AI');if(nw){nw.stage='Offer';nw.nextNote='Offer call: check Levels.fyi, set a floor, counter once';nw.notes='Panel went well. Offer came in at the top of the posted range.'}
 d.bank=[{q:'Tell me about a time you rolled out AI to a skeptical team.',a:'Our 2,000-engineer assistant started with one team. I set an evaluation bar with them, shipped weekly and showed the numbers.',d:addDays(t,-4)}];
 return d}
-function enterDemo(){if(DEMO)return;if(mode==='cloud'&&stT){clearTimeout(stT);cloudWrite()}
-REAL=S;REAL_LIB=LIB;REAL_BUD=BUD;S=demoState();LIB=[{id:uid(),name:'Jordan resume (sample)',text:DEMO_CV,ok:true,d:today()}];BUD={ph:[],li:[],at:0};DEMO={i:0}}
-function exitDemo(){if(!DEMO)return;S=REAL;LIB=REAL_LIB;BUD=REAL_BUD;DEMO=null;REAL=REAL_LIB=REAL_BUD=null;if(location.hash==='#start')render();else location.hash='start';toast('Sample removed. You are back to your own data.')}
+function enterDemo(){if(DEMO)return true;if(autoBusy||ivBusy||tailBusy||parseBusy||findBusy){toast('Wait for the Claude step that is running to finish, then start the walkthrough.');return false}if(mode==='cloud'&&stT){clearTimeout(stT);stT=null;cloudWrite()}
+REAL=S;REAL_LIB=LIB;REAL_BUD=BUD;S=demoState();LIB=[{id:uid(),name:'Jordan resume (sample)',text:DEMO_CV,ok:true,d:today()}];BUD={ph:[],li:[],at:0};PARSE=null;FOUND=null;DEMO={i:0};return true}
+function exitDemo(){if(!DEMO)return;PARSE=null;FOUND=null;S=REAL;LIB=REAL_LIB;BUD=REAL_BUD;DEMO=null;REAL=REAL_LIB=REAL_BUD=null;if(location.hash==='#start')render();else location.hash='start';toast('Sample removed. You are back to your own data.')}
 function tourGo(){const g=TOUR[DEMO.i].go;if(location.hash.slice(1)===g){render();window.scrollTo(0,0)}else location.hash=g}
 function demoBar(){if(!DEMO)return'';let st=TOUR[DEMO.i];if(st.hire&&view===(TOUR[DEMO.i+1]||{}).go&&S.jobs.some(j=>j.hired)){DEMO.i++;st=TOUR[DEMO.i]}
 const n=TOUR.length,i=DEMO.i,here=view===st.go;
 return`<section class="panel" role="region" aria-label="Sample walkthrough" style="margin-bottom:16px;border:2px solid var(--acc)"><p class="small" style="margin:0"><b>Sample walkthrough.</b> Jordan is a made-up job seeker, and these are made-up entries. Nothing you do here is saved, and your own data is set aside untouched until you exit.</p>${here?`<h3 style="margin:8px 0 4px">Step ${i+1} of ${n}: ${esc(st.t)}</h3><p style="margin:0 0 10px">${esc(st.d)}</p>`:`<p style="margin:8px 0 10px">You stepped off the tour. Step ${i+1} of ${n} is ${esc(st.t)}.</p>`}<div class="row">${here?`<button class="mini" data-a="tourback" ${i?'':'disabled'}>Back</button><button class="mini pri" data-a="tournext">${i===n-1?'Finish and remove the sample':'Next'}</button>`:`<button class="mini pri" data-a="tourgo">Back to step ${i+1}</button>`}<button class="mini ghost" data-a="demoexit">Exit and remove the sample</button></div></section>`}
-function demoRoute(){if(location.hash==='#demo'){enterDemo();DEMO.i=0;history.replaceState(null,'','#'+TOUR[0].go)}}
+function demoRoute(){if(location.hash==='#demo'&&enterDemo()){DEMO.i=0;history.replaceState(null,'','#'+TOUR[0].go)}}
 window.addEventListener('hashchange',demoRoute);
 queueMicrotask(()=>{if(location.hash==='#demo'){demoRoute();render()}});
 
@@ -619,7 +619,9 @@ dlg.addEventListener('close',()=>{if(VO){micStop();stopSay();voiceSave();save();
 // Buddy lists stay in this browser. Signed out they use BK; signed in, a key per login (BKA), so two people
 // who sign in on one browser never see each other's lists.
 const BK='aigovops-nextgig-buddies-v1';let BKA=BK;
-const ngKeys=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('aigovops-nextgig'))}catch(e){return[]}};
+// The keys Delete and Remove from this browser clear: device data, plus this login's own buddy list.
+// Another login's buddy list (BK+'-u'+hash) on a shared browser is never touched.
+const ngKeys=()=>[...new Set([KEY,LIBKEY,BK,BKA])];
 function loadBud(k){let B={ph:[],li:[],at:0};try{B=Object.assign(B,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){}
 if(!Array.isArray(B.ph))B.ph=[];if(!Array.isArray(B.li))B.li=[];
 if(B.at&&Date.now()-B.at>30*864e5){B={ph:[],li:[],at:0};try{localStorage.removeItem(k)}catch(e){}}
@@ -834,7 +836,7 @@ document.addEventListener('click',e=>{if(e.target.id==='moretog'){e.preventDefau
 const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;if(DEMO&&DEMO_BLOCK[a]){toast(DEMO_OFF);return}
 const job=id&&S.jobs.find(j=>j.id===id),con=id&&S.contacts.find(c=>c.id===id);
 switch(a){
-case'demostart':enterDemo();DEMO.i=0;tourGo();toast('Sample walkthrough. Your own data is set aside, untouched.');break;
+case'demostart':if(!enterDemo())break;DEMO.i=0;tourGo();toast('Sample walkthrough. Your own data is set aside, untouched.');break;
 case'tournext':if(DEMO){if(DEMO.i>=TOUR.length-1){exitDemo();break}if(TOUR[DEMO.i].hire){const j=S.jobs.find(x=>x.company==='Northwind AI');if(j&&!j.hired){j.hired=today();S.story=Object.assign({tone:'grateful',showCo:false,showName:false,how:''},S.story||{},{role:j.role,company:j.company})}}DEMO.i++;tourGo()}break;
 case'tourback':if(DEMO&&DEMO.i>0){DEMO.i--;tourGo()}break;
 case'tourgo':if(DEMO)tourGo();break;

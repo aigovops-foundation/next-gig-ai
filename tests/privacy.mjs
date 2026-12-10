@@ -153,6 +153,13 @@ console.log('\n  [two people, one browser]');
   check(!(await mainText(ctx2page)).includes(MARK), 'bob, signed in on the same browser, does not see alice’s contacts', 'bob can see alice’s contacts');
   const log = await ctx2page.evaluate(() => window.__dbLog);
   check(log.every(([, p]) => p.startsWith('data/users/bob')), 'bob’s session only touches data/users/bob/', 'bob’s session touched another path');
+  const aliceKey = (keys) => keys.filter((k) => /^aigovops-nextgig-buddies-v1-u/.test(k)).length;
+  const before = aliceKey(await ctx2page.evaluate(() => Object.keys(localStorage)));
+  await ctx2page.evaluate(() => { location.hash = 'data'; });
+  await ctx2page.waitForTimeout(150);
+  await ctx2page.click('[data-a="clear"]'); await ctx2page.click('[data-a="clear"]');
+  await ctx2page.waitForTimeout(400);
+  check(before === 1 && aliceKey(await ctx2page.evaluate(() => Object.keys(localStorage))) === 1, 'bob’s Delete all my data leaves alice’s buddy list alone', 'bob’s delete removed alice’s buddy list');
   if (ctx2page.errors.length) bad('page errors: ' + ctx2page.errors.join(' | '));
   await ctx.close();
 }
@@ -175,6 +182,11 @@ await test('walkthrough signed out', async (page) => {
     await page.click('[data-a="tournext"]');
     await page.waitForTimeout(200);
   }
+  await go(page, 'today');
+  await page.click('[data-a="auto"]').catch(() => {});
+  await page.waitForTimeout(150);
+  check(/off in the sample walkthrough/.test(await page.textContent('#toast')), 'Claude features (Autopilot) are off in the walkthrough', 'Autopilot ran in the walkthrough');
+  await go(page, 'pod');
   check(/Hired|hired/.test(await mainText(page)) && /Step 8 of 8/.test(await mainText(page)), 'walkthrough reaches the hired step', 'walkthrough did not reach the hired step');
   check(JSON.stringify(await stored(page)) === JSON.stringify(before), 'walkthrough wrote nothing to browser storage', 'walkthrough changed browser storage');
   // Blocked: delete, restore, backup, sharing.
@@ -214,6 +226,16 @@ await test('walkthrough signed out', async (page) => {
     const sets = log.filter(([k]) => k === 'set');
     check(!sets.some(([, , v]) => SAMPLE.test(v)), 'no sample entry was written to the account', 'sample entries written to the account');
     check(sets.some(([, , v]) => v.includes(MARK)), 'the save pending before the walkthrough still reached the account', 'the pending save was lost');
+    // A save that already finished must not be written again when the walkthrough starts:
+    // that would overwrite newer data from another device.
+    await page.click('[data-a="demoexit"]');
+    await addJob(page, MARK + ' Second');
+    await page.waitForTimeout(1200);
+    const n = await page.evaluate(() => window.__dbLog.filter(([k]) => k === 'set').length);
+    await go(page, 'start');
+    await page.click('[data-a="demostart"]');
+    await page.waitForTimeout(800);
+    check(await page.evaluate((m) => window.__dbLog.filter(([k]) => k === 'set').length === m, n), 'starting the walkthrough re-writes nothing already saved', 'starting the walkthrough re-wrote the account');
     await page.click('[data-a="demoexit"]');
     await page.waitForTimeout(200);
     await go(page, 'pipeline');

@@ -87,6 +87,7 @@ analytics or other third parties.
 
 ## Deleting your data
 
-Use **Delete all my data** in the app (it removes your saved state, your story library and every
-Next Gig key in this browser, and your cloud copy when signed in), or clear the site's storage in your browser. Backups you export are
+Use **Delete all my data** in the app (it removes your saved state, your story library and your
+Buddy search lists from this browser, and your cloud copy when signed in; another person's
+signed-in Buddy search list on the same browser is left alone), or clear the site's storage in your browser. Backups you export are
 files you control; delete them like any other file.

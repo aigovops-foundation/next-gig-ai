@@ -82,6 +82,24 @@ await test('every view renders', async (page) => {
   empty.length ? bad(`views with no content: ${empty.join(', ')}`) : ok(`${new Set(views).size} views render`);
 });
 
+await test('guided sign-up reflects the audited questions', async (page) => {
+  await page.goto(BASE + '#tools');
+  const expected = [
+    ['LinkedIn', ['Email (your own)']],
+    ['Simplify', ['Full name', 'Email (your own)']],
+    ['Mercor', ['Email (your own)', 'Full name', 'LinkedIn profile link', 'Resume file', 'Work authorization', 'Phone']],
+  ];
+  for (const [tool, labels] of expected) {
+    await page.locator(`button[data-a="suguide"][data-n="${tool}"]`).click();
+    const shown = await page.locator('.out .list li b').allTextContents();
+    if (JSON.stringify(shown) !== JSON.stringify(labels)) bad(`${tool} sign-up questions: ${shown.join(', ')}`);
+    else ok(`${tool} guided sign-up questions match the audit order`);
+  }
+  const jackGuide = page.locator('button[data-a="suguide"][data-n="Jack & Jill"]');
+  if (await jackGuide.count()) bad('Jack & Jill shows a guide even though sign-up is OAuth only');
+  else ok('OAuth-only Jack & Jill does not show a copyable checklist');
+});
+
 await test('a job survives a reload', async (page) => {
   await page.goto(BASE + '#pipeline');
   await page.click('[data-a="addjob"]');

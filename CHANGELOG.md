@@ -11,6 +11,9 @@
   Feather-derived icons); LICENSE-DOCS and NOTICE say `floot-app/` and `mobile/` are Apache-2.0 (#14).
 - README links the claude.ai app directly and SUPPORT.md uses the full issue-chooser link, so both
   work outside GitHub (#13).
+- CI runs browser smoke tests (first visit, every view, job persistence, synthetic PDF and Word
+  import with no off-origin requests, Delete all my data) and checks the mobile copy step; the
+  mobile README runs `copy-web` before `cap add` (#10).
 - PDF reader upgraded from PDF.js 2.16.105 to 6.5.438 (legacy build) and Word reader from
   mammoth.js 1.6.0 to 1.13.1, clearing GHSA-wgrm-67xf-hhpq and GHSA-rmjr-87wv-gf87. New
   `scripts/check-advisories.mjs` checks every locked library against OSV in CI and weekly (#8).

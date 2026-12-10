@@ -27,6 +27,16 @@ any static server. Then run the same check CI runs:
 node scripts/check-app.mjs
 ```
 
+CI also runs browser smoke tests on synthetic data (first visit, every view, a job surviving a
+reload, PDF and Word import, Delete all my data) and a check of the mobile wrapper. To run them:
+
+```sh
+cd tests && npm ci && npx playwright install chromium && node smoke.mjs
+node scripts/check-mobile.mjs
+```
+
+Test fixtures in `tests/fixtures/` are synthetic. Never commit a real resume or contact list.
+
 ## House rules for the app
 
 - Treat every imported file and every stored value as untrusted. Render it as text

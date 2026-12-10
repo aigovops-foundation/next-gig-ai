@@ -69,6 +69,7 @@ assistant only run when you click them inside Claude, and say what they send.
 - `floot-app/` — a template others can deploy for a hosted copy with sign-in, built with Floot and the source of the app's look. The Foundation does not run it; whoever deploys it holds that data
 - `scripts/vendor-lock.json` — version, license and SHA-256 of each library and font inlined in the page
 - `scripts/check-advisories.mjs` — asks OSV about known vulnerabilities in those library versions (CI, weekly)
+- `tests/` — browser smoke tests with synthetic fixtures; `scripts/check-mobile.mjs` checks the `mobile/` copy step
 - `THIRD_PARTY_LICENSES.md` — licenses of PDF.js, mammoth.js and the Lucide icon shapes
 - `SUPPORT.md` — where to get help (it's self-serve)
 - `PRIVACY.md`, `SECURITY.md` — what the app does with your data, and how to report a problem

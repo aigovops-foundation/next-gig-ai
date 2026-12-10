@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- An unknown link fragment such as `#constructor` now opens the default view instead of showing
+  `[object Object]`, and CI checks the route lookup (#12).
 - Voice mode says which service turns speech into text, and that typing works instead;
   PRIVACY.md lists voice processing (#6).
 - New look from the Floot design: off-white page with white cards, compact phone header, a

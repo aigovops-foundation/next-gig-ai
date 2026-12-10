@@ -835,7 +835,14 @@ function restore(txt){const prev=S;try{const o=JSON.parse(txt);if(!o||typeof o!=
    test-rendered before anything is replaced. ADR 0007. tests/datafile.mjs checks all of this. */
 const VF_ITER=600000,VF_MIN=10,VF_MAX=80e6,VF_TAG='next-gig-data-file';
 let FILE=null; // {key,salt,name,dirty,keep,src}
-function vfOffer(){if(FILE||DEMO)return false;try{if(localStorage.getItem(SKIPKEY))return false}catch(e){}const R=S;return !R.jobs.length&&!R.contacts.length&&!R.profile.name&&!R.profile.target&&!(R.reflect&&R.reflect.checks.length)&&!LIB.length}
+function ngEmpty(){const R=S,P=R.profile,b=blank().profile,txt=o=>Object.values(o||{}).some(v=>typeof v==='string'?v.trim():v&&typeof v==='object'?Object.keys(v).length:!!v);
+if(['jobs','contacts','skills','wins','log','bank','iv','mentors'].some(k=>(R[k]||[]).length))return false;
+if(Object.keys(P).some(k=>!['name','email'].includes(k)&&String(P[k]||'').trim()&&P[k]!==b[k]))return false;
+if(txt(R.kit)||txt(R.signups)||txt(R.journey)||txt(R.plan)||txt(R.story)||(R.tooluse&&Object.keys(R.tooluse).length))return false;
+const F=R.reflect||{};if((F.checks||[]).length||(F.values||[]).length||(F.likes||[]).length||['best','more','done','next'].some(k=>String(F[k]||'').trim()))return false;
+if(R.pod&&(R.pod.name||(R.pod.members||[]).length||(R.pod.checkins||[]).length))return false;if(R.coffee&&(R.coffee.q||R.coffee.spot))return false;
+if(LIB.length||(BUD&&((BUD.ph||[]).length||(BUD.li||[]).length)))return false;return true}
+function vfOffer(){if(FILE||DEMO)return false;try{if(localStorage.getItem(SKIPKEY))return false}catch(e){}return ngEmpty()}
 const fileOnly=()=>!!(FILE&&!FILE.keep);
 function fileDirty(){if(!FILE)return;FILE.dirty=true;const n=document.getElementById('fbstate');if(n)n.textContent='Unsaved changes: save your file before you close this page.'}
 const b64e=u=>{const a=new Uint8Array(u);let t='';for(let i=0;i<a.length;i+=32768)t+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(t)};
@@ -869,10 +876,10 @@ ${first?`<fieldset style="border:0;padding:0;margin:8px 0"><legend class="small"
 <label class="chk"><input type="checkbox" id="vf-ack" required><span>I understand: my passphrase is not stored anywhere and can’t be recovered. If I lose it, my data file is gone for good.</span></label>
 <p class="small" id="vf-err" role="alert" style="color:var(--acc)"></p><div class="row"><button class="pri" type="submit">${first?'Create my data file':'Lock and save'}</button><button type="button" id="vf-x">${first?'Not now':'Cancel'}</button></div></form>`;dlg.showModal();
 $('#vf-x').onclick=()=>dlg.close();$('#vfs').onsubmit=async e=>{e.preventDefault();const p1=$('#vf-p1').value,p2=$('#vf-p2').value,er=$('#vf-err');if(p1.length<VF_MIN){er.textContent='Use at least '+VF_MIN+' characters.';return}if(p1!==p2){er.textContent='The two passphrases do not match.';return}if(!$('#vf-ack').checked){er.textContent='Please tick the box to confirm you understand the passphrase can’t be recovered.';return}
-const only=first&&(document.querySelector('input[name="vf-where"]:checked')||{}).value==='file';er.textContent='Locking…';const salt=crypto.getRandomValues(new Uint8Array(16));let key;try{key=await vfKey(p1,salt,VF_ITER)}catch(x){er.textContent='This browser cannot lock files.';return}$('#vf-p1').value=$('#vf-p2').value='';dlg.close();
+const wantOnly=first&&(document.querySelector('input[name="vf-where"]:checked')||{}).value==='file',only=wantOnly&&ngEmpty();er.textContent='Locking…';const salt=crypto.getRandomValues(new Uint8Array(16));let key;try{key=await vfKey(p1,salt,VF_ITER)}catch(x){er.textContent='This browser cannot lock files.';return}$('#vf-p1').value=$('#vf-p2').value='';dlg.close();
 if(first){FILE={key,salt,name:'',dirty:false,keep:!only,src:only?'new':'save'};location.hash='setup'}
 if(only){try{for(const k of ngKeys())localStorage.removeItem(k)}catch(x){}}
-vfWrite(key,salt)}}
+vfWrite(key,salt);if(wantOnly&&!only)toast('You already had data here, so it was kept. Once your file is saved, use “Keep nothing here” under Your data.')}}
 
 function vfOpenDialog(){lastFocus=document.activeElement;
 dlg.innerHTML=`<form id="vfo"><h2 id="dlgt">Open my data file</h2><p class="small">Pick your <b>.nextgig</b> file and enter its passphrase. Everything loads on this device only; the file is never uploaded.</p><label>Data file<input id="vf-f" type="file" accept=".nextgig,application/octet-stream,application/json" required></label><label>Passphrase<input id="vf-p" type="password" autocomplete="current-password" required></label><label class="chk"><input type="checkbox" id="vf-keep"><span>Also keep a copy ${mode==='cloud'?'in my Claude login':'in this browser'}. Leave this off on a shared computer: then nothing stays here when you close the page.</span></label><p class="note">What is on this page now is replaced by the file${mode==='cloud'||localStorage.getItem(KEY)?', for this visit. Your saved copy here is not changed unless you tick the box above':''}.</p><p class="small" id="vf-err" role="alert" style="color:var(--acc)"></p><div class="row"><button class="pri" type="submit">Open</button><button type="button" id="vf-x">Cancel</button></div></form>`;dlg.showModal();

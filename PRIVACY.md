@@ -55,6 +55,12 @@ The passphrase itself is never stored or sent anywhere, in the file, the
 browser or the account: it is used only on your device to lock and unlock the file, so it cannot be
 recovered or reset. On a first visit, Get started offers to create the file before anything else; if
 you press Skip, the app remembers only that choice (`aigovops-nextgig-nofile`) in that browser.
+**Pick your tools** saves which services you use, how you want to answer each one, and any
+answer you set for one service only. These are kept with the rest of your data, so with a file-only
+data file they live only in the locked file. Next Gig never sends them to any service, never asks
+for or keeps passwords, and always uses your own email. **Copy a sign-up request for Fo**
+puts your chosen services and answers on your clipboard only. If you paste it into your own Wajo
+chat, Wajo holds it under Wajo's terms. See ADR 0008.
 A wrong passphrase, or a file that was changed, loads nothing. Contents are checked the same way as a
 restored backup before anything is replaced. `tests/datafile.mjs` checks all of this on every pull
 request. See ADR 0007.

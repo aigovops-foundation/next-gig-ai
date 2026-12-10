@@ -739,7 +739,7 @@ const THEMES=[['','match device',svgI('<rect x="2" y="3" width="20" height="14" 
 function paintTheme(){const cur=document.documentElement.dataset.theme||'',t=THEMES.find(x=>x[0]===cur)||THEMES[0],b=document.getElementById('themetog');if(b){b.innerHTML=t[2];b.setAttribute('aria-label','Colour theme: '+t[1]);b.title='Colour theme: '+t[1]}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#themetog');if(!b)return;const cur=document.documentElement.dataset.theme||'',nx=THEMES[(THEMES.findIndex(x=>x[0]===cur)+1)%THEMES.length][0];if(nx)document.documentElement.dataset.theme=nx;else delete document.documentElement.dataset.theme;try{nx?localStorage.setItem('ng-theme',nx):localStorage.removeItem('ng-theme')}catch(_){}paintTheme()});
 paintTheme();
-function render(){let h=location.hash.slice(1);if(h==='load'||h==='journey')h='start';view=V[h]?h:(S.jobs.length?'today':'start');
+function render(){let h=location.hash.slice(1);if(h==='load'||h==='journey')h='start';view=Object.hasOwn(V,h)&&typeof V[h]==='function'?h:(S.jobs.length?'today':'start');
 const lab=k=>(VIEWS.find(v=>v[0]===k)||[k,k])[1],inMore=NAVMORE.includes(view);
 $('#nav').innerHTML=NAVMAIN.map(([k,l])=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${l}</a>`).join('')+`<a href="#" id="moretog" role="button" aria-expanded="${moreOpen||inMore}" ${inMore?'aria-current="page"':''}>More${inMore?': '+lab(view):''}</a>`;
 $('#more').className='morerow'+((moreOpen||inMore)?' on':'');$('#more').innerHTML=NAVMORE.map(k=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${lab(k)}</a>`).join('');

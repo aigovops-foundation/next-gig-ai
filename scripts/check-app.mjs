@@ -79,7 +79,7 @@ hit ? bad('possible secret matches ' + hit) : good('no secrets found');
 
 // Routes come from location.hash, which anyone can set. Looking one up as V[h] alone matches
 // inherited members such as #constructor or #toString (issue #12), so require an own-property check.
-/view=V\[h\]\?/.test(html) ? bad('route lookup V[h] needs an own-property check (Object.hasOwn)') : good('route lookup checks own properties');
+/view=V\[h\]\?/.test(html) ? bad('route lookup V[h] needs an own-property check (hasOwnProperty.call)') : good('route lookup checks own properties');
 
 console.log('\n  [repo standards]');
 for (const f of ['README.md', 'LICENSE', 'LICENSE-DOCS', 'NOTICE', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md',

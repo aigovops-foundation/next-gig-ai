@@ -4,7 +4,9 @@
 companion for the AiGovOps community.
 
 An AiGovOps Foundation incubation project. Apache-2.0 code, CC BY 4.0 docs. Status: **incubating,
-v0.1.0, pre-release review pending.**
+v0.1.0 not yet released.** The [GitHub Pages site](https://aigovops-foundation.github.io/next-gig-ai/)
+is a preview that follows `main`; see [Releases](GOVERNANCE.md#releases) for how a release is
+signed off.
 
 ## What it does
 
@@ -79,7 +81,8 @@ assistant only run when you click them inside Claude, and say what they send.
 ## Hosting
 
 GitHub Pages serves the `main` branch from the repo root (`.nojekyll` turns off Jekyll). There is
-no build step: merging to `main` publishes the site.
+no build step: merging to `main` updates the site. That makes the site a preview of `main`, not a
+release; releases are tagged and signed off as described in [GOVERNANCE.md](GOVERNANCE.md#releases).
 
 ## Getting help
 

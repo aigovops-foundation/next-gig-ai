@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Release roles recorded: Bob Rapp is Project Steward, and Bob and Ken Johnston are the Review
+  Circle. GOVERNANCE.md defines a release and its checklist; the README and the app footer label
+  the Pages site a preview until v0.1.0 ships (#11).
 - Where am I and PRIVACY.md now separate browser storage, Claude account storage and use in a
   Claude prompt, name the "what's next" copy-to-profile exception, and note that backups include
   the check-in (#5).

@@ -1,0 +1,15 @@
+{
+  "name": "Next Gig",
+  "short_name": "Next Gig",
+  "description": "A free AI-era job-hunt app from the AIGovOps community. Never search alone.",
+  "start_url": "/today",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1f4b",
+  "theme_color": "#0b1f4b",
+  "icons": [
+    { "src": "/_cdn/static/22205c52-8d6e-49b8-bdfb-76e4815b34b3.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "/_cdn/static/22205c52-8d6e-49b8-bdfb-76e4815b34b3.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
+  ]
+}

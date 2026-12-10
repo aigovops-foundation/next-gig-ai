@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- New look from the Floot design: off-white page with white cards, compact phone header, a
+  light/dark switch, and a phone tab bar with icons. The page can be installed on phones
+  (manifest and icons). Optional `mobile/` Capacitor wrapper and a `floot-app/` hosted template
+  that others can deploy (ADR 0003).
 - App v7: a new first step, Where am I (private check-in, values, interests, what's next, free
   self-assessments, American Job Centers and support lines; never sent to Claude or Wajo), and
   self-organizing wording throughout the app.

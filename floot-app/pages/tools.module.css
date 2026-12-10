@@ -1,0 +1,21 @@
+.cat {
+  margin-bottom: var(--spacing-4);
+}
+.h3 {
+  font-family: var(--font-family-display);
+  margin: 0 0 var(--spacing-2);
+}
+.name {
+  font-family: var(--font-family-display);
+}
+.status {
+  background: none;
+  border: 0;
+  padding: 4px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.d {
+  font-size: 0.92rem;
+  margin: var(--spacing-2) 0;
+}

@@ -1,0 +1,101 @@
+.page {
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family-base);
+}
+.hero {
+  background: var(--band);
+  color: var(--band-foreground);
+  padding: max(var(--spacing-12), env(safe-area-inset-top)) max(5vw, 18px) var(--spacing-12);
+}
+.in {
+  max-width: 1080px;
+  margin: auto;
+}
+.kicker {
+  color: var(--band-muted);
+  margin: 0;
+  font-weight: 500;
+}
+.h1 {
+  font-family: var(--font-family-display);
+  font-weight: 800;
+  font-size: clamp(3rem, 11vw, 6rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: var(--spacing-2) 0;
+}
+.h1 b {
+  color: var(--band-accent);
+}
+.sub {
+  max-width: 56ch;
+  font-size: 1.15rem;
+  color: #dfe6fb;
+  margin: 0 0 var(--spacing-6);
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+}
+.ghost {
+  color: var(--band-foreground);
+  border-color: rgba(255, 255, 255, 0.4);
+  background: transparent;
+}
+.main {
+  max-width: 1080px;
+  margin: auto;
+  padding: var(--spacing-8) max(5vw, 18px) var(--spacing-12);
+}
+.stats {
+  display: grid;
+  gap: var(--spacing-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  margin-bottom: var(--spacing-8);
+}
+.stat {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  color: var(--foreground);
+  text-decoration: none;
+}
+.stat b {
+  display: block;
+  font-family: var(--font-family-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+.stat span {
+  display: block;
+  font-size: 0.92rem;
+  margin: 4px 0;
+}
+.stat small {
+  color: var(--muted-foreground);
+}
+.features {
+  display: grid;
+  gap: var(--spacing-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.feature h2 {
+  font-family: var(--font-family-display);
+  font-size: 1.2rem;
+  margin: 0 0 var(--spacing-2);
+}
+.feature p {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+.install {
+  margin-top: var(--spacing-8);
+  color: var(--muted-foreground);
+  font-size: 0.92rem;
+}

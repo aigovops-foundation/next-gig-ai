@@ -1,0 +1,19 @@
+.h3 {
+  font-family: var(--font-family-display);
+  font-size: 1.15rem;
+  margin: 0 0 var(--spacing-2);
+}
+.dl {
+  font-size: 0.92rem;
+  margin: var(--spacing-2) 0 var(--spacing-3);
+}
+.dl dt {
+  font-weight: 700;
+  margin-top: var(--spacing-2);
+}
+.dl dd {
+  margin: 0;
+}
+.risk {
+  margin: 0 0 var(--spacing-2);
+}

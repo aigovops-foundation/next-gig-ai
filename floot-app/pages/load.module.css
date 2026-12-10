@@ -1,0 +1,19 @@
+.privacy {
+  margin-bottom: var(--spacing-4);
+}
+.busy {
+  margin-bottom: var(--spacing-4);
+  font-weight: 700;
+}
+.q {
+  font-family: var(--font-family-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin: 0 0 var(--spacing-2);
+}
+.v {
+  white-space: pre-wrap;
+}
+.cur {
+  color: var(--muted-foreground);
+}

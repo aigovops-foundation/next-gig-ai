@@ -1,0 +1,23 @@
+{
+  "name": "next-gig-mobile",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Optional iOS and Android wrapper for the Next Gig single-file app. No server: the app and its data stay on the phone.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "copy-web": "node copy-web.mjs",
+    "sync": "node copy-web.mjs && cap sync",
+    "ios": "node copy-web.mjs && cap sync ios && cap open ios",
+    "android": "node copy-web.mjs && cap sync android && cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/ios": "9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1"
+  }
+}

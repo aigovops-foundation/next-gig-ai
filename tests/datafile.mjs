@@ -340,6 +340,19 @@ await test('skip offer', async (page) => {
   check(await page.locator('button[data-a="vfnew"]').count() === 0, 'Skip is remembered on this device', 'the offer came back after reload');
   check(/Coming back\?/.test(await mainText(page)), 'the "Coming back?" card still offers to open a file', 'no way to open a file after Skip');
 });
+await test('offer hidden with only sign-up answers', async (page) => {
+  await page.addInitScript(() => localStorage.setItem('aigovops-nextgig-v1', JSON.stringify({ kit: { phone: '+1 555 0100' } })));
+  await page.goto(BASE);
+  await go(page, 'start');
+  check(await page.locator('button[data-a="vfnew"]').count() === 0, 'the offer is not shown when only sign-up answers exist, so they can\'t be cleared', 'the offer showed over saved sign-up answers');
+});
+await test('offer shown to a new signed-in member', async (page) => {
+  await page.addInitScript(fakeClaude('newbie'));
+  await page.goto(BASE);
+  await page.waitForTimeout(500);
+  await go(page, 'start');
+  check(await page.locator('button[data-a="vfnew"]').count() === 1, 'a new signed-in member, whose name comes from their login, still gets the offer', 'the offer was hidden for a new signed-in member');
+});
 await test('offer hidden with data or in walkthrough', async (page) => {
   await page.goto(BASE);
   await addJob(page, 'Existing Data Co');

@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- App v8: guided sign-up for each tool. Each tool card lists the questions that tool asks when you
+  sign up, with the member's own answers ready to copy from Me and a new private "Sign-up answers"
+  kit (phone, work authorization, sponsorship, workplace, salary floor, start date, links, contract
+  rate). ADR 0005. Every member signs up with their own email; nothing is sent to any tool for them, and
+  voluntary demographic (EEO) questions are never stored.
 - Where am I and PRIVACY.md now separate browser storage, Claude account storage and use in a
   Claude prompt, name the "what's next" copy-to-profile exception, and note that backups include
   the check-in (#5).

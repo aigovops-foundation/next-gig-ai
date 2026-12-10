@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- An unknown link fragment such as `#constructor` now opens the default view instead of showing
+  `[object Object]`, and CI checks the route lookup (#12).
 - PDF reader upgraded from PDF.js 2.16.105 to 6.5.438 (legacy build) and Word reader from
   mammoth.js 1.6.0 to 1.13.1, clearing GHSA-wgrm-67xf-hhpq and GHSA-rmjr-87wv-gf87. New
   `scripts/check-advisories.mjs` checks every locked library against OSV in CI and weekly (#8).

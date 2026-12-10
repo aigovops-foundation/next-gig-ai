@@ -3,7 +3,7 @@
   "short_name": "Next Gig",
   "description": "A free AI-era job-hunt kit from the AIGovOps community. Your data stays on your device. Never search alone.",
   "id": "./",
-  "start_url": "./#today",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

@@ -9,7 +9,7 @@ does not run a help desk, host pods, or follow anyone's job hunt.
 |---|---|
 | Help using the app | The **Start here** tab in the app, then your pod or community |
 | A pod to join | Start one with people you trust, or ask your local community (meetup, alumni group, library, union) |
-| To report a bug or suggest an idea | [Open an issue](../../issues/new/choose) in this repo. Please don't include personal details |
+| To report a bug or suggest an idea | [Open an issue](https://github.com/aigovops-foundation/next-gig-ai/issues/new/choose) in this repo. Please don't include personal details |
 | To report a security problem | Email security@aigovops-foundation.com (see [SECURITY.md](SECURITY.md)) |
 | To report conduct in this repo | See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 

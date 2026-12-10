@@ -82,22 +82,26 @@ await test('every view renders', async (page) => {
   empty.length ? bad(`views with no content: ${empty.join(', ')}`) : ok(`${new Set(views).size} views render`);
 });
 
-await test('guided sign-up reflects the audited questions', async (page) => {
+await test('guided sign-up leads with audited account fields and keeps onboarding', async (page) => {
   await page.goto(BASE + '#tools');
   const expected = [
-    ['LinkedIn', ['Email (your own)']],
-    ['Simplify', ['Full name', 'Email (your own)']],
-    ['Mercor', ['Email (your own)', 'Full name', 'LinkedIn profile link', 'Resume file', 'Work authorization', 'Phone']],
+    ['Wajo (Fo)', ['Email (your own)', 'Full name', 'Phone', 'Location']],
+    ['LinkedIn', ['Email (your own)', 'Job titles you want', 'Location', 'Remote, hybrid or on-site', 'Job types', 'Start date']],
+    ['Simplify', ['Full name', 'Email (your own)', 'Phone', 'Location', 'LinkedIn profile link', 'Portfolio or GitHub', 'Resume file', 'Most recent title', 'Top skills', 'Work authorization', 'Need sponsorship?', 'Job titles you want', 'Minimum salary', 'Industries']],
+    ['Mercor', ['Email (your own)', 'Resume file', 'LinkedIn profile link', 'Top skills', 'Work authorization', 'Hourly rate', 'Hours a week', 'Full name', 'Phone']],
   ];
   for (const [tool, labels] of expected) {
     await page.locator(`button[data-a="suguide"][data-n="${tool}"]`).click();
     const shown = await page.locator('.out .list li b').allTextContents();
     if (JSON.stringify(shown) !== JSON.stringify(labels)) bad(`${tool} sign-up questions: ${shown.join(', ')}`);
-    else ok(`${tool} guided sign-up questions match the audit order`);
+    else ok(`${tool} shows audited account answers and retains onboarding answers`);
   }
-  const jackGuide = page.locator('button[data-a="suguide"][data-n="Jack & Jill"]');
-  if (await jackGuide.count()) bad('Jack & Jill shows a guide even though sign-up is OAuth only');
-  else ok('OAuth-only Jack & Jill does not show a copyable checklist');
+  await page.locator('button[data-a="suguide"][data-n="Jack & Jill"]').click();
+  const jackNote = await page.locator('.out .note').filter({ hasText: 'Checked Dec 10' }).textContent();
+  const jackRows = await page.locator('.out .list li b').allTextContents();
+  if (!jackNote.includes('no account fields') || !jackNote.includes('unverified') || !jackRows.includes('Job titles you want')) {
+    bad('Jack & Jill does not distinguish its fieldless account form from the retained onboarding guidance');
+  } else ok('Jack & Jill reports no observed account fields and keeps its onboarding guide');
 });
 
 await test('a job survives a reload', async (page) => {

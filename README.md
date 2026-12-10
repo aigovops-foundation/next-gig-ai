@@ -67,7 +67,7 @@ assistant only run when you click them inside Claude, and say what they send.
 - `manifest.webmanifest`, `icons/` — lets phones install the page as an app
 - `mobile/` — optional Capacitor wrapper for iOS and Android, built from `index.html` (not built or published by the Foundation)
 - `floot-app/` — a template others can deploy for a hosted copy with sign-in, built with Floot and the source of the app's look. The Foundation does not run it; whoever deploys it holds that data
-- `scripts/vendor-lock.json` — version, license and SHA-256 of each library inlined in the page
+- `scripts/vendor-lock.json` — version, license and SHA-256 of each library and font inlined in the page
 - `THIRD_PARTY_LICENSES.md` — licenses of PDF.js and mammoth.js
 - `SUPPORT.md` — where to get help (it's self-serve)
 - `PRIVACY.md`, `SECURITY.md` — what the app does with your data, and how to report a problem

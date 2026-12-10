@@ -62,14 +62,40 @@ for (const [name, b64] of Object.entries(inl)) {
   else if (want.sha256 !== got) bad(`inlined ${name} sha256 ${got} != lock ${want.sha256}`);
   else good(`inlined ${want.name} ${want.version} matches lock`);
 }
-for (const name of Object.keys(lock)) if (!(name in inl)) bad(`lock lists ${name} but the page does not inline it`);
+for (const name of Object.keys(lock)) if (name !== 'fonts' && !(name in inl)) bad(`lock lists ${name} but the page does not inline it`);
+
+// Fonts inlined as data: URIs in @font-face must match the "fonts" section of the lock, by name.
+const fontLock = lock.fonts || {};
+const fontSeen = new Set();
+for (const m of html.matchAll(/\/\* font: ([\w.-]+) \*\/src:url\(data:font\/woff2;base64,([A-Za-z0-9+/=]+)\)/g)) {
+  const want = fontLock[m[1]];
+  const got = createHash('sha256').update(Buffer.from(m[2], 'base64')).digest('hex');
+  fontSeen.add(m[1]);
+  if (!want) bad(`inlined font ${m[1]} is not in scripts/vendor-lock.json "fonts"`);
+  else if (want.sha256 !== got) bad(`inlined font ${m[1]} sha256 ${got} != lock ${want.sha256}`);
+  else good(`inlined font ${m[1]} matches lock`);
+}
+const fontData = (html.match(/url\(data:font\//g) || []).length;
+if (fontData !== fontSeen.size) bad(`${fontData} inlined fonts but ${fontSeen.size} carry a /* font: name */ tag checked against the lock`);
+for (const name of Object.keys(fontLock)) if (!fontSeen.has(name)) bad(`lock lists font ${name} but the page does not inline it`);
 
 // Opening the page must not contact third parties (fonts, analytics, CDNs) before the member acts;
-// PRIVACY.md promises it (issue #7). Stylesheets, preconnects and fonts must not come from another origin.
-for (const m of html.matchAll(/<link\b[^>]*\bhref="(https?:\/\/[^"]+)"[^>]*>/gi)) {
-  if (/\brel="(stylesheet|preconnect|preload|dns-prefetch|prefetch)"/i.test(m[0])) bad(`line ${lineOf(html, m.index)}: page load fetches ${m[1]}`);
+// PRIVACY.md promises it (issue #7). A regex guard over the common forms, not a full parser:
+// <link> to another origin (any quoting, protocol-relative too), CSS @import in url() or string
+// form, and any CSS url() to another origin (which covers @font-face src).
+const ext = String.raw`(?:https?:)?\/\/`;
+let thirdParty = 0;
+for (const m of html.matchAll(/<link\b[^>]*>/gi)) {
+  const href = (m[0].match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(Boolean) || '';
+  if (new RegExp('^' + ext, 'i').test(href) && /\brel\s*=\s*["']?[^"'>]*\b(stylesheet|preconnect|preload|dns-prefetch|prefetch|modulepreload)\b/i.test(m[0])) { bad(`line ${lineOf(html, m.index)}: page load fetches ${href}`); thirdParty++; }
 }
-/@import\s+url\(\s*["']?https?:/i.test(html) ? bad('CSS @import from another origin') : good('no third-party stylesheet or font loads');
+for (const m of html.matchAll(new RegExp(String.raw`@import\s+(?:url\(\s*)?["']?` + ext, 'gi'))) { bad(`line ${lineOf(html, m.index)}: CSS @import from another origin`); thirdParty++; }
+for (const m of html.matchAll(new RegExp(String.raw`url\(\s*["']?` + ext + String.raw`[^)]*\)`, 'gi'))) {
+  // Only CSS url() inside <style> blocks or style attributes loads on open; skip JavaScript strings.
+  const before = html.lastIndexOf('<style', m.index), closed = html.lastIndexOf('</style>', m.index);
+  if (before > closed) { bad(`line ${lineOf(html, m.index)}: CSS loads ${m[0].slice(0, 80)}`); thirdParty++; }
+}
+if (!thirdParty) good('no third-party stylesheet, font or CSS loads');
 
 console.log('\n  [honesty]');
 /nothing is sent anywhere/i.test(html) ? bad('says "Nothing is sent anywhere"; say what is sent instead') : good('no "nothing is sent" claim');

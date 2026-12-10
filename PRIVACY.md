@@ -30,7 +30,7 @@ Buddy search contact lists (phone contacts, LinkedIn Connections.csv) never leav
 ## What loads automatically
 
 Opening the page loads only the page itself, from wherever you opened it (claude.ai, GitHub Pages
-or your own file). It uses your device's own fonts and makes no requests to font services,
+or your own file). Its fonts are built into the page, so it makes no requests to font services,
 analytics or other third parties.
 
 ## What can leave your device, and only when you click

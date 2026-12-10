@@ -2,8 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
-- The page no longer loads Google Fonts; it uses the device's own fonts, so opening it contacts
-  no third party. PRIVACY.md has a new "What loads automatically" section and CI checks it (#7).
+- The page no longer loads Google Fonts; Red Hat Display and Red Hat Text are built into the page
+  (hash-pinned in `scripts/vendor-lock.json`), so opening it contacts no third party. PRIVACY.md has a new "What loads automatically" section and CI checks it (#7).
 - New look from the Floot design: off-white page with white cards, compact phone header, a
   light/dark switch, and a phone tab bar with icons. The page can be installed on phones
   (manifest and icons). Optional `mobile/` Capacitor wrapper and a `floot-app/` hosted template

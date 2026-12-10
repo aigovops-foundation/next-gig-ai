@@ -51,6 +51,10 @@ derives an AES-256-GCM key, and the file's header is bound into the lock. The fi
 device too; it is never uploaded. Next time, on any device, open the file to pick up where you left off.
 By default nothing is kept in that browser or account, and the page warns you before you close it with
 unsaved changes. If you forget the passphrase, nobody can open the file: not you, not the Foundation.
+The passphrase itself is never stored or sent anywhere, in the file, the
+browser or the account: it is used only on your device to lock and unlock the file, so it cannot be
+recovered or reset. On a first visit, Get started offers to create the file before anything else; if
+you press Skip, the app remembers only that choice (`aigovops-nextgig-nofile`) in that browser.
 A wrong passphrase, or a file that was changed, loads nothing. Contents are checked the same way as a
 restored backup before anything is replaced. `tests/datafile.mjs` checks all of this on every pull
 request. See ADR 0007.

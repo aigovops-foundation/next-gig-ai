@@ -43,7 +43,7 @@ this plan spends Devin ACUs or touches the live site without his OK.
 | Design | Floot is the design source (ADR 0003). `floot-app/` keeps the hosted-edition template: React 19, TypeScript, serverless endpoints, Postgres. It is not built in CI | `floot-app/README.md` |
 | Mobile | Installable PWA (manifest and icons, no service worker). `mobile/` holds an optional Capacitor wrapper of the same file, not built in CI | `mobile/README.md` |
 | Hosts | GitHub Pages from `main` (live, public since Dec 10), and the claude.ai artifact, which adds sign-in storage and Claude features | Memory notes, README |
-| Governance | ADR 0001 (Proposed), 0002 (Accepted), 0003 (Proposed). CODEOWNERS `@bobrapp`. #11 (name the Project Steward and Review Circle) still open | `docs/decisions/` |
+| Governance | ADR 0001 (Accepted), 0002 (Accepted), 0003 (Proposed). CODEOWNERS `@bobrapp`. #11 (name the Project Steward and Review Circle) still open | `docs/decisions/` |
 
 ### How agents work on it today
 
@@ -278,7 +278,7 @@ sessions.
 
 1. Done (Dec 10): a 5-ACU Devin pilot to review this plan and draft ADR 0004.
 2. Enroll Next Gig in the Foundation work queue (recommended), or keep it thread-driven?
-3. Accept the `src/` plus build-to-one-file approach, to be written up as ADR 0004?
+3. Done (Dec 10): Bob accepted ADR 0004 (`src/` plus build to one file). Phase 2, the parity build, can start once Bob approves its Devin budget.
 4. Where should the squad run, and should its governance change: Claude Code on your Mac (no new key), or Devin's machine with a
    capped Anthropic workspace key?
 

@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Pick your tools (`#setup`): right after creating your data file, choose the services you will use
+  and see what each one asks at sign-up. For each, pick "Use my saved answers" or "Copy and paste
+  each time", fill the answers you reuse once, and optionally give one service a different answer.
+  Email is always your own, and passwords are never asked for or kept. Guided sign-up follows your
+  choices. Choices are saved with the rest of your data (only in your locked file by default).
+  ADR 0008.
 - Data file first: on a first visit, Get started offers to create your data file before anything
   else (Create my data file, I already have one, or Skip for now). You pick a passphrase, type it
   again, and tick a box confirming it can't be recovered: it is never stored or sent anywhere and is

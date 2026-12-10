@@ -28,10 +28,15 @@ node scripts/check-app.mjs
 ```
 
 CI also runs browser smoke tests on synthetic data (first visit, every view, a job surviving a
-reload, PDF and Word import, Delete all my data) and a check of the mobile wrapper. To run them:
+reload, PDF and Word import, Delete all my data), privacy tests (`tests/privacy.mjs`: nothing sent
+without a click, each signed-in person reads and writes only their own `data/users/<id>/` path, no
+shared buddy lists on one browser, and the sample walkthrough never touches the member's data), data file tests (`tests/datafile.mjs`:
+the file is encrypted, wrong passphrases and changed files load nothing, hostile contents are
+sanitized, file-only sessions write nothing to the browser or account) and a
+check of the mobile wrapper. To run them:
 
 ```sh
-cd tests && npm ci && npx playwright install chromium && node smoke.mjs
+cd tests && npm ci && npx playwright install chromium && node smoke.mjs && node privacy.mjs && node datafile.mjs
 node scripts/check-mobile.mjs
 ```
 
@@ -45,6 +50,8 @@ Test fixtures in `tests/fixtures/` are synthetic. Never commit a real resume or 
 - Prefer inlining a library and adding it to `scripts/vendor-lock.json` and
   `THIRD_PARTY_LICENSES.md`. An external script needs an exact version, an `integrity` hash and
   `crossorigin="anonymous"`.
+- Never mix sample data with a member's own data. The sample walkthrough runs in memory only; any
+  new action that saves, deletes, shares or sends must check `DEMO` (see `DEMO_BLOCK`).
 - Say what leaves the device, right where the button is. Don't claim "nothing is sent" if anything is.
 - Disclose any referral or affiliate link next to the link.
 - No invented success stories, outcomes or testimonials.

@@ -7,6 +7,26 @@ Next Gig is built for people in a hard moment. Their data is theirs.
 Nothing. The AiGovOps Foundation runs no server, analytics or tracking for this app, and it does
 not host pods or groups. It never receives your job-hunt data.
 
+## Each person's data stays private
+
+This is the guarantee, and `tests/privacy.mjs` checks it on every pull request:
+
+- **One person, one private store.** Signed in on claude.ai, your entries are saved under your own
+  `data/users/<your id>/` storage. Claude's platform keeps that path private to you, even from the
+  person who published the app. The app reads and writes only your own path and never asks for
+  anyone else's.
+- **Without sign-in, it stays on this device.** Your entries are kept in this browser's local
+  storage and nowhere else.
+- **Nothing leaves without a click.** Opening and using the app sends none of your entries
+  anywhere. Text goes to Claude or Wajo only when you press a button that says so (see below).
+- **No mixing.** The sample walkthrough runs in memory with made-up data. Your own data is set
+  aside untouched while it runs, nothing in it is saved, and Exit removes it.
+- **Shared computers.** Device storage belongs to the browser profile, so anyone using the same
+  profile can open what was saved there without sign-in. On a shared computer, sign in, use your
+  own browser profile, or use **Remove from this browser** when you're done. When you are signed
+  in, Buddy search lists are kept per login, so people who share a browser don't see each other's
+  contacts.
+
 ## Pods and groups
 
 Pods and communities that use Next Gig organize themselves. Whatever you share with your pod
@@ -20,6 +40,20 @@ you share, and if someone hosts their own copy of the app, ask them how they run
 |---|---|
 | From its claude.ai link, signed in | Your own private storage in your Claude account. Only you can see it |
 | As a downloaded file, or from GitHub Pages | Your browser's local storage on that device (`aigovops-nextgig-v1`, `aigovops-nextgig-lib-v1`) |
+| From your own data file, with "keep a copy" off | Only in the page's memory while it is open. Nothing is written to the browser or your account, and closing the page leaves nothing behind. Your data file is your copy |
+
+### My data file
+
+**My data file** (in Your data) saves everything you have entered as one file: profile, pipeline,
+contacts, check-ins, sign-up answers, interview library and buddy lists. Before it is saved, the
+file is locked on your device with a passphrase only you know: PBKDF2-SHA256 with 600,000 rounds
+derives an AES-256-GCM key, and the file's header is bound into the lock. The file is opened on your
+device too; it is never uploaded. Next time, on any device, open the file to pick up where you left off.
+By default nothing is kept in that browser or account, and the page warns you before you close it with
+unsaved changes. If you forget the passphrase, nobody can open the file: not you, not the Foundation.
+A wrong passphrase, or a file that was changed, loads nothing. Contents are checked the same way as a
+restored backup before anything is replaced. `tests/datafile.mjs` checks all of this on every pull
+request. See ADR 0007.
 
 The **Where am I** check-in (feelings, energy, values, what's next) is kept apart from Claude
 features. Three different things can happen to it, and only the first two happen by default:
@@ -67,6 +101,7 @@ analytics or other third parties.
 
 ## Deleting your data
 
-Use **Delete all my data** in the app (it removes your saved state, your story library and every
-Next Gig key in this browser, and your cloud copy when signed in), or clear the site's storage in your browser. Backups you export are
+Use **Delete all my data** in the app (it removes your saved state, your story library and your
+Buddy search lists from this browser, and your cloud copy when signed in; another person's
+signed-in Buddy search list on the same browser is left alone), or clear the site's storage in your browser. Backups you export are
 files you control; delete them like any other file.

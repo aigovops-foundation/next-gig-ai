@@ -46,9 +46,9 @@ community runs itself:
 |---|---|
 | Use it in your browser | Open the [GitHub Pages copy](https://aigovops-foundation.github.io/next-gig-ai/) (data stays in this browser) |
 | Host it for your group | Fork this repo and turn on GitHub Pages, or put `index.html` on any static host |
-| Put it on your phone | Open the Pages copy, then Share > Add to Home Screen (iPhone) or menu > Install app (Android). It opens full screen and keeps data on the phone |
+| Put it on your phone | Open the Pages copy, then Share > Add to Home Screen (iPhone) or menu > Install app (Android). It opens full screen and keeps data on the phone. It is a shortcut to the web page, so it needs a connection to open |
 | Build iOS or Android apps | Optional: see [`mobile/`](mobile/README.md), a Capacitor wrapper of the same file. Build and publish your own copy |
-| Run it offline | Download [`index.html`](index.html) and open it. No install, no build |
+| Run it offline | Download [`index.html`](index.html) and open it. This is the copy that works with no connection. No install, no build |
 | Use it with Claude | Open the app from its claude.ai link and sign in |
 | Change it | Edit `index.html`, run `node scripts/check-app.mjs`, open a PR |
 

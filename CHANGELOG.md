@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- An installed home-screen icon now opens the same first screen as a web visit (Get started until
+  you add a job), and the README says the icon needs a connection while a downloaded file works
+  offline (#9).
 - New look from the Floot design: off-white page with white cards, compact phone header, a
   light/dark switch, and a phone tab bar with icons. The page can be installed on phones
   (manifest and icons). Optional `mobile/` Capacitor wrapper and a `floot-app/` hosted template

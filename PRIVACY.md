@@ -53,6 +53,12 @@ analytics or other third parties.
   you pick through your own connectors. It does not send email or change files.
 - **Hand to Wajo** (inside Claude only): the task you write is sent to your Wajo assistant, which
   is asked to check with you before it sends anything.
+- **Voice mode** (Answer by voice, Just talk): when you tap the microphone button, your speech is
+  turned into text by Claude's dictation when you use the app inside Claude, or otherwise by your
+  browser's or device's speech service. Depending on the browser, that service may send the audio
+  to the browser's maker (for example Google for Chrome, Apple for Safari). The app keeps only the
+  text, and you can always type instead. Questions read aloud use Claude's or your device's
+  text-to-speech.
 - **Links** to job boards, tools and communities open those sites, which have their own policies.
 - **Reading your resume** happens on your device: the PDF and Word readers are built into the
   page.

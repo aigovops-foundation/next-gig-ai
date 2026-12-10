@@ -5,6 +5,8 @@
 - Where am I and PRIVACY.md now separate browser storage, Claude account storage and use in a
   Claude prompt, name the "what's next" copy-to-profile exception, and note that backups include
   the check-in (#5).
+- An unknown link fragment such as `#constructor` now opens the default view instead of showing
+  `[object Object]`, and CI checks the route lookup (#12).
 - New look from the Floot design: off-white page with white cards, compact phone header, a
   light/dark switch, and a phone tab bar with icons. The page can be installed on phones
   (manifest and icons). Optional `mobile/` Capacitor wrapper and a `floot-app/` hosted template

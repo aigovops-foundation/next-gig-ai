@@ -42,10 +42,12 @@ real, public background facts and make no claims about job outcomes.
 | ![Hired](07-hired.png) | **7. Hired** | Tap **Mark hired** on the offer, or press Next. |
 | ![Give back](08-give-back.png) | **8. Give back** | Thank the pod and stay 30 days as a referrer. ![Hired story](09-hired-story.png) |
 
-Screenshots are at phone width (390 × 844) from this repository's `index.html`.
+Screenshots are at phone width (390 × 844) from this repository’s `index.html`, plus one at desktop width below.
 
 ## For contributors
 
 The tour is `TOUR` in `index.html`; Jordan's data is `sample()` plus `demoState()`. Any new action
 that saves, deletes, shares or sends must respect `DEMO` (add it to `DEMO_BLOCK` or guard the
 function). Re-take the screenshots after a visible change.
+
+Desktop width (1280 × 800): ![Pipeline step on desktop](desktop-pipeline.png)

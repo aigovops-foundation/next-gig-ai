@@ -1,0 +1,23 @@
+{
+  "pdf.min.js": {
+    "name": "PDF.js",
+    "version": "2.16.105",
+    "license": "Apache-2.0",
+    "sha256": "1fc294eefda602e591a06c1d5af361cae23756b5a334fc2421d5f9accce038e5",
+    "source": "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"
+  },
+  "pdf.worker.min.js": {
+    "name": "PDF.js worker",
+    "version": "2.16.105",
+    "license": "Apache-2.0",
+    "sha256": "99732130603cd4980f009a29a38a86373b43ffb9ae22c35ec85440f311ceddfc",
+    "source": "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js"
+  },
+  "mammoth.browser.min.js": {
+    "name": "mammoth.js",
+    "version": "1.6.0",
+    "license": "BSD-2-Clause",
+    "sha256": "596ef52239e52d8ee3cee10b2ee4a72596abf900d0e4f468593f956e9f1809b0",
+    "source": "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"
+  }
+}

@@ -32,7 +32,9 @@ node scripts/check-app.mjs
 - Treat every imported file and every stored value as untrusted. Render it as text
   (`textContent`), never with `innerHTML`, and never use stored values in ids or selectors without
   escaping.
-- New third-party scripts need an exact version, an `integrity` hash and `crossorigin="anonymous"`.
+- Prefer inlining a library and adding it to `scripts/vendor-lock.json` and
+  `THIRD_PARTY_LICENSES.md`. An external script needs an exact version, an `integrity` hash and
+  `crossorigin="anonymous"`.
 - Say what leaves the device, right where the button is. Don't claim "nothing is sent" if anything is.
 - Disclose any referral or affiliate link next to the link.
 - No invented success stories, outcomes or testimonials.

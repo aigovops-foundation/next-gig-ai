@@ -8,7 +8,7 @@ v0.1.0, pre-release review pending.**
 
 ## What it does
 
-Next Gig is one HTML file. Open it and it walks you from "I just lost my job" to "I signed an offer":
+Next Gig is one HTML file (about 2.8 MB, because it carries its PDF and Word readers with it). Open it and it walks you from "I just lost my job" to "I signed an offer":
 
 | Tab | What you do there |
 |---|---|
@@ -43,8 +43,10 @@ assistant only run when you click them inside Claude, and say what they send.
 ## Files
 
 - `index.html` — the whole app (HTML, CSS and JavaScript in one file)
-- `scripts/check-app.mjs` — CI check: page basics, Subresource Integrity on every external
-  script, no secrets, no claims the app can't keep
+- `scripts/check-app.mjs` — CI check: page basics, inlined libraries match their pinned hashes,
+  Subresource Integrity on any external script, no secrets, no claims the app can't keep
+- `scripts/vendor-lock.json` — version, license and SHA-256 of each library inlined in the page
+- `THIRD_PARTY_LICENSES.md` — licenses of PDF.js and mammoth.js
 - `PRIVACY.md`, `SECURITY.md` — what the app does with your data, and how to report a problem
 - `docs/decisions/` — architecture decision records
 - `.github/` — CI, Dependabot, code owners, issue and PR templates

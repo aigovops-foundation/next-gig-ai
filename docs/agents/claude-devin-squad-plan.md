@@ -224,13 +224,19 @@ ACUs, so Claude asks Bob first and sets `max_acu_limit` on every session it crea
 1. In Devin, go to Settings > Service users and create an **org-scoped service user** named
    `claude-code`, with a `cog_` key. An org-scoped key doesn't need `X-Org-Id`. Save it in
    1Password.
-2. On the Mac, run:
+2. On the Mac, add the server with a placeholder, not the key itself. The single quotes keep the
+   shell from expanding it, so the key never appears in a command line or in the config file;
+   Claude Code expands `${DEVIN_API_KEY}` in MCP headers when it starts the server:
    ```sh
    claude mcp add -s user -t http devin https://mcp.devin.ai/mcp \
-     -H "Authorization: Bearer $(op read 'op://Devin/claude-code/credential')"
+     -H 'Authorization: Bearer ${DEVIN_API_KEY}'
    ```
    With an enterprise service-user key or a personal token, also add
    `-H "X-Org-Id: <org id from Settings > Devin API>"`.
+   Start Claude Code through 1Password so the key lives only in that process's environment:
+   ```sh
+   DEVIN_API_KEY='op://Devin/claude-code/credential' op run -- claude
+   ```
 3. Check it with `claude mcp list`, then ask Claude Code to "list my Devin sessions". You get
    `devin_session_create`, `devin_session_interact`, `devin_session_gather`, playbook, knowledge,
    schedule and review tools.

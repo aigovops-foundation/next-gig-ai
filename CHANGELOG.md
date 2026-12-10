@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- App v8: guided sign-up for each tool. Each tool card lists the questions that tool asks when you
+  sign up, with the member's own answers ready to copy from Me and a new private "Sign-up answers"
+  kit (phone, work authorization, sponsorship, workplace, salary floor, start date, links, contract
+  rate). ADR 0005. Every member signs up with their own email; nothing is sent to any tool for them, and
+  voluntary demographic (EEO) questions are never stored.
 - Release roles recorded: Bob Rapp is Project Steward, and Bob and Ken Johnston are the Review
   Circle. GOVERNANCE.md defines a release and its checklist; the README and the app footer label
   the Pages site a preview until v0.1.0 ships (#11).

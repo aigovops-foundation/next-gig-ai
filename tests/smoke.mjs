@@ -88,7 +88,7 @@ await test('guided sign-up leads with audited account fields and keeps onboardin
     ['Wajo (Fo)', ['Email (your own)', 'Full name', 'Phone', 'Location']],
     ['LinkedIn', ['Email (your own)', 'Job titles you want', 'Location', 'Remote, hybrid or on-site', 'Job types', 'Start date']],
     ['Simplify', ['Full name', 'Email (your own)', 'Phone', 'Location', 'LinkedIn profile link', 'Portfolio or GitHub', 'Resume file', 'Most recent title', 'Top skills', 'Work authorization', 'Need sponsorship?', 'Job titles you want', 'Minimum salary', 'Industries']],
-    ['Mercor', ['Email (your own)', 'Resume file', 'LinkedIn profile link', 'Top skills', 'Work authorization', 'Hourly rate', 'Hours a week', 'Full name', 'Phone']],
+    ['Mercor', ['Email (your own)', 'Full name', 'LinkedIn profile link', 'Resume file', 'Work authorization', 'Phone', 'Top skills', 'Hourly rate', 'Hours a week']],
   ];
   for (const [tool, labels] of expected) {
     await page.locator(`button[data-a="suguide"][data-n="${tool}"]`).click();

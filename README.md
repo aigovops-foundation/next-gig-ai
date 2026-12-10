@@ -44,6 +44,7 @@ community runs itself:
 
 | You want to... | Do this |
 |---|---|
+| See it before you use it | Open [the sample walkthrough](https://aigovops-foundation.github.io/next-gig-ai/#demo): eight steps with Jordan, a made-up job seeker. Nothing is saved ([how it works](docs/walkthrough/README.md)) |
 | Use it in your browser | Open the [GitHub Pages copy](https://aigovops-foundation.github.io/next-gig-ai/) (data stays in this browser) |
 | Host it for your group | Fork this repo and turn on GitHub Pages, or put `index.html` on any static host |
 | Put it on your phone | Open the Pages copy, then Share > Add to Home Screen (iPhone) or menu > Install app (Android). It opens full screen and keeps data on the phone |
@@ -57,7 +58,9 @@ community runs itself:
 Read [PRIVACY.md](PRIVACY.md) before you load anything personal. The short version: the project
 runs no server and collects nothing. What you type stays in your browser, or in your own Claude
 account if you sign in there. Features that read Gmail or Google Drive or hand a task to another
-assistant only run when you click them inside Claude, and say what they send.
+assistant only run when you click them inside Claude, and say what they send. Each person's data is
+theirs alone: signed in, it sits in their own private storage that no one else can read, the
+project owner included, and `tests/privacy.mjs` checks this on every pull request.
 
 ## Files
 
@@ -68,7 +71,7 @@ assistant only run when you click them inside Claude, and say what they send.
 - `mobile/` — optional Capacitor wrapper for iOS and Android, built from `index.html` (not built or published by the Foundation)
 - `floot-app/` — a template others can deploy for a hosted copy with sign-in, built with Floot and the source of the app's look. The Foundation does not run it; whoever deploys it holds that data
 - `scripts/vendor-lock.json` — version, license and SHA-256 of each library inlined in the page
-- `tests/` — browser smoke tests with synthetic fixtures; `scripts/check-mobile.mjs` checks the `mobile/` copy step
+- `tests/` — browser smoke and privacy tests with synthetic fixtures; `scripts/check-mobile.mjs` checks the `mobile/` copy step
 - `THIRD_PARTY_LICENSES.md` — licenses of PDF.js and mammoth.js
 - `SUPPORT.md` — where to get help (it's self-serve)
 - `PRIVACY.md`, `SECURITY.md` — what the app does with your data, and how to report a problem

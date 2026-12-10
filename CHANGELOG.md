@@ -2,6 +2,17 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Sample walkthrough: eight guided steps with Jordan, a made-up job seeker, from Where am I to hired
+  (Get started, Your data, or `#demo`). It runs in memory only: the member's own data is set aside
+  untouched, nothing is saved, delete, restore, backups, sharing, uploads and Wajo are off, and
+  Exit or Finish removes it. It replaces "Load sample data", which overwrote the member's data.
+  Guide with screenshots in `docs/walkthrough/`.
+- Privacy: signed-in buddy lists are kept per login, so two people on one browser don't see each
+  other's contacts; Delete all my data removes every Next Gig key. New `tests/privacy.mjs` checks
+  that nothing is sent without a click, signed-in reads and writes stay under the member's own
+  `data/users/<id>/`, and the walkthrough never touches the member's data. PRIVACY.md states the
+  guarantee.
+
 - CI runs browser smoke tests (first visit, every view, job persistence, synthetic PDF and Word
   import with no off-origin requests, Delete all my data) and checks the mobile copy step; the
   mobile README runs `copy-web` before `cap add` (#10).

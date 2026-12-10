@@ -25,7 +25,7 @@ jobs:
       - run: node scripts/check-app.mjs
 
   smoke:
-    name: browser smoke tests (first visit, views, jobs, PDF and Word import, delete)
+    name: browser smoke and privacy tests (first visit, views, jobs, PDF and Word import, delete, data isolation, sample walkthrough)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -38,6 +38,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: node smoke.mjs
+      - run: node privacy.mjs
 
   mobile:
     name: mobile wrapper copies the same app files

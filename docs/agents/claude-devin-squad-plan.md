@@ -278,7 +278,7 @@ sessions.
 
 1. Done (Dec 10): a 5-ACU Devin pilot to review this plan and draft ADR 0004.
 2. Enroll Next Gig in the Foundation work queue (recommended), or keep it thread-driven?
-3. Accept the `src/` plus build-to-one-file approach, to be written up as ADR 0004?
+3. Done (Dec 10): Bob accepted ADR 0004 (`src/` plus build to one file). Phase 2, the parity build, can start once Bob approves its Devin budget.
 4. Where should the squad run, and should its governance change: Claude Code on your Mac (no new key), or Devin's machine with a
    capped Anthropic workspace key?
 

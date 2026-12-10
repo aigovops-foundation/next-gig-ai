@@ -1,8 +1,8 @@
 # ADR 0004: Source modules, built to one HTML file
 
-- Status: Proposed
+- Status: Accepted (Bob Rapp, maintainer, 2026-12-10)
 - Date: 2026-12-10
-- Deciders: Bob Rapp
+- Deciders: Bob Rapp (maintainer)
 
 ## Context
 

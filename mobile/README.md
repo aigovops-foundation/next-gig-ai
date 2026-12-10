@@ -2,7 +2,9 @@
 
 Most people never need this. On a phone, open the GitHub Pages link and choose
 **Share > Add to Home Screen** (iPhone, Safari) or **menu > Install app** (Android, Chrome).
-Next Gig then opens full screen like any other app.
+Next Gig then opens full screen like any other app, starting on Get started until you add your
+first job. That home-screen icon is a shortcut to the web page and needs a connection to open; to
+use Next Gig with no connection, download `index.html` and open the file.
 
 This folder is for anyone who wants a store-installable app. It wraps the same `index.html`
 that GitHub Pages serves, using [Capacitor](https://capacitorjs.com). There is no server:

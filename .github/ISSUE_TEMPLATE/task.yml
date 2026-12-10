@@ -1,0 +1,56 @@
+name: Task (maintainers and agents)
+description: One change with one outcome, worked through the AiGovOps work queue
+title: "task: "
+labels: ["queue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tasks here follow the Foundation's work-queue rules
+        ([WORK.md](https://github.com/aigovops-foundation/aigovops/blob/main/queue/WORK.md)).
+        Nightly triage suggests a start label and a worker (Claude or Devin). Work starts only when a
+        maintainer adds `ready:lite`, `ready` or `ready:ultra`, stops at a pull request, and a human merges.
+        No personal details: use synthetic data only.
+  - type: input
+    id: outcome
+    attributes:
+      label: Outcome
+      description: One sentence. What is true when this is done?
+      placeholder: "An unknown #fragment opens Get started instead of showing [object Object]."
+    validations:
+      required: true
+  - type: dropdown
+    id: repo
+    attributes:
+      label: Where
+      description: The repository the change lands in.
+      options:
+        - next-gig-ai
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [app (index.html), content, CI and scripts, docs, floot-app template, mobile wrapper]
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Proof
+      description: How a reviewer checks it. A command, a test name, or a screenshot at desktop and phone width.
+      placeholder: "node scripts/check-app.mjs passes; tests/smoke.mjs covers #nope and passes."
+    validations:
+      required: true
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data and risk
+      options:
+        - label: This sends data somewhere new, stores it longer, or touches storage or a connector (needs an ADR, start with ready:ultra)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Links, context, constraints. Optional.

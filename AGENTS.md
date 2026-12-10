@@ -11,3 +11,19 @@ Fast facts:
 - Never add analytics, tracking, a server, secrets or API keys.
 - Never add claims of guaranteed jobs, outcomes or certification, or invented testimonials.
 - Anything public (releases, Pages changes to visibility) needs a human's approval first.
+
+## Work queue (Claude, Devin and humans)
+
+This repo is part of the AiGovOps Foundation work queue. Follow
+[queue/WORK.md](https://github.com/aigovops-foundation/aigovops/blob/main/queue/WORK.md) for every
+ticket labelled `queue`: lock with `in-progress`, branch `<worker>/<unix-time>-issue-<n>`, open one PR
+whose body starts "Fixes aigovops-foundation/next-gig-ai#<n>", post a Receipt, and stop.
+
+- Start labels: `ready:lite` (copy, docs, one-file fix), `ready` (a change with a test),
+  `ready:ultra` (build, CI, storage, privacy, connectors, unknown root cause; always Devin).
+  Only a human adds them. Triage sets `worker:claude` or `worker:devin`.
+- Areas: `area:app`, `area:content`, `area:ci`, `area:docs`, `area:floot`, `area:mobile`.
+  `needs-adr` means no code until an ADR in `docs/decisions/` is accepted.
+- Cross-review: whoever writes a PR asks the other agent to review it. A bot's review is never a
+  maintainer approval.
+- The plan behind this: [docs/agents/claude-devin-squad-plan.md](docs/agents/claude-devin-squad-plan.md).

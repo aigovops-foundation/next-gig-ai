@@ -102,9 +102,8 @@ await test('signed out', async (page) => {
   check(!leak.length, 'no request carries the member’s data', `member data sent to ${leak.map((r) => r.url).join(', ')}`);
   const posts = page.outbound.filter((r) => r.method !== 'GET');
   check(!posts.length, 'no request sends anything off the page (no POST, PUT or beacon)', `sent ${posts.map((r) => r.method + ' ' + r.url).join(', ')}`);
-  // Fonts are the only third party the page may load before issue #7's fix lands; nothing else.
-  const hosts = [...new Set(page.outbound.map((r) => new URL(r.url).host))].filter((h) => !/^fonts\.(googleapis|gstatic)\.com$/.test(h));
-  check(!hosts.length, 'no third-party hosts contacted (fonts aside, until #7)', `contacted ${hosts.join(', ')}`);
+  const hosts = [...new Set(page.outbound.map((r) => new URL(r.url).host))];
+  check(!hosts.length, 'no third-party hosts contacted', `contacted ${hosts.join(', ')}`);
 });
 
 console.log('\n  [signed in: only your own private path]');

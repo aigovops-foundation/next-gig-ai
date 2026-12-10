@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- An unknown link fragment such as `#constructor` now opens the default view instead of showing
+  `[object Object]`, and CI checks the route lookup (#12).
 - An installed home-screen icon now opens the same first screen as a web visit (Get started until
   you add a job), and the README says the icon needs a connection while a downloaded file works
   offline (#9).

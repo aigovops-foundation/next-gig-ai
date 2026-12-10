@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- An unknown link fragment such as `#constructor` now opens the default view instead of showing
+  `[object Object]`, and CI checks the route lookup (#12).
 - CI runs browser smoke tests (first visit, every view, job persistence, synthetic PDF and Word
   import with no off-origin requests, Delete all my data) and checks the mobile copy step; the
   mobile README runs `copy-web` before `cap add` (#10).

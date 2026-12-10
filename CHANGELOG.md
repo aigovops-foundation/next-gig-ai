@@ -7,6 +7,8 @@
   the check-in (#5).
 - An unknown link fragment such as `#constructor` now opens the default view instead of showing
   `[object Object]`, and CI checks the route lookup (#12).
+- NOTICE and THIRD_PARTY_LICENSES.md credit the Lucide icon shapes (ISC, with MIT for
+  Feather-derived icons); LICENSE-DOCS and NOTICE say `floot-app/` and `mobile/` are Apache-2.0 (#14).
 - README links the claude.ai app directly and SUPPORT.md uses the full issue-chooser link, so both
   work outside GitHub (#13).
 - New look from the Floot design: off-white page with white cards, compact phone header, a

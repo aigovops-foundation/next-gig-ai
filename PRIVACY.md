@@ -40,6 +40,20 @@ you share, and if someone hosts their own copy of the app, ask them how they run
 |---|---|
 | From its claude.ai link, signed in | Your own private storage in your Claude account. Only you can see it |
 | As a downloaded file, or from GitHub Pages | Your browser's local storage on that device (`aigovops-nextgig-v1`, `aigovops-nextgig-lib-v1`) |
+| From your own data file, with "keep a copy" off | Only in the page's memory while it is open. Nothing is written to the browser or your account, and closing the page leaves nothing behind. Your data file is your copy |
+
+### My data file
+
+**My data file** (in Your data) saves everything you have entered as one file: profile, pipeline,
+contacts, check-ins, sign-up answers, interview library and buddy lists. Before it is saved, the
+file is locked on your device with a passphrase only you know: PBKDF2-SHA256 with 600,000 rounds
+derives an AES-256-GCM key, and the file's header is bound into the lock. The file is opened on your
+device too; it is never uploaded. Next time, on any device, open the file to pick up where you left off.
+By default nothing is kept in that browser or account, and the page warns you before you close it with
+unsaved changes. If you forget the passphrase, nobody can open the file: not you, not the Foundation.
+A wrong passphrase, or a file that was changed, loads nothing. Contents are checked the same way as a
+restored backup before anything is replaced. `tests/datafile.mjs` checks all of this on every pull
+request. See ADR 0007.
 
 The **Where am I** check-in (feelings, energy, values, what's next) is kept apart from Claude
 features. Three different things can happen to it, and only the first two happen by default:

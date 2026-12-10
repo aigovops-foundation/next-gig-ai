@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- My data file: save everything you have entered (profile, pipeline, contacts, check-ins, sign-up
+  answers, interview library, buddy lists) as one file locked with your passphrase (PBKDF2-SHA256,
+  600,000 rounds, AES-256-GCM, locked and opened on your device). Open it next time, on any device, to
+  pick up where you left off. With "keep a copy" off, nothing is written to the browser or account,
+  and Close and forget leaves nothing behind. New `tests/datafile.mjs` covers encryption, wrong
+  passphrases, changed files, hostile contents, signed-in isolation and the walkthrough. ADR 0007.
 - Sample walkthrough: eight guided steps with Jordan, a made-up job seeker, from Where am I to hired
   (Get started, Your data, or `#demo`). It runs in memory only: the member's own data is set aside
   untouched, nothing is saved, Claude features, voice, delete, restore, backups, sharing, uploads and Wajo are off, and

@@ -2,6 +2,16 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Sample walkthrough: eight guided steps with Jordan, a made-up job seeker, from Where am I to hired
+  (Get started, Your data, or `#demo`). It runs in memory only: the member's own data is set aside
+  untouched, nothing is saved, Claude features, voice, delete, restore, backups, sharing, uploads and Wajo are off, and
+  Exit or Finish removes it. It replaces "Load sample data", which overwrote the member's data.
+  Guide with screenshots in `docs/walkthrough/`; ADR 0006.
+- Privacy: signed-in buddy lists are kept per login, so two people on one browser don't see each
+  other's contacts, and Delete all my data removes this person's keys only. New `tests/privacy.mjs` checks
+  that nothing is sent without a click, signed-in reads and writes stay under the member's own
+  `data/users/<id>/`, and the walkthrough never touches the member's data. PRIVACY.md states the
+  guarantee.
 - App v8: guided sign-up for each tool. Each tool card lists the questions that tool asks when you
   sign up, with the member's own answers ready to copy from Me and a new private "Sign-up answers"
   kit (phone, work authorization, sponsorship, workplace, salary floor, start date, links, contract

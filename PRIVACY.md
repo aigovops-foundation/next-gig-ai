@@ -7,6 +7,26 @@ Next Gig is built for people in a hard moment. Their data is theirs.
 Nothing. The AiGovOps Foundation runs no server, analytics or tracking for this app, and it does
 not host pods or groups. It never receives your job-hunt data.
 
+## Each person's data stays private
+
+This is the guarantee, and `tests/privacy.mjs` checks it on every pull request:
+
+- **One person, one private store.** Signed in on claude.ai, your entries are saved under your own
+  `data/users/<your id>/` storage. Claude's platform keeps that path private to you, even from the
+  person who published the app. The app reads and writes only your own path and never asks for
+  anyone else's.
+- **Without sign-in, it stays on this device.** Your entries are kept in this browser's local
+  storage and nowhere else.
+- **Nothing leaves without a click.** Opening and using the app sends none of your entries
+  anywhere. Text goes to Claude or Wajo only when you press a button that says so (see below).
+- **No mixing.** The sample walkthrough runs in memory with made-up data. Your own data is set
+  aside untouched while it runs, nothing in it is saved, and Exit removes it.
+- **Shared computers.** Device storage belongs to the browser profile, so anyone using the same
+  profile can open what was saved there without sign-in. On a shared computer, sign in, use your
+  own browser profile, or use **Remove from this browser** when you're done. When you are signed
+  in, Buddy search lists are kept per login, so people who share a browser don't see each other's
+  contacts.
+
 ## Pods and groups
 
 Pods and communities that use Next Gig organize themselves. Whatever you share with your pod
@@ -67,6 +87,7 @@ analytics or other third parties.
 
 ## Deleting your data
 
-Use **Delete all my data** in the app (it removes your saved state, your story library and every
-Next Gig key in this browser, and your cloud copy when signed in), or clear the site's storage in your browser. Backups you export are
+Use **Delete all my data** in the app (it removes your saved state, your story library and your
+Buddy search lists from this browser, and your cloud copy when signed in; another person's
+signed-in Buddy search list on the same browser is left alone), or clear the site's storage in your browser. Backups you export are
 files you control; delete them like any other file.

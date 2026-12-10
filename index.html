@@ -311,10 +311,10 @@ const LOCAL_HAS=S.jobs.length>0||!!S.profile.name;
 let storeOk=true,mode='local',DOC=null,DBC=null,ME=null,LIB=[];
 try{LIB=cleanLib(JSON.parse(localStorage.getItem(LIBKEY)||'[]'))}catch(e){LIB=[]}
 let wBusy=false,wAgain=false,stT;
-async function cloudWrite(){if(wBusy){wAgain=true;return}wBusy=true;try{await DOC.set({json:JSON.stringify(S),at:Date.now()});storeOk=true}catch(e){storeOk=false;toast('Could not save to your account. Copy a backup.')}wBusy=false;if(wAgain){wAgain=false;cloudWrite()}}
-function save(){if(S.log.length>400)S.log=S.log.slice(-400);if(mode==='cloud'){clearTimeout(stT);stT=setTimeout(cloudWrite,500);return}try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch(e){storeOk=false}}
-function libSave(it){if(mode==='cloud'){DBC.doc('lib_'+it.id).set({json:JSON.stringify(it)}).catch(()=>toast('Could not save that document'));return}try{localStorage.setItem(LIBKEY,JSON.stringify(LIB))}catch(e){toast('This browser is out of room for documents')}}
-function libDel(id){if(mode==='cloud'){DBC.doc('lib_'+id).delete().catch(()=>{});return}try{localStorage.setItem(LIBKEY,JSON.stringify(LIB))}catch(e){}}
+async function cloudWrite(){if(wBusy){wAgain=true;return}wBusy=true;try{await DOC.set({json:JSON.stringify(realS()),at:Date.now()});storeOk=true}catch(e){storeOk=false;toast('Could not save to your account. Copy a backup.')}wBusy=false;if(wAgain){wAgain=false;cloudWrite()}}
+function save(){if(DEMO)return;if(S.log.length>400)S.log=S.log.slice(-400);if(mode==='cloud'){clearTimeout(stT);stT=setTimeout(()=>{stT=null;cloudWrite()},500);return}try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch(e){storeOk=false}}
+function libSave(it){if(DEMO)return;if(mode==='cloud'){DBC.doc('lib_'+it.id).set({json:JSON.stringify(it)}).catch(()=>toast('Could not save that document'));return}try{localStorage.setItem(LIBKEY,JSON.stringify(LIB))}catch(e){toast('This browser is out of room for documents')}}
+function libDel(id){if(DEMO)return;if(mode==='cloud'){DBC.doc('lib_'+id).delete().catch(()=>{});return}try{localStorage.setItem(LIBKEY,JSON.stringify(LIB))}catch(e){}}
 const caps={};function cap(n){if(!(n in caps))caps[n]=(window.claude&&window.claude.use)?Promise.race([Promise.resolve(window.claude.use(n)).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),15000))]):Promise.resolve(null);return caps[n]}
 function setAcct(t){const el=document.getElementById('acct');if(el)el.textContent=t}
 const $=s=>document.querySelector(s);
@@ -322,6 +322,42 @@ const main=$('#main'),dlg=$('#dlg');
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 function log(k){S.log.push({d:today(),k})}
 const weekCount=k=>{const w=weekStart();return S.log.filter(x=>x.k===k&&x.d>=w).length};
+
+/* ---------- sample walkthrough ----------
+   A guided tour that follows Jordan, a made-up job seeker, through the app. Jordan's data lives only in
+   memory. While the tour runs, the member's own state, library and buddy lists are set aside untouched
+   (REAL, REAL_LIB, REAL_BUD); save(), libSave(), libDel() and budSave() write nothing; and actions that
+   touch the member's saved data, their accounts or the outside world are blocked (DEMO_BLOCK, toWajo,
+   file inputs). Exit or a reload removes the sample. tests/privacy.mjs checks all of this. */
+let DEMO=null,REAL=null,REAL_LIB=null,REAL_BUD=null;
+const realS=()=>DEMO?REAL:S;
+const TOUR=[
+{go:'reflect',t:'Where am I',d:'Jordan starts with ten honest minutes: a feelings check-in, values, what Jordan enjoys and one sentence on what is next. In your own copy this check-in is private and is never put into a Claude prompt.'},
+{go:'start',t:'Load my story',d:'Jordan dropped in a resume and the app filled in the profile, which Jordan then checked line by line. Uploads and Gmail or Drive search are off in the walkthrough; use them in your own copy.'},
+{go:'today',t:'Today',d:'Today lists what is due: follow-ups, people to thank and this week’s goals. Try +1 on a goal. Nothing you do here is saved.'},
+{go:'pipeline',t:'Pipeline',d:'Seven roles, from Saved to Closed. Move a card with the arrows. Northwind AI, where a former teammate referred Jordan, has made an offer.'},
+{go:'interview',t:'Prep',d:'In your own copy, the interview agent writes questions and draft answers only from the documents you tick, here a sample resume. Answers worth keeping go to the answer bank. Claude features are off in the walkthrough.'},
+{go:'coffee',t:'Coffee asks',d:'Ten minutes of wisdom for a coffee. Grace said yes and shared one piece of advice. Sam is next on the list.'},
+{go:'pipeline',t:'Hired',d:'Tap Mark hired on the Northwind AI card, or press Next and the walkthrough does it for you.',hire:1},
+{go:'pod',t:'Give back',d:'Jordan thanks the pod and stays 30 days as a referrer. Sharing the story and the Hired card are off here, because Jordan is not a real person and this is not a real result.'}];
+const DEMO_BLOCK={auto:1,runiv:1,fbiv:1,tailor:1,importfound:1,applyparse:1,voice:1,export:1,copyjson:1,copycsv:1,importtxt:1,clear:1,wipelocal:1,pulllocal:1,storyshare:1,card:1,copystory:1,cfpost:1,cfwajo:1,auwajo:1,find:1};
+const DEMO_OFF='That is off in the sample walkthrough: it saves nothing and sends nothing to Claude or anyone else. Exit it to use your own data.';
+const DEMO_CV='Jordan (sample person, not real)\nSenior engineering manager, cloud platforms and developer tools, 14 years.\n- Led a 40-person platform team through a cloud migration.\n- Cut release time from two days to four hours.\n- Shipped an internal LLM assistant used by 2,000 engineers.\nSkills: Python, LLM apps, RAG, evaluation, agent frameworks.\nCertification: AWS Certified AI Practitioner.';
+function demoState(){const d=fix(sample()),t=today();d.sample=false;
+d.reflect=Object.assign(d.reflect,{checks:[{id:uid(),d:addDays(t,-14),feel:2,energy:2,runway:'7',note:'Two weeks since the layoff. Angry, then tired.'},{id:uid(),d:t,feel:4,energy:4,runway:'6',note:'A plan and a pod help.'}],values:RVALS.slice(0,3),best:'Getting the first customer team live on the LLM assistant.',more:'Working with customers',done:'Status reporting',next:'Next I want to put AI to work alongside customer teams, remote or in Seattle, because I do my best work close to real users.'});
+const nw=d.jobs.find(j=>j.company==='Northwind AI');if(nw){nw.stage='Offer';nw.nextNote='Offer call: check Levels.fyi, set a floor, counter once';nw.notes='Panel went well. Offer came in at the top of the posted range.'}
+d.bank=[{q:'Tell me about a time you rolled out AI to a skeptical team.',a:'Our 2,000-engineer assistant started with one team. I set an evaluation bar with them, shipped weekly and showed the numbers.',d:addDays(t,-4)}];
+return d}
+function enterDemo(){if(DEMO)return true;if(autoBusy||ivBusy||tailBusy||parseBusy||findBusy){toast('Wait for the Claude step that is running to finish, then start the walkthrough.');return false}if(mode==='cloud'&&stT){clearTimeout(stT);stT=null;cloudWrite()}
+REAL=S;REAL_LIB=LIB;REAL_BUD=BUD;S=demoState();LIB=[{id:uid(),name:'Jordan resume (sample)',text:DEMO_CV,ok:true,d:today()}];BUD={ph:[],li:[],at:0};PARSE=null;FOUND=null;DEMO={i:0};return true}
+function exitDemo(){if(!DEMO)return;PARSE=null;FOUND=null;S=REAL;LIB=REAL_LIB;BUD=REAL_BUD;DEMO=null;REAL=REAL_LIB=REAL_BUD=null;if(location.hash==='#start')render();else location.hash='start';toast('Sample removed. You are back to your own data.')}
+function tourGo(){const g=TOUR[DEMO.i].go;if(location.hash.slice(1)===g){render();window.scrollTo(0,0)}else location.hash=g}
+function demoBar(){if(!DEMO)return'';let st=TOUR[DEMO.i];if(st.hire&&view===(TOUR[DEMO.i+1]||{}).go&&S.jobs.some(j=>j.hired)){DEMO.i++;st=TOUR[DEMO.i]}
+const n=TOUR.length,i=DEMO.i,here=view===st.go;
+return`<section class="panel" role="region" aria-label="Sample walkthrough" style="margin-bottom:16px;border:2px solid var(--acc)"><p class="small" style="margin:0"><b>Sample walkthrough.</b> Jordan is a made-up job seeker, and these are made-up entries. Nothing you do here is saved, and your own data is set aside untouched until you exit.</p>${here?`<h3 style="margin:8px 0 4px">Step ${i+1} of ${n}: ${esc(st.t)}</h3><p style="margin:0 0 10px">${esc(st.d)}</p>`:`<p style="margin:8px 0 10px">You stepped off the tour. Step ${i+1} of ${n} is ${esc(st.t)}.</p>`}<div class="row">${here?`<button class="mini" data-a="tourback" ${i?'':'disabled'}>Back</button><button class="mini pri" data-a="tournext">${i===n-1?'Finish and remove the sample':'Next'}</button>`:`<button class="mini pri" data-a="tourgo">Back to step ${i+1}</button>`}<button class="mini ghost" data-a="demoexit">Exit and remove the sample</button></div></section>`}
+function demoRoute(){if(location.hash==='#demo'&&enterDemo()){DEMO.i=0;history.replaceState(null,'','#'+TOUR[0].go)}}
+window.addEventListener('hashchange',demoRoute);
+queueMicrotask(()=>{if(location.hash==='#demo'){demoRoute();render()}});
 
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'Copied':'Select the text and copy it')}}
 
@@ -580,11 +616,18 @@ if(v==='back'||v==='next'){micStop();voiceSave();save();if(v==='next'&&VO.i===VO
 dlg.addEventListener('close',()=>{if(VO){micStop();stopSay();voiceSave();save();VO=null;render()}});
 
 /* ---------- buddy search ---------- */
-const BK='aigovops-nextgig-buddies-v1';let BUD={ph:[],li:[],at:0};try{BUD=Object.assign(BUD,JSON.parse(localStorage.getItem(BK)||'{}'))}catch(e){}
-if(!Array.isArray(BUD.ph))BUD.ph=[];if(!Array.isArray(BUD.li))BUD.li=[];
-if(BUD.at&&Date.now()-BUD.at>30*864e5){BUD={ph:[],li:[],at:0};try{localStorage.removeItem(BK)}catch(e){}}
-for(const L of [BUD.ph,BUD.li])for(const x of L){if(x.e){x.h=hsh(x.e);delete x.e}}
-function budSave(){try{localStorage.setItem(BK,JSON.stringify(BUD))}catch(e){toast('This browser is out of room for contacts')}}
+// Buddy lists stay in this browser. Signed out they use BK; signed in, a key per login (BKA), so two people
+// who sign in on one browser never see each other's lists.
+const BK='aigovops-nextgig-buddies-v1';let BKA=BK;
+// The keys Delete and Remove from this browser clear: device data, plus this login's own buddy list.
+// Another login's buddy list (BK+'-u'+hash) on a shared browser is never touched.
+const ngKeys=()=>[...new Set([KEY,LIBKEY,BK,BKA])];
+function loadBud(k){let B={ph:[],li:[],at:0};try{B=Object.assign(B,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){}
+if(!Array.isArray(B.ph))B.ph=[];if(!Array.isArray(B.li))B.li=[];
+if(B.at&&Date.now()-B.at>30*864e5){B={ph:[],li:[],at:0};try{localStorage.removeItem(k)}catch(e){}}
+for(const L of [B.ph,B.li])for(const x of L){if(x.e){x.h=hsh(x.e);delete x.e}}return B}
+let BUD=loadBud(BK);
+function budSave(){if(DEMO)return;try{localStorage.setItem(BKA,JSON.stringify(BUD))}catch(e){toast('This browser is out of room for contacts')}}
 function csvRows(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 function parseCSVContacts(t){const rows=csvRows(t);const hi=rows.findIndex(r=>r.some(c=>/first name|given name|^name$/i.test(c.trim())));if(hi<0)return[];const h=rows[hi].map(x=>x.trim());const col=re=>h.findIndex(x=>re.test(x));
 const fn=col(/^first name$|given name/i),ln=col(/^last name$|family name/i),nm=col(/^name$/i),em=(()=>{let i=col(/e-?mail.*value/i);if(i<0)i=h.findIndex(x=>/e-?mail/i.test(x)&&!/type|label/i.test(x));return i})(),co=col(/^company$|organization.*name|^organization/i),ti=col(/^position$|title/i),ur=col(/^url$|profile url/i);
@@ -644,7 +687,7 @@ ${A?(A.items.length?`<ul class="list" style="margin-top:8px">${A.items.map((x,i)
 
 /* ---------- wajo ---------- */
 let wajoBusy=false;
-async function toWajo(task){const m=await cap('mcp');const msg=`Job-search task from Next Gig. Prepare it, and check with me before sending, booking or buying anything.\n\n${task}`;
+async function toWajo(task){if(DEMO){toast(DEMO_OFF);return}const m=await cap('mcp');const msg=`Job-search task from Next Gig. Prepare it, and check with me before sending, booking or buying anything.\n\n${task}`;
 if(!m){copy(msg);toast('Task copied. Paste it to Fo in Wajo at wajo.ai.');return}
 if(wajoBusy){toast('Wajo is still working on the last task');return}wajoBusy=true;toast('Sending to Wajo…');
 try{let r=asObj(await call('wajo','ask_fo',{message:msg,newConversation:true}));let n=0;while(r&&r.status==='working'&&n++<0){r=asObj(await call('wajo','get_fo_reply',{conversationId:r.conversationId,waitSeconds:40}))}
@@ -728,13 +771,13 @@ ${R.checks.length?`<ul class="list" style="margin-top:10px">${R.checks.slice(0,6
 ${REFTOOLS.map(([h,l])=>`<section class="panel"><h3>${esc(h)}</h3><ul class="list">${l.map(link).join('')}</ul></section>`).join('')}
 ${low?'':sup}
 </div>`};
-V.start=()=>'<section class="panel" style="margin-bottom:16px"><h3 style="margin:0">First, where are you?</h3><p class="small" style="margin:4px 0 8px">Ten honest minutes on how you feel, what matters to you and what’s next. Private to you.</p><a class="btn mini pri" href="#reflect">Check where I am</a></section>'+V.load()+'<div style="margin-top:32px">'+V.journey()+'</div>';
+V.start=()=>(DEMO?'':'<section class="panel" style="margin-bottom:16px"><h3 style="margin:0">See how it works first</h3><p class="small" style="margin:4px 0 8px">Follow Jordan, a made-up job seeker, from Where am I to hired in eight short steps. Nothing is saved, and your own data is set aside untouched. Exit any time to remove the sample.</p><button class="mini" data-a="demostart">Start the sample walkthrough</button></section>')+'<section class="panel" style="margin-bottom:16px"><h3 style="margin:0">First, where are you?</h3><p class="small" style="margin:4px 0 8px">Ten honest minutes on how you feel, what matters to you and what’s next. Private to you.</p><a class="btn mini pri" href="#reflect">Check where I am</a></section>'+V.load()+'<div style="margin-top:32px">'+V.journey()+'</div>';
 V.data=()=>`<h2>Your data</h2><p class="lede">${mode==='cloud'?'You are signed in. Your entries are saved privately to your own Claude login. No one else can see them, the AIGovOps Foundation included.':'Your entries are saved in this browser on this device. Open the app from its claude.ai link and sign in to keep a private copy you can reach anywhere.'} Export a backup to move devices or share with a coach.</p><p class="small">When you use a Claude feature (reading a resume, Autopilot drafts, the interview agent), the text it needs is sent to Claude to process. Hand to Wajo sends that task to your Wajo account. Contact lists in Buddy search stay in this browser.</p>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
 <section class="panel"><h3>Back up</h3><p class="small" style="margin-top:0">Backups include your profile, pipeline, contacts, pod and answers. They don't include interview library documents or buddy lists.</p><div class="row"><button class="pri" data-a="export">Download backup</button><button data-a="copyjson">Copy backup</button><button data-a="copycsv">Copy pipeline as CSV</button></div><p class="note">${storeOk?'Saving automatically in this browser.':'This browser is not saving. Copy a backup before you close the page.'}</p></section>
 <section class="panel"><h3>Restore</h3><label>Backup file<input type="file" id="imp" accept=".json,application/json"></label><label>Or paste a backup<textarea id="impt" placeholder='{"v":1,...}'></textarea></label><button data-a="importtxt">Restore from pasted text</button></section>
 <section class="panel"><h3>Community</h3><label>Community name<input id="cm-name" data-pf="community" value="${esc(S.profile.community)}"></label><label>Community link (https)<input id="cm-url" data-pf="communityUrl" value="${esc(S.profile.communityUrl)}" placeholder="https://"></label></section>
-${mode==='cloud'&&LOCAL_HAS?`<section class="panel"><h3>Data from this device</h3><p class="small" style="margin-top:0">This browser has entries saved before you signed in.</p><button data-a="pulllocal">Copy them into my account</button></section>`:''}<details class="panel"><summary style="cursor:pointer;font-weight:700">What changed</summary><ul style="margin:8px 0 0;padding-left:20px;font-size:15px"><li>Dec 10, v8: guided sign-up for each tool, with the questions it asks and your own answers ready to copy.</li><li>Dec 10, v7: new Where am I step (feelings check-in, values, what you enjoy, what’s next, free self-assessment tools, support lines); made clear that pods and coffee asks are self-organizing and AIGovOps hosts, matches and stores nothing.</li><li>Dec 10, v6: fixes from the open-source code review (share links, restore, delete, Google Contacts import, data notices).</li><li>Dec 10, v5: security and privacy fixes from the red team; simpler navigation; Hired step; posting tailor; scam checklist.</li><li>Dec 10, v4: Autopilot, Hand to Wajo, hired story, Coffee asks.</li><li>Dec 10, v3: Load my story, buddy search, voice mode.</li><li>Dec 10, v2: sign-in, step-by-step walkthrough, interview prep agent.</li><li>Dec 10, v1: first release.</li></ul></details><section class="panel"><h3>Start over</h3><p class="small" style="margin-top:0">${S.sample?'You are on sample data.':'Your own data is loaded.'}</p><div class="row"><button data-a="clear" data-step="0">Delete all my data</button><button class="ghost" data-a="wipelocal" data-step="0">Remove from this browser</button><button class="ghost" data-a="loadsample" data-step="0">Load sample data</button></div></section></div>`;
+${mode==='cloud'&&LOCAL_HAS?`<section class="panel"><h3>Data from this device</h3><p class="small" style="margin-top:0">This browser has entries saved before you signed in.</p><button data-a="pulllocal">Copy them into my account</button></section>`:''}<details class="panel"><summary style="cursor:pointer;font-weight:700">What changed</summary><ul style="margin:8px 0 0;padding-left:20px;font-size:15px"><li>Dec 10, v9: a sample walkthrough with Jordan, a made-up job seeker, that never touches your own data; buddy lists kept per login on shared browsers.</li><li>Dec 10, v8: guided sign-up for each tool, with the questions it asks and your own answers ready to copy.</li><li>Dec 10, v7: new Where am I step (feelings check-in, values, what you enjoy, what’s next, free self-assessment tools, support lines); made clear that pods and coffee asks are self-organizing and AIGovOps hosts, matches and stores nothing.</li><li>Dec 10, v6: fixes from the open-source code review (share links, restore, delete, Google Contacts import, data notices).</li><li>Dec 10, v5: security and privacy fixes from the red team; simpler navigation; Hired step; posting tailor; scam checklist.</li><li>Dec 10, v4: Autopilot, Hand to Wajo, hired story, Coffee asks.</li><li>Dec 10, v3: Load my story, buddy search, voice mode.</li><li>Dec 10, v2: sign-in, step-by-step walkthrough, interview prep agent.</li><li>Dec 10, v1: first release.</li></ul></details><section class="panel"><h3>Start over</h3><p class="small" style="margin-top:0">${S.sample?'You are on sample data.':'Your own data is loaded.'}</p><div class="row"><button data-a="clear" data-step="0">Delete all my data</button><button class="ghost" data-a="wipelocal" data-step="0">Remove from this browser</button><button class="ghost" data-a="demostart">Try the sample walkthrough</button></div></section></div>`;
 
 /* ---------- forms ---------- */
 let lastFocus=null;dlg.addEventListener('close',()=>{if(lastFocus&&lastFocus.isConnected&&lastFocus.focus)lastFocus.focus();lastFocus=null});
@@ -779,7 +822,7 @@ $('#nav').innerHTML=NAVMAIN.map(([k,l])=>`<a href="#${k}" ${k===view?'aria-curre
 $('#more').className='morerow'+((moreOpen||inMore)?' on':'');$('#more').innerHTML=NAVMORE.map(k=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${lab(k)}</a>`).join('');
 $('#bnav').innerHTML=NAVMAIN.filter(([k])=>k!=='start').map(([k,l])=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${ICO[k]||''}<span>${l}</span></a>`).join('')+`<button id="sheettog" ${inMore||view==='start'?'aria-current="page"':''} aria-expanded="false">${ICO.more}<span>More</span></button>`;
 $('#sheet').innerHTML=['start',...NAVMORE].map(k=>`<a href="#${k}">${lab(k)}</a>`).join('');$('#sheet').classList.remove('on');
-main.innerHTML=V[view]();
+main.innerHTML=demoBar()+V[view]();
 if(view==='profile')renderGen();
 if(view==='load'||view==='buddies'){}
 if(view==='network')renderTpl();
@@ -790,9 +833,14 @@ function commit(){save();render()}
 window.addEventListener('hashchange',()=>{render();main.focus({preventScroll:true});window.scrollTo(0,0)});
 
 document.addEventListener('click',e=>{if(e.target.id==='moretog'){e.preventDefault();moreOpen=!moreOpen;$('#more').classList.toggle('on',moreOpen||NAVMORE.includes(view));e.target.setAttribute('aria-expanded',String(moreOpen));return}const stg=e.target.closest&&e.target.closest('#sheettog');if(stg){const sh=$('#sheet');sh.classList.toggle('on');stg.setAttribute('aria-expanded',String(sh.classList.contains('on')));return}
-const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;if(DEMO&&DEMO_BLOCK[a]){toast(DEMO_OFF);return}
 const job=id&&S.jobs.find(j=>j.id===id),con=id&&S.contacts.find(c=>c.id===id);
 switch(a){
+case'demostart':if(!enterDemo())break;DEMO.i=0;tourGo();toast('Sample walkthrough. Your own data is set aside, untouched.');break;
+case'tournext':if(DEMO){if(DEMO.i>=TOUR.length-1){exitDemo();break}if(TOUR[DEMO.i].hire){const j=S.jobs.find(x=>x.company==='Northwind AI');if(j&&!j.hired){j.hired=today();S.story=Object.assign({tone:'grateful',showCo:false,showName:false,how:''},S.story||{},{role:j.role,company:j.company})}}DEMO.i++;tourGo()}break;
+case'tourback':if(DEMO&&DEMO.i>0){DEMO.i--;tourGo()}break;
+case'tourgo':if(DEMO)tourGo();break;
+case'demoexit':exitDemo();break;
 case'log':log(b.dataset.k);commit();toast('Nice. Logged.');break;
 case'undo':{const t=today(),i=S.log.map(x=>x.d).lastIndexOf(t);if(i>-1){S.log.splice(i,1);commit();toast('Removed the last entry')}else toast('Nothing logged today');break}
 case'goals':openForm('Weekly goals',[{k:'apply',l:'Applications',t:'number'},{k:'conv',l:'Conversations',t:'number'},{k:'learn',l:'Learning sessions',t:'number'}],S.goals,o=>{for(const k in o)S.goals[k]=Math.max(1,parseInt(o[k])||1)});break;
@@ -868,10 +916,10 @@ case'pulllocal':{try{const L=fix(JSON.parse(localStorage.getItem(KEY)||'null'));
 case'copyjson':copy(json());break;
 case'copycsv':copy(csv());break;
 case'importtxt':restore($('#impt').value);break;
-case'wipelocal':if(b.dataset.step==='0'){b.dataset.step='1';b.textContent='Click again to confirm'}else{try{for(const k of [KEY,LIBKEY,BK])localStorage.removeItem(k)}catch(e){}BUD={ph:[],li:[],at:0};if(mode!=='cloud'){S=blank();LIB=[]}render();toast('Removed from this browser.')}break;
-case'clear':case'loadsample':if(b.dataset.step==='0'){b.dataset.step='1';b.textContent='Click again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.step='0';b.textContent=a==='clear'?'Delete all my data':a==='wipelocal'?'Remove from this browser':'Load sample data'}},4000)}else{if(a==='clear'){if(mode!=='cloud')for(const d of LIB)libDel(d.id);LIB=[];BUD={ph:[],li:[],at:0};try{for(const k of [KEY,LIBKEY,BK])localStorage.removeItem(k)}catch(e){}if(mode==='cloud'){S=blank();clearTimeout(stT);render();toast('Deleting from your account…');(async()=>{let bad=0;try{const ls=await DBC.get();const r=await Promise.allSettled((ls.docs||[]).map(x=>DBC.doc(x.id).delete()));bad=r.filter(x=>x.status==='rejected').length}catch(e){bad=-1}if(!bad)toast('Deleted from your account and this browser.');else toast(bad<0?'Could not reach your account. Data in this browser is gone; try Delete again to clear your account.':bad+' item(s) could not be deleted from your account. Try Delete again.')})();break}S=blank();render();toast('Deleted. Fresh start.');break}S=fix(sample());commit();toast('Sample data loaded')}break;
+case'wipelocal':if(b.dataset.step==='0'){b.dataset.step='1';b.textContent='Click again to confirm'}else{try{for(const k of ngKeys())localStorage.removeItem(k)}catch(e){}BUD={ph:[],li:[],at:0};if(mode!=='cloud'){S=blank();LIB=[]}render();toast('Removed from this browser.')}break;
+case'clear':if(b.dataset.step==='0'){b.dataset.step='1';b.textContent='Click again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.step='0';b.textContent=a==='clear'?'Delete all my data':a==='wipelocal'?'Remove from this browser':'Load sample data'}},4000)}else{if(a==='clear'){if(mode!=='cloud')for(const d of LIB)libDel(d.id);LIB=[];BUD={ph:[],li:[],at:0};try{for(const k of ngKeys())localStorage.removeItem(k)}catch(e){}if(mode==='cloud'){S=blank();clearTimeout(stT);render();toast('Deleting from your account…');(async()=>{let bad=0;try{const ls=await DBC.get();const r=await Promise.allSettled((ls.docs||[]).map(x=>DBC.doc(x.id).delete()));bad=r.filter(x=>x.status==='rejected').length}catch(e){bad=-1}if(!bad)toast('Deleted from your account and this browser.');else toast(bad<0?'Could not reach your account. Data in this browser is gone; try Delete again to clear your account.':bad+' item(s) could not be deleted from your account. Try Delete again.')})();break}S=blank();render();toast('Deleted. Fresh start.');break}}break;
 }});
-document.addEventListener('change',e=>{const t=e.target;
+document.addEventListener('change',e=>{const t=e.target;if(DEMO&&t.type==='file'){t.value='';toast(DEMO_OFF);return}
 if(t.dataset.plan){if(t.checked)S.plan[t.dataset.plan]=1;else delete S.plan[t.dataset.plan];save();const l=t.closest('.chk');if(l)l.classList.toggle('on',t.checked);const all=PLAN.flatMap(x=>x.items),pc=Math.round(all.filter(i=>S.plan[i[0]]).length/all.length*100),r=$('.ring');if(r){r.style.setProperty('--p',pc);r.firstElementChild.textContent=pc+'%';r.setAttribute('aria-label',pc+'% complete')}}
 if(t.id==='tpl'||t.id==='tplc')renderTpl();
 if(t.classList&&t.classList.contains('rfile')&&t.files&&t.files.length){(async()=>{for(const f of [...t.files]){if(f.size>15e6){toast(f.name+' is too large');continue}try{parseBusy='Reading '+f.name+'…';render();const x=await fileText(f);parseBusy='';if(!x||x.trim().length<40){toast('No text found in '+f.name+'. If it is a scanned image, upload a text version.');render();continue}await smartParse(x,f.name)}catch(e){parseBusy='';render();toast('Could not read '+f.name)}}})()}
@@ -902,10 +950,10 @@ if(!u||!d){setAcct('Saved in this browser only.');return}
 try{const id=await u.id();if(!id)throw 0;DBC=d.collection('data/users/'+id);DOC=DBC.doc('state');
 const snap=await Promise.race([DOC.get(),new Promise(r=>setTimeout(()=>r(null),10000))]);
 if(!snap||(!snap.exists&&snap.metadata&&snap.metadata.fromCache)){setAcct('Could not reach your account. Working on this device.');return}
-S=snap.exists?fix(JSON.parse(snap.data().json)):blank();mode='cloud';
+{const R=snap.exists?fix(JSON.parse(snap.data().json)):blank();if(DEMO)REAL=R;else S=R}mode='cloud';BKA=BK+'-u'+hsh(id);{const B=loadBud(BKA);if(DEMO)REAL_BUD=B;else BUD=B}
 try{ME=await u.me()}catch(e){}
-if(ME){if(!S.profile.email&&ME.email)S.profile.email=ME.email;if(!S.profile.name&&ME.name)S.profile.name=String(ME.name).split(' ')[0]}
-try{const ls=await DBC.get();LIB=cleanLib((ls.docs||[]).filter(x=>String(x.id).startsWith('lib_')).map(x=>{try{return JSON.parse(x.data().json)}catch(e){return null}})).sort((a,b)=>a.d<b.d?1:-1)}catch(e){LIB=[]}
+if(ME){const R=realS();if(!R.profile.email&&ME.email)R.profile.email=ME.email;if(!R.profile.name&&ME.name)R.profile.name=String(ME.name).split(' ')[0]}
+try{const ls=await DBC.get();const L=cleanLib((ls.docs||[]).filter(x=>String(x.id).startsWith('lib_')).map(x=>{try{return JSON.parse(x.data().json)}catch(e){return null}})).sort((a,b)=>a.d<b.d?1:-1);if(DEMO)REAL_LIB=L;else LIB=L}catch(e){if(DEMO)REAL_LIB=[];else LIB=[]}
 setAcct('Signed in'+(ME&&ME.name?' as '+ME.name:'')+'. Your data is private to your login.');render()}
 catch(e){setAcct('Saved in this browser only.')}})();
 }

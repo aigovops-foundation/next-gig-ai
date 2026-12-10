@@ -21,9 +21,21 @@ you share, and if someone hosts their own copy of the app, ask them how they run
 | From its claude.ai link, signed in | Your own private storage in your Claude account. Only you can see it |
 | As a downloaded file, or from GitHub Pages | Your browser's local storage on that device (`aigovops-nextgig-v1`, `aigovops-nextgig-lib-v1`) |
 
-The **Where am I** check-in (feelings, energy, values, what's next) is never sent to Claude or
-Wajo. It stays on your device, or in your own Claude account if you're signed in. Next Gig is not a
-counsellor; if you're struggling, the support lines in that step are free and confidential.
+The **Where am I** check-in (feelings, energy, values, what's next) is kept apart from Claude
+features. Three different things can happen to it, and only the first two happen by default:
+
+- **Saved in your browser.** Without sign-in, it is saved in your browser's local storage on that
+  device.
+- **Saved in your Claude account.** When you open the app from its claude.ai link and sign in, it
+  is saved with the rest of your entries in your Claude account's private storage. That is storage for
+  the app; Next Gig does not hand it to a model.
+- **Used in a Claude prompt, only if you choose.** Next Gig never puts the check-in into a Claude
+  prompt and never sends it to Wajo. The one exception is the "what's next" sentence: if you press
+  **Use as "what I want" in my profile**, it is copied into your profile, and profile text is sent
+  to Claude when you run a Claude feature that uses it.
+
+Backups you download include the check-in, so share them with care. Next Gig is not a counsellor;
+if you're struggling, the support lines in that step are free and confidential.
 
 Buddy search contact lists (phone contacts, LinkedIn Connections.csv) never leave your device.
 

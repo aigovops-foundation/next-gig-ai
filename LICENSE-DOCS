@@ -4,4 +4,6 @@ Attribution 4.0 International License (CC BY 4.0): https://creativecommons.org/l
 Attribution: "Next Gig AI, AiGovOps Foundation,
 https://github.com/aigovops-foundation/next-gig-ai".
 
-Source code (index.html and scripts/) is licensed under the Apache License 2.0 (see LICENSE).
+Source code (index.html, scripts/, floot-app/, mobile/ and other code and config files) is
+licensed under the Apache License 2.0 (see LICENSE). Third-party components keep their own
+licenses; see NOTICE and THIRD_PARTY_LICENSES.md.

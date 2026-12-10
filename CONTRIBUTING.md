@@ -1,0 +1,40 @@
+# Contributing to Next Gig AI
+
+Thanks for being here. Many of the people who use this app are having a hard month. Build for them.
+
+## The shortest version
+
+- Use it. Break it. Tell us what you found.
+- Open an issue first if you're not sure.
+- Send a small PR. Small PRs get merged.
+- Be kind. See [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+
+## How changes land
+
+- **`main` is protected.** Every change goes through a pull request that needs one approving review
+  from a maintainer and a green CI run. Signed commits where possible.
+- Every GitHub Action is pinned to a full commit SHA with the version in a comment. Dependabot
+  proposes bumps; a maintainer reviews them.
+- Bigger things (sending data somewhere new, a new connector, storing data longer) start with an
+  ADR in [`docs/decisions/`](docs/decisions/).
+
+## Run it locally
+
+The app is one file with no build step. Open `index.html` in a browser, or serve the folder with
+any static server. Then run the same check CI runs:
+
+```sh
+node scripts/check-app.mjs
+```
+
+## House rules for the app
+
+- Treat every imported file and every stored value as untrusted. Render it as text
+  (`textContent`), never with `innerHTML`, and never use stored values in ids or selectors without
+  escaping.
+- New third-party scripts need an exact version, an `integrity` hash and `crossorigin="anonymous"`.
+- Say what leaves the device, right where the button is. Don't claim "nothing is sent" if anything is.
+- Disclose any referral or affiliate link next to the link.
+- No invented success stories, outcomes or testimonials.
+- Accessibility holds: keyboard and visible focus, AA contrast, labels on every control,
+  reduced motion respected. Check UI changes at desktop and phone width.

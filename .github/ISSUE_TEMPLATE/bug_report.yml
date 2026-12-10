@@ -1,0 +1,25 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "Please don't paste personal details (resume, contacts, email) here. Security issue? Email security@aigovops-foundation.com instead." }
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: Steps to reproduce, expected vs actual. }
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Start here, Today / Autopilot, Load my story, Buddy search, Coffee asks, Pod, Tool sign-ups, Backup / restore, Docs, Other]
+    validations: { required: true }
+  - type: dropdown
+    id: how
+    attributes:
+      label: How you opened it
+      options: [From claude.ai, signed in, From claude.ai, signed out, GitHub Pages, Downloaded file]
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes: { label: Browser and device }

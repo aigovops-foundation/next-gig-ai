@@ -1,0 +1,14 @@
+Next Gig AI
+Copyright 2026 AiGovOps Foundation contributors.
+
+AiGovOps Foundation incubation project. Code under Apache-2.0 (LICENSE); documentation under
+CC BY 4.0 (LICENSE-DOCS).
+
+Third-party components keep their own licenses and are loaded from cdnjs.cloudflare.com at run
+time, not vendored: PDF.js 2.16.105 (Apache-2.0, Mozilla Foundation) and mammoth.js 1.6.0
+(BSD-2-Clause). Fonts are served by Google Fonts under the SIL Open Font License 1.1.
+
+Claude is a trademark of Anthropic, PBC. LinkedIn is a trademark of LinkedIn Corporation. Gmail and
+Google Drive are trademarks of Google LLC. Wajo is a trademark of its owner. Every job board, tool
+and community the app links to is named for the reader's convenience only. Naming one indicates no
+affiliation, endorsement, sponsorship or partnership, except where the app discloses a referral.

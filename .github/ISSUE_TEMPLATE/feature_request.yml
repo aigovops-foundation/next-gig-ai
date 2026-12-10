@@ -1,0 +1,18 @@
+name: Feature request
+description: An idea that would help someone land their next job
+labels: [enhancement]
+body:
+  - type: textarea
+    id: who
+    attributes: { label: Who is this for, and what are they stuck on? }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: What would help? }
+    validations: { required: true }
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data
+      options:
+        - label: This would send data somewhere new or keep it longer (needs an ADR)

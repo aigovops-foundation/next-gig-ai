@@ -1,0 +1,9 @@
+# One grouped PR per interval for GitHub Actions. The app has no package manifest.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      all:
+        patterns: ["*"]

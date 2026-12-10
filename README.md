@@ -1,0 +1,69 @@
+# Next Gig AI
+
+**AI took my job, and now AI helps me find the next one.** A free, private-by-default job-hunt
+companion for the AiGovOps community.
+
+An AiGovOps Foundation incubation project. Apache-2.0 code, CC BY 4.0 docs. Status: **incubating,
+v0.1.0, pre-release review pending.**
+
+## What it does
+
+Next Gig is one HTML file. Open it and it walks you from "I just lost my job" to "I signed an offer":
+
+| Tab | What you do there |
+|---|---|
+| Start here | A 14-step walkthrough: prepare, run the search, interview, get hired |
+| Today | Your plan for the day, with an Autopilot that drafts the next few moves |
+| Load my story | Turn a LinkedIn "Save to PDF" or your resume (PDF or DOCX) into a profile |
+| Buddy search | Match your phone contacts with your LinkedIn connections to find warm intros |
+| Coffee asks | Ask for 10 minutes of advice, track who you asked, met and thanked |
+| Pod | Share progress with your job-hunt pod and celebrate the hire |
+
+Claude is optional. Opened from its claude.ai link and signed in, the app keeps a private copy of
+your data in your own Claude account and can use Claude to draft and polish. Opened as a plain
+file or from GitHub Pages, it keeps everything in your browser's local storage and gives you
+copy-and-paste prompts instead.
+
+## Try it
+
+| You want to... | Do this |
+|---|---|
+| Use it in your browser | Open the [GitHub Pages copy](https://aigovops-foundation.github.io/next-gig-ai/) (data stays in this browser) |
+| Run it offline | Download [`index.html`](index.html) and open it. No install, no build |
+| Use it with Claude | Open the app from its claude.ai link and sign in |
+| Change it | Edit `index.html`, run `node scripts/check-app.mjs`, open a PR |
+
+## Your data
+
+Read [PRIVACY.md](PRIVACY.md) before you load anything personal. The short version: the project
+runs no server and collects nothing. What you type stays in your browser, or in your own Claude
+account if you sign in there. Features that read Gmail or Google Drive or hand a task to another
+assistant only run when you click them inside Claude, and say what they send.
+
+## Files
+
+- `index.html` — the whole app (HTML, CSS and JavaScript in one file)
+- `scripts/check-app.mjs` — CI check: page basics, Subresource Integrity on every external
+  script, no secrets, no claims the app can't keep
+- `PRIVACY.md`, `SECURITY.md` — what the app does with your data, and how to report a problem
+- `docs/decisions/` — architecture decision records
+- `.github/` — CI, Dependabot, code owners, issue and PR templates
+
+## Hosting
+
+GitHub Pages serves the `main` branch from the repo root (`.nojekyll` turns off Jekyll). There is
+no build step: merging to `main` publishes the site.
+
+## Contributing
+
+Small PRs get merged. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and be kind
+([CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)). Decisions are made as described in
+[GOVERNANCE.md](GOVERNANCE.md).
+
+## License
+
+Code: Apache-2.0 ([LICENSE](LICENSE)). Docs: CC BY 4.0 ([LICENSE-DOCS](LICENSE-DOCS)). See
+[NOTICE](NOTICE) for third-party components and trademarks.
+
+Next Gig is a companion, not a placement service. It does not promise a job, and naming a job
+board or tool is not an endorsement.

@@ -4,8 +4,8 @@ Copyright 2026 AiGovOps Foundation contributors.
 AiGovOps Foundation incubation project. Code under Apache-2.0 (LICENSE); documentation under
 CC BY 4.0 (LICENSE-DOCS).
 
-Third-party components keep their own licenses. index.html inlines PDF.js 2.16.105 (Apache-2.0,
-Copyright 2022 Mozilla Foundation) and mammoth.js 1.6.0 (BSD-2-Clause, Copyright (c) 2013 Michael
+Third-party components keep their own licenses. index.html inlines PDF.js 6.5.438 (Apache-2.0,
+Copyright 2024 Mozilla Foundation) and mammoth.js 1.13.1 (BSD-2-Clause, Copyright (c) 2013 Michael
 Williamson); see THIRD_PARTY_LICENSES.md. It also inlines the Red Hat Display and Red Hat Text
 fonts (SIL Open Font License 1.1, Copyright 2021 The Red Hat Project Authors). The optional
 floot-app/ template loads fonts from Google Fonts under the same licence.

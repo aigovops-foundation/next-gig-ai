@@ -1,24 +1,27 @@
 {
-  "pdf.min.js": {
+  "pdf.min.mjs": {
     "name": "PDF.js",
-    "version": "2.16.105",
+    "version": "6.5.438",
     "license": "Apache-2.0",
-    "sha256": "1fc294eefda602e591a06c1d5af361cae23756b5a334fc2421d5f9accce038e5",
-    "source": "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"
+    "sha256": "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
+    "source": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz#legacy/build/pdf.min.mjs",
+    "npm": "pdfjs-dist"
   },
-  "pdf.worker.min.js": {
+  "pdf.worker.min.mjs": {
     "name": "PDF.js worker",
-    "version": "2.16.105",
+    "version": "6.5.438",
     "license": "Apache-2.0",
-    "sha256": "99732130603cd4980f009a29a38a86373b43ffb9ae22c35ec85440f311ceddfc",
-    "source": "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js"
+    "sha256": "b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
+    "source": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz#legacy/build/pdf.worker.min.mjs",
+    "npm": "pdfjs-dist"
   },
   "mammoth.browser.min.js": {
     "name": "mammoth.js",
-    "version": "1.6.0",
+    "version": "1.13.1",
     "license": "BSD-2-Clause",
-    "sha256": "596ef52239e52d8ee3cee10b2ee4a72596abf900d0e4f468593f956e9f1809b0",
-    "source": "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"
+    "sha256": "766d130ab1feed41391ca340ac880f04452688d435d696859b9e2f5c8bbbc10e",
+    "source": "https://registry.npmjs.org/mammoth/-/mammoth-1.13.1.tgz#mammoth.browser.min.js",
+    "npm": "mammoth"
   },
   "fonts": {
     "red-hat-display-latin-ext.woff2": {

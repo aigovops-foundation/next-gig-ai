@@ -16,16 +16,16 @@ file, so any two agents working at once collide.
 
 The plan does four things:
 
-1. **Clear the backlog and lock `main`** (this week, no Devin spend). Merge the 11 green PRs in
-   order and turn on the protection that CONTRIBUTING.md already claims.
-2. **Enroll Next Gig in the Foundation queue.** Use the same labels and rulebook. Claude takes
-   `ready:lite` and `ready` tickets, Devin takes `ready:ultra` and the infrastructure work, and
-   whichever one writes a PR, the other reviews it.
+1. **Clear the backlog and lock `main`** (this week, no Devin spend). Merge the ready PRs one at
+   a time, rechecking each, and turn on the protection that CONTRIBUTING.md already claims.
+2. **Enroll Next Gig in the Foundation queue.** Use the same labels and rulebook. Triage balances
+   `ready:lite` and `ready` tickets between Claude and Devin, Devin takes every `ready:ultra`, and
+   whichever one writes a PR asks the other for a review.
 3. **Split the source, keep the single file.** Move the app into `src/` modules and real vendor
    files, and have a dependency-free build script produce the same single `index.html`. Agents
    can then work in parallel without merge conflicts, and reviewers see readable diffs.
-4. **Make the squad a review gate, not a third worker.** The six specialist reviewers run on
-   demand on PRs labelled `squad-review`, read-only, and post one report.
+4. **Make the squad a review panel, not a third worker.** The six specialist reviewers run
+   read-only on a PR a human names, and a human posts their report, as the pilot's governance requires.
 
 Bob still does exactly two things: he starts work (adds a start label) and he merges. Nothing in
 this plan spends Devin ACUs or touches the live site without his OK.
@@ -36,7 +36,7 @@ this plan spends Devin ACUs or touches the live site without his OK.
 
 | Part | What it is today | Evidence |
 |---|---|---|
-| App | One static file, `index.html`, 2,823,782 bytes. 147 KB of app JavaScript in one inline script, 11.7 KB of CSS, and 2.66 MB (94%) of base64: PDF.js, mammoth and (after PR 19) fonts | Measured on `bea533a` |
+| App | One static file, `index.html`, 2,823,782 bytes. 147 KB of app JavaScript in one inline script, 11.7 KB of CSS, and 2.66 MB (94%) of base64 PDF.js and mammoth. Fonts still load from Google Fonts until PR 19 bundles them | Measured on `bea533a` |
 | Storage | Browser `localStorage` (`aigovops-nextgig-v1`, `-lib-v1`). When opened as the claude.ai artifact, a per-person store in the signed-in person's Claude account | README, PRIVACY.md |
 | Vendored libraries | Base64 blobs in `IBS={...}`, each pinned by SHA-256 in `scripts/vendor-lock.json` | `scripts/check-app.mjs` |
 | CI | One workflow, `ci.yml`, one job: `node scripts/check-app.mjs` (page basics, SRI and lock hashes, honesty rules, secrets, repo files). Actions pinned to SHAs. PR 23 adds an OSV advisory scan. PR 24 adds Playwright smoke tests and a mobile copy check | `.github/workflows/ci.yml` |
@@ -55,10 +55,11 @@ Devin (separate) ── squad pilot in bobrapp/next-gig-ai-squad-pilot, waiting 
 ```
 
 - Claude threads wrote PRs #15 to #25 (fixes for review issues #5 to #14, plus app v8 and a
-  walkthrough). All 11 are green and `mergeable_state: clean`. The Devin bot reviewed 9 of them
+  walkthrough). All 11 are green; #17 and #25 are drafts. The Devin bot reviewed 9 of them
   and left 4 inline comments in all.
 - Devin's recent sessions (read through the Devin API, which costs nothing) include nightly queue
-  triage, the squad scaffold (pilot PR 1), a verified one-line fix for #12 (`Object.hasOwn`),
+  triage, the squad scaffold (pilot PR 1), an independent scratch test of a one-line fix for #12
+  (the squad's own #12 run failed Copilot sign-in before any reviewer answered),
   and an open session that's asking for an Anthropic key so the squad can run on Claude.
 - Devin's org has one playbook ("Hi, I'm Devin"), **no knowledge notes**, and two secrets
   (`GITHUB_DIGEST_TOKEN`, `MCP_WAJO_API_KEY`).
@@ -70,7 +71,7 @@ Ranked by how much they slow down or endanger agent work.
 1. **`main` is unprotected.** The API reports "Branch not protected" and there are no rulesets,
    but CONTRIBUTING.md says every change needs an approving review and green CI. Today every gate
    is advisory. With two autonomous workers, this is the first thing to fix.
-2. **Merging is the bottleneck.** 11 PRs are open, all green. Several edit the same CHANGELOG
+2. **Merging is the bottleneck.** 11 PRs are open and green (9 ready, 2 drafts). Several edit the same CHANGELOG
    lines and the same regions of `index.html`, so each merge makes the rest go stale. More
    agents would make this worse, not better.
 3. **The monolith blocks parallel work.** Every app change lands in one 2.8 MB file, 94% of which
@@ -89,7 +90,7 @@ Ranked by how much they slow down or endanger agent work.
 7. **The two hosts aren't in step.** The Pages file and the claude.ai artifact are published by
    hand and can differ. PR 23's module-blob loading is untested under the artifact host's CSP.
 8. **The release gate isn't defined.** Pages serves whatever is on `main`, so merging is
-   releasing. #11 (Steward, Review Circle, release approval) is still open.
+   releasing. #11 (record release approval and tell a live preview from a release) is still open.
 9. **Reviews are one-sided.** The only second reviewer is a bot. Bob can't be a requested reviewer
    on PRs the integration opens in his name, so the human approval step isn't recorded.
 10. **Devin has nothing written down about this repo.** No knowledge notes and no Next Gig
@@ -134,67 +135,79 @@ index.html        built and committed, so Pages, downloads and the artifact stil
   approval, squash merges, a linear history and no force pushes. Bots can comment but can't satisfy
   the approval requirement.
 
+### Build-split risks to plan for
+
+- The first build must reproduce today's bytes exactly: fixed file order, LF line endings, and the
+  vendor hashes and `check-app.mjs` checks unchanged.
+- Splitting the source doesn't stop conflicts in the generated `index.html`. Rebuild after every
+  rebase and never hand-merge the generated file.
+- Later module changes can break inline scope, opening the file with `file://`, the PDF worker,
+  the artifact host's CSP and storage, and the mobile copy. Keep the manifest and icons separate,
+  and test each one with synthetic fixtures.
+
 ## 4. Squad structure and how work is split
 
 ### Who does what
 
 | Member | Is | Takes | Never |
 |---|---|---|---|
-| **Bob** (and Ken once named) | Maintainers | Starts tickets with a label, makes product calls, merges, tags releases | Hand-edits blobs |
-| **Claude** (project threads and the hourly queue worker) | Builder for product work | `ready:lite` and `ready` tickets: app features and UX in `src/app`, copy and privacy wording, content JSON, docs, ADR drafts, fixes from review comments, artifact publishing. Reviews Devin's PRs | `ready:ultra`; secrets, settings, merges |
-| **Devin** (Automations and on-demand sessions) | Builder for platform and risky work | `ready:ultra` tickets: the build split, CI and release workflows, dependency upgrades after Dependabot, security and data-handling changes, unknown root causes, anything that spans repos. Nightly triage. The Devin Review bot on every PR | Product copy decisions; merges |
-| **Squad** (bradygaster/squad, 6 reviewers, read-only) | Review panel | PRs labelled `squad-review`: architect, security-privacy, accessibility, test-engineer, docs-governance, release. Posts one report comment through a human or worker | Writing code, writing to GitHub on its own, polling |
+| **Bob** (and another maintainer once named) | Maintainers | Starts tickets with a label, makes product calls, merges, tags releases | Hand-edits blobs |
+| **Claude** (project threads and the hourly queue worker) | Builder | `ready:lite` and `ready` tickets that triage gives it: app features and UX, copy and privacy wording, content, docs, ADR drafts, fixes from review comments, artifact publishing. Reviews Devin's PRs when asked | `ready:ultra`; secrets, settings, merges |
+| **Devin** (Automations and on-demand sessions) | Builder | Every `ready:ultra` ticket, plus `ready:lite` and `ready` tickets that triage gives it. Nightly triage. Devin Review on PRs where it's turned on | Product copy decisions; merges |
+| **Squad** (bradygaster/squad, 6 reviewers, read-only) | Review panel | A PR a human names: architect, security-privacy, accessibility, test-engineer, docs-governance, release. A human posts its report | Writing code, writing to GitHub, polling |
 
-**Cross-review rule:** whoever writes a PR, the other agent reviews it. Claude's PRs already get
-the Devin Review bot. For Devin's PRs, the hourly Claude worker (or a Claude thread) posts a review
-before Bob is asked to merge.
+**Rung is separate from owner.** As `WORK.md` already says, the start label sets the rung, and
+triage balances `worker:claude` and `worker:devin` by open load. Unlabelled tickets default to
+Devin, and `ready:ultra` is always Devin's. Failures climb one rung at a time: lite → normal →
+ultra → `blocked`, waiting for a human. The lock and Receipt rules are unchanged.
 
-### Routing guide
+**Cross-review is requested, not assumed.** The hourly Claude worker picks up tickets, not
+reviews, so a review of Devin's PR is asked for explicitly in a Claude thread. Devin Review covers
+only the repos where it's configured. A bot's comment is never a CODEOWNER approval.
 
-| Kind of task | Rung | Worker | Extra gate |
-|---|---|---|---|
-| Copy, docs, one-file fix, content JSON | `ready:lite` | Claude | none |
-| App feature or bug inside `src/app` with a test | `ready` | Claude | `squad-review` if it touches storage or anything that leaves the device |
-| UI change | `ready` | Claude | Screenshots at desktop and phone width; axe check |
-| Build system, CI, Pages workflow, rulesets proposal | `ready:ultra` | Devin | Claude review + Bob |
-| Library upgrade (PDF.js, mammoth), lock file, advisories | `ready:ultra` | Devin | `squad-review` (security-privacy, release) |
-| Storage, privacy, connectors, anything that sends data | `ready:ultra` | Devin | ADR + `squad-review` + Bob |
-| Floot template typecheck, Capacitor wrapper | `ready` | Devin | none |
-| Flaky test, unknown root cause | `ready:ultra` | Devin | none |
+### Routing guide (by risk, not by kind)
 
-A `ready` ticket that fails three times escalates to `ready:ultra` and passes to Devin, exactly as
-`WORK.md` already says.
+| Kind of task | Rung | Extra gate |
+|---|---|---|
+| Copy, docs, one-file fix, content | `ready:lite` | none |
+| App feature or bug that sends and stores nothing new, with a test | `ready` | none |
+| UI change | `ready` | Screenshots at desktop and phone width; axe check |
+| Routine dependency bump, Floot typecheck, Capacitor wrapper | `ready`, or `ready:ultra` if risky | Advisory scan green |
+| Build system, CI, Pages workflow | `ready:ultra` (Devin) | Claude review + Bob |
+| Storage, privacy, connectors, anything that sends data | `ready:ultra` (Devin) | ADR + squad review on request + Bob |
+| Flaky test, unknown root cause | `ready:ultra` (Devin) | none |
 
 ### Handoff: issues, labels, playbooks
 
-- **Enroll the repo.** One PR in `aigovops-foundation/aigovops` adds Next Gig to the scope list in
-  `TRIAGE.md` and to `estate-repos.json`. The labels that rulebook uses are created in Next Gig:
-  `queue`, `ready:lite`, `ready`, `ready:ultra`, `worker:claude`, `worker:devin`, `in-progress`,
-  `blocked`, `discovered`, `automerge`, `hold`.
+- **Enroll the repo.** Add Next Gig to `estate-repos.json`, and to the repository list in the
+  nightly triage Automation's prompt (that's where triage's scope lives today; `TRIAGE.md` has no
+  list of its own). Create the queue labels in Next Gig: `queue`, `ready:lite`, `ready`,
+  `ready:ultra`, `worker:claude`, `worker:devin`, `in-progress`, `blocked`, `discovered`,
+  `automerge`, `hold`.
 - **Next Gig labels.** `area:app`, `area:content`, `area:ci`, `area:docs`, `area:floot`,
-  `area:mobile`, `squad-review`, `needs-adr`.
+  `area:mobile`, `needs-adr`.
 - **Issue templates.** Add the queue's Outcome, Where and Proof fields to the existing bug and
-  feature forms, so any ticket can be started without asking a question.
-- **AGENTS.md.** Link `queue/WORK.md`, the routing guide above and the build commands. Every agent
-  reads it first.
-- **Devin knowledge** (free to write, read by every session): repo facts, the house rules, "never
-  edit `index.html` directly, edit `src/` and run the build" (after phase 2), and the lock-file
-  procedure.
-- **Devin playbook `next-gig-ticket`:** lock the ticket, read AGENTS.md, branch
-  `devin/<time>-issue-<n>`, build, run check-app and the smoke tests, open a PR whose body follows
-  the PR template's Evidence list, post a Receipt, and stop.
-- **Squad charters** stay in the pilot repo until phase 3. Then they move to `.squad/` in Next Gig,
-  with `governance.md` unchanged (read-only, human-gated, synthetic data only).
+  feature forms.
+- **Repo instructions first.** AGENTS.md links `queue/WORK.md`, the routing guide and the build
+  commands, and it's the one place facts live. Devin reports that Knowledge is being deprecated, so
+  don't rely on it.
+- **Devin playbook `next-gig-ticket`,** chosen explicitly when a session or Automation starts:
+  lock, read AGENTS.md, branch, build, check, open a PR with the template's Evidence list, post a
+  Receipt, stop. Automations need their triggers, identity and limits set by Bob.
+- **Squad.** It stays in the pilot repo under its current governance: a task a human supplies, and
+  GitHub writes made only by humans. Any change to that governance, including a label-triggered
+  gate, is Bob's decision.
 
 ### Review gates
 
 | Gate | Passes when | Enforced by |
 |---|---|---|
-| G0 CI | check-app, build `--check`, smoke tests and advisories are green | Ruleset (required checks) |
-| G1 Cross-agent review | The other agent's review is posted and every finding is answered or fixed | PR template checkbox; Bob checks it |
-| G2 Squad | For `squad-review` PRs: no open red findings in the squad report | Label + report comment |
-| G3 Human | One CODEOWNER approval, then merge | Ruleset |
-| G4 Release | Bob or the Steward tags `v*`; Pages and the artifact are published from that tag | Pages workflow + #11 |
+| G0 CI | Every required check is green | Ruleset |
+| G1 Cross-agent review | The other agent's review was requested and every finding is answered | PR template; Bob checks |
+| G2 Squad (on request) | A human ran the squad on the PR and no red findings remain open | Human |
+| G3 Human | One approval from an eligible maintainer who isn't the author, then merge. PRs opened in Bob's name need a second maintainer | Ruleset |
+| G4 Release | Bob or the Steward approves a release, recorded per #11 | Release process from #11 |
+
 
 ## 5. Setting up the Devin connection
 
@@ -237,11 +250,15 @@ plan.
 
 | Phase | When | Work | Who | Devin cost |
 |---|---|---|---|---|
-| 0. Stabilize | Dec 10 to 13 | Merge #16, #15, #21, #22, #18, #19, #20, then #23 and #24 (CI), then #25 and #17 (features), rebasing CHANGELOG as you go. Turn on the ruleset. Answer #11. Close #1 or merge it. | Bob merges; Claude rebases | none |
-| 1. Wire up | Dec 14 to 18 | Enrollment PR in `aigovops`, labels, issue templates, AGENTS.md update, Devin knowledge notes and the `next-gig-ticket` playbook. One pilot `ready:ultra` ticket with a cap of 5 ACUs: draft ADR 0004 and a build-split spike | Claude writes the docs; Devin runs the pilot | about 5 ACUs, with Bob's OK |
-| 2. Split | Dec 19 to Jan 5 | Devin builds `src/` and `scripts/build.mjs`, with a byte-identical first build. Claude moves content to JSON and the Floot template to import it. Add typecheck, axe and `cap sync` jobs | Devin (ultra) and Claude (ready), reviewing each other | capped per ticket |
-| 3. Squad gate and release channel | Jan 5 to the Jan 2027 session | Bring the squad into the repo as the `squad-review` gate. Pages deploys from tags. Artifact publishing joins the release checklist. Code freeze one week before the session | Devin (CI); Claude (docs, artifact) | capped |
-| 4. Steady state | After the session | Nightly triage covers Next Gig, Claude checks hourly, retro every two weeks with the squad's retrospective ceremony | All | per ticket |
+| 0. Stabilize | Dec 10 to 13 | Merge the ready PRs one at a time, rechecking CI, review and draft state before each merge (#17 and #25 are drafts). Turn on branch protection separately from any release decision. Answer #11. Merge or close #1 | Bob merges; Claude rebases | none |
+| 1. Pilot | Dec 10 (running) | Capped Devin session (5 ACUs, approved Dec 10): one review comment on PR 26 and a draft-only ADR 0004. No spike, no child sessions | Devin | 5 ACUs max |
+| 1b. Wire up | Dec 14 to 18 | Enroll in the queue, add labels and issue templates, update AGENTS.md, add the `next-gig-ticket` playbook | Claude writes the docs, Bob sets up Automations | none |
+| 2. Parity build | After ADR 0004 is accepted | `src/` and `scripts/build.mjs`. The first build must be byte-identical to today's `index.html`, with fixed ordering and line endings and unchanged vendor hashes | Devin (ultra), Claude reviews | capped per ticket |
+| 3. Separate decisions | Each one when it's ready | Shared content with Floot, the storage adapter, squad gate changes, deploying Pages from tags. Each gets its own ADR or decision | As decided | as decided |
+| 4. Steady state | After the Jan 2027 session | Nightly triage covers Next Gig, Claude checks hourly, retro every two weeks | All | per ticket |
+
+Per-session ACU caps don't pool across sessions, so the pilot doesn't fan out into child
+sessions.
 
 ### Measures to watch
 
@@ -253,11 +270,20 @@ plan.
 
 ## 7. Decisions for Bob
 
-1. Spend Devin ACUs on the phase 1 pilot, capped at 5? Nothing runs before you say yes.
+1. Done (Dec 10): a 5-ACU Devin pilot to review this plan and draft ADR 0004.
 2. Enroll Next Gig in the Foundation work queue (recommended), or keep it thread-driven?
 3. Accept the `src/` plus build-to-one-file approach, to be written up as ADR 0004?
-4. Where should the squad run: Claude Code on your Mac (no new key), or Devin's machine with a
+4. Where should the squad run, and should its governance change: Claude Code on your Mac (no new key), or Devin's machine with a
    capped Anthropic workspace key?
+
+## Open questions (from Devin's review of this plan)
+
+- Which identity can open PRs independently of Bob, so his approval counts as a review?
+- Which Devin Automations and Review settings are actually enabled for this repo?
+- Who owns keeping the claude.ai artifact in step with Pages?
+- Who approves changes to the squad pilot's governance?
+- Settled: Claude's cloud sessions reach `api.devin.ai` through the proxy (checked Dec 10; this
+  pilot was started that way). The nightly triage scope is set in the triage Automation's prompt.
 
 ## Guardrails that don't change
 

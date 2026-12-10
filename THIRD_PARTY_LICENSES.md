@@ -47,5 +47,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Fonts
 
-Fonts are served at run time by Google Fonts (fonts.googleapis.com, fonts.gstatic.com) under the
-SIL Open Font License 1.1. They are not part of this repository.
+`index.html` uses the fonts already on the reader's device and loads no web fonts. The optional
+`floot-app/` template imports Red Hat Display, Red Hat Text and JetBrains Mono from Google Fonts
+(fonts.googleapis.com, fonts.gstatic.com) under the SIL Open Font License 1.1; they are not part of
+this repository.

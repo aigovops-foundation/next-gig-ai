@@ -6,8 +6,8 @@ CC BY 4.0 (LICENSE-DOCS).
 
 Third-party components keep their own licenses. index.html inlines PDF.js 2.16.105 (Apache-2.0,
 Copyright 2022 Mozilla Foundation) and mammoth.js 1.6.0 (BSD-2-Clause, Copyright (c) 2013 Michael
-Williamson); see THIRD_PARTY_LICENSES.md. Fonts are served by Google Fonts under the SIL Open Font
-License 1.1.
+Williamson); see THIRD_PARTY_LICENSES.md. The page uses the reader's own system fonts. The optional
+floot-app/ template loads fonts from Google Fonts under the SIL Open Font License 1.1.
 
 Claude is a trademark of Anthropic, PBC. LinkedIn is a trademark of LinkedIn Corporation. Gmail and
 Google Drive are trademarks of Google LLC. Wajo is a trademark of its owner. Every job board, tool

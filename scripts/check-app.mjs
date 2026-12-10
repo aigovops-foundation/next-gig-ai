@@ -64,6 +64,13 @@ for (const [name, b64] of Object.entries(inl)) {
 }
 for (const name of Object.keys(lock)) if (!(name in inl)) bad(`lock lists ${name} but the page does not inline it`);
 
+// Opening the page must not contact third parties (fonts, analytics, CDNs) before the member acts;
+// PRIVACY.md promises it (issue #7). Stylesheets, preconnects and fonts must not come from another origin.
+for (const m of html.matchAll(/<link\b[^>]*\bhref="(https?:\/\/[^"]+)"[^>]*>/gi)) {
+  if (/\brel="(stylesheet|preconnect|preload|dns-prefetch|prefetch)"/i.test(m[0])) bad(`line ${lineOf(html, m.index)}: page load fetches ${m[1]}`);
+}
+/@import\s+url\(\s*["']?https?:/i.test(html) ? bad('CSS @import from another origin') : good('no third-party stylesheet or font loads');
+
 console.log('\n  [honesty]');
 /nothing is sent anywhere/i.test(html) ? bad('says "Nothing is sent anywhere"; say what is sent instead') : good('no "nothing is sent" claim');
 for (const m of html.matchAll(/https?:\/\/[^"'\s]*[?&](code|ref|referral|invite|wajo_invite)=[^"'\s]*/gi)) {

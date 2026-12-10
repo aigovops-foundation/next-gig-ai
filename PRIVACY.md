@@ -27,6 +27,12 @@ counsellor; if you're struggling, the support lines in that step are free and co
 
 Buddy search contact lists (phone contacts, LinkedIn Connections.csv) never leave your device.
 
+## What loads automatically
+
+Opening the page loads only the page itself, from wherever you opened it (claude.ai, GitHub Pages
+or your own file). It uses your device's own fonts and makes no requests to font services,
+analytics or other third parties.
+
 ## What can leave your device, and only when you click
 
 - **Claude features** (parsing your story, drafting, interview practice): the text you choose is
@@ -36,8 +42,8 @@ Buddy search contact lists (phone contacts, LinkedIn Connections.csv) never leav
 - **Hand to Wajo** (inside Claude only): the task you write is sent to your Wajo assistant, which
   is asked to check with you before it sends anything.
 - **Links** to job boards, tools and communities open those sites, which have their own policies.
-- **Fonts** are fetched from Google Fonts (fonts.googleapis.com, fonts.gstatic.com) when the page
-  loads. The PDF and Word readers are built into the page, so your resume is read on your device.
+- **Reading your resume** happens on your device: the PDF and Word readers are built into the
+  page.
 - **Referral links**: the Wajo link is Bob Rapp's referral link and says so next to it, with a
   "Join without a referral" option.
 

@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- An unknown link fragment such as `#constructor` now opens the default view instead of showing
+  `[object Object]`, and CI checks the route lookup (#12).
 - The page no longer loads Google Fonts; Red Hat Display and Red Hat Text are built into the page
   (hash-pinned in `scripts/vendor-lock.json`), so opening it contacts no third party. PRIVACY.md has a new "What loads automatically" section and CI checks it (#7).
 - New look from the Floot design: off-white page with white cards, compact phone header, a

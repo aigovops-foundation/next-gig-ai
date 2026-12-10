@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- PDF reader upgraded from PDF.js 2.16.105 to 6.5.438 (legacy build) and Word reader from
+  mammoth.js 1.6.0 to 1.13.1, clearing GHSA-wgrm-67xf-hhpq and GHSA-rmjr-87wv-gf87. New
+  `scripts/check-advisories.mjs` checks every locked library against OSV in CI and weekly (#8).
 - New look from the Floot design: off-white page with white cards, compact phone header, a
   light/dark switch, and a phone tab bar with icons. The page can be installed on phones
   (manifest and icons). Optional `mobile/` Capacitor wrapper and a `floot-app/` hosted template

@@ -6,12 +6,15 @@ and CI fails if the page and the lock file disagree.
 
 | File | Library | Version | License | Upstream |
 |---|---|---|---|---|
-| `pdf.min.js` | PDF.js | 2.16.105 | Apache-2.0 | https://github.com/mozilla/pdf.js |
-| `pdf.worker.min.js` | PDF.js worker | 2.16.105 | Apache-2.0 | https://github.com/mozilla/pdf.js |
-| `mammoth.browser.min.js` | mammoth.js | 1.6.0 | BSD-2-Clause | https://github.com/mwilliamson/mammoth.js |
+| `pdf.min.mjs` | PDF.js (pdfjs-dist legacy build) | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js |
+| `pdf.worker.min.mjs` | PDF.js worker (pdfjs-dist legacy build) | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js |
+| `mammoth.browser.min.js` | mammoth.js | 1.13.1 | BSD-2-Clause | https://github.com/mwilliamson/mammoth.js |
 
 To update a library: replace its base64 in `index.html`, update its version and `sha256` in
-`scripts/vendor-lock.json`, and say in the PR where the new bytes came from.
+`scripts/vendor-lock.json`, and say in the PR where the new bytes came from. The bytes above come
+from the npm tarballs named in each lock entry's `source`, whose registry integrity hashes were
+checked when they were vendored. `node scripts/check-advisories.mjs` asks the OSV database
+(https://osv.dev) about every locked package version; CI runs it on each PR and weekly.
 
 ## PDF.js
 

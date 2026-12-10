@@ -49,5 +49,5 @@ release issue or PR:
 ## Project status
 
 **Incubating.** Version 0.1.0 is the first public cut, first shared at the AiGovOps January 2027
-community session. ADR 0001 records the proposal to create the project. v0.1.0 has not been
+community session. ADR 0001 records the decision to create the project (Accepted Dec 10). v0.1.0 has not been
 released yet: the GitHub Pages site is a preview of `main`.

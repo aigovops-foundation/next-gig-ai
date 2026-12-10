@@ -1,6 +1,6 @@
 # ADR 0001: Create Next Gig AI as a Foundation incubation project
 
-- Status: Proposed
+- Status: Accepted (Bob Rapp, Project Steward, 2026-12-10)
 - Date: 2026-12-10
 - Deciders: Bob Rapp (maintainer, Project Steward); Ken Johnston (maintainer)
 

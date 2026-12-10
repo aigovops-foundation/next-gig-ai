@@ -43,7 +43,7 @@ this plan spends Devin ACUs or touches the live site without his OK.
 | Design | Floot is the design source (ADR 0003). `floot-app/` keeps the hosted-edition template: React 19, TypeScript, serverless endpoints, Postgres. It is not built in CI | `floot-app/README.md` |
 | Mobile | Installable PWA (manifest and icons, no service worker). `mobile/` holds an optional Capacitor wrapper of the same file, not built in CI | `mobile/README.md` |
 | Hosts | GitHub Pages from `main` (live, public since Dec 10), and the claude.ai artifact, which adds sign-in storage and Claude features | Memory notes, README |
-| Governance | ADR 0001 (Proposed), 0002 (Accepted), 0003 (Proposed). CODEOWNERS `@bobrapp`. #11 (name the Project Steward and Review Circle) still open | `docs/decisions/` |
+| Governance | ADR 0001 (Accepted), 0002 (Accepted), 0003 (Proposed). CODEOWNERS `@bobrapp`. #11 (name the Project Steward and Review Circle) still open | `docs/decisions/` |
 
 ### How agents work on it today
 

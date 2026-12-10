@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- ADR 0001 accepted: Next Gig AI is a Foundation incubation project.
 - ADR 0004 accepted: the app will move to source files in `src/` built into the one `index.html`.
   Nothing changes yet; the first build must produce a byte-identical `index.html`.
 - Let Fo do your sign-ups: Get started now opens with an optional card for Wajo's assistant Fo.

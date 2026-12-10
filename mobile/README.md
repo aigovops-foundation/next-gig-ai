@@ -21,7 +21,8 @@ Publishing to the stores also needs your own Apple Developer Program and Google 
 cd mobile
 npm install
 # set your own app id first, for example org.yourname.nextgig, in capacitor.config.json
-npx cap add ios        # once, creates mobile/ios
+npm run copy-web       # copy index.html, manifest and icons into mobile/www first
+npx cap add ios        # once, creates mobile/ios (needs mobile/www to exist)
 npx cap add android    # once, creates mobile/android
 npm run ios            # copies the app in, syncs, opens Xcode
 npm run android        # same for Android Studio

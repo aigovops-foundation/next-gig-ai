@@ -2,7 +2,7 @@
 
 - Status: Proposed
 - Date: 2026-12-10
-- Deciders: Bob Rapp (maintainer); Ken Johnston (maintainer, to confirm); Project Steward
+- Deciders: Bob Rapp (maintainer, Project Steward); Ken Johnston (maintainer)
 
 ## Context
 
@@ -25,4 +25,5 @@ reuse it.
 - No accounts, analytics or tracking are added without a new ADR.
 - Features that call a connector (Gmail, Google Drive, Wajo) only work inside Claude and must say
   plainly what leaves the device.
-- Review Circle seats for this project are confirmed here before the first release.
+- Review Circle seats for this project are confirmed here before the first release. Confirmed
+  2026-12-10 (issue #11): Bob Rapp (Project Steward, chair) and Ken Johnston.

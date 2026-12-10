@@ -1,4 +1,5 @@
-# One grouped PR per interval for GitHub Actions. The app has no package manifest.
+# One grouped PR per interval for GitHub Actions and the test-only npm packages in tests/.
+# The app itself has no package manifest.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -6,4 +7,10 @@ updates:
     schedule: { interval: weekly, day: monday }
     groups:
       all:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /tests
+    schedule: { interval: weekly, day: monday }
+    groups:
+      tests:
         patterns: ["*"]

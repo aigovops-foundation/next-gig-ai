@@ -1,0 +1,13 @@
+{
+  "name": "next-gig-tests",
+  "private": true,
+  "description": "Browser smoke tests for index.html. Test-only dependency; nothing here ships in the app.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "smoke": "node smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

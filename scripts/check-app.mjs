@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Next Gig AI — CI check for the single-file app.
 // 1) Page basics: lang, title, viewport, charset.
-// 2) Supply chain: every third-party script is pinned and loaded with Subresource Integrity.
+// 2) Supply chain: every third-party script is pinned and loaded with Subresource Integrity,
+//    and every library inlined in the page matches the SHA-256 in scripts/vendor-lock.json.
 // 3) Honesty: no "nothing is sent" claim; referral links are disclosed.
 // 4) Hygiene: no secrets, no eval / new Function.
 // 5) Repo: the Foundation's standard files are present.
 // Run: node scripts/check-app.mjs [path/to/index.html]   (exit 1 on any failure)
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,6 +51,19 @@ for (const m of html.matchAll(/https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/[^/
   if (!/^\d+\.\d+\.\d+/.test(m[1])) bad(`unpinned library version "${m[1]}"`);
 }
 
+// Libraries inlined as base64 (const IBS={...}) must match scripts/vendor-lock.json exactly.
+const ibs = html.match(/IBS=(\{"[^}]*\})/);
+const lock = JSON.parse(readFileSync(join(ROOT, 'scripts/vendor-lock.json'), 'utf8'));
+const inl = ibs ? JSON.parse(ibs[1]) : {};
+for (const [name, b64] of Object.entries(inl)) {
+  const want = lock[name];
+  const got = createHash('sha256').update(Buffer.from(b64, 'base64')).digest('hex');
+  if (!want) bad(`inlined ${name} is not in scripts/vendor-lock.json`);
+  else if (want.sha256 !== got) bad(`inlined ${name} sha256 ${got} != lock ${want.sha256}`);
+  else good(`inlined ${want.name} ${want.version} matches lock`);
+}
+for (const name of Object.keys(lock)) if (!(name in inl)) bad(`lock lists ${name} but the page does not inline it`);
+
 console.log('\n  [honesty]');
 /nothing is sent anywhere/i.test(html) ? bad('says "Nothing is sent anywhere"; say what is sent instead') : good('no "nothing is sent" claim');
 for (const m of html.matchAll(/https?:\/\/[^"'\s]*[?&](code|ref|referral|invite|wajo_invite)=[^"'\s]*/gi)) {
@@ -64,7 +79,7 @@ hit ? bad('possible secret matches ' + hit) : good('no secrets found');
 
 console.log('\n  [repo standards]');
 for (const f of ['README.md', 'LICENSE', 'LICENSE-DOCS', 'NOTICE', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md',
-  'SECURITY.md', 'PRIVACY.md', 'GOVERNANCE.md', 'MAINTAINERS.md', 'CHANGELOG.md', '.github/CODEOWNERS']) {
+  'SECURITY.md', 'PRIVACY.md', 'THIRD_PARTY_LICENSES.md', 'GOVERNANCE.md', 'MAINTAINERS.md', 'CHANGELOG.md', '.github/CODEOWNERS']) {
   existsSync(join(ROOT, f)) ? good(f) : bad('missing ' + f);
 }
 

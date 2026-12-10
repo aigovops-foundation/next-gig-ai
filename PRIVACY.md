@@ -19,14 +19,18 @@ Buddy search contact lists (phone contacts, LinkedIn Connections.csv) never leav
 
 - **Claude features** (parsing your story, drafting, interview practice): the text you choose is
   sent to Claude through your own Claude account.
-- **Gmail and Google Drive** (inside Claude only): the app reads the message or file you pick
-  through your own connectors.
+- **Gmail and Google Drive** (inside Claude only): the app searches and reads the message or file
+  you pick through your own connectors. It does not send email or change files.
 - **Hand to Wajo** (inside Claude only): the task you write is sent to your Wajo assistant, which
   is asked to check with you before it sends anything.
 - **Links** to job boards, tools and communities open those sites, which have their own policies.
-- **Libraries and fonts** are fetched from cdnjs.cloudflare.com and Google Fonts when the page loads.
+- **Fonts** are fetched from Google Fonts (fonts.googleapis.com, fonts.gstatic.com) when the page
+  loads. The PDF and Word readers are built into the page, so your resume is read on your device.
+- **Referral links**: the Wajo link is Bob Rapp's referral link and says so next to it, with a
+  "Join without a referral" option.
 
 ## Deleting your data
 
-Use the app's delete option, or clear the site's storage in your browser. Backups you export are
+Use **Delete all my data** in the app (it removes your saved state, your story library and every
+Next Gig key in this browser, and your cloud copy when signed in), or clear the site's storage in your browser. Backups you export are
 files you control; delete them like any other file.

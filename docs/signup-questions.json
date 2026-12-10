@@ -1,0 +1,275 @@
+{
+  "Jack & Jill": {
+    "checked": "2026-12-10",
+    "source": "https://app.jackandjill.ai/sign-in?redirect_url=%2Fjack&sign_up=true",
+    "method": "form",
+    "stoppedAt": "Selected Find a job with Jack, then stopped at Sign up with LinkedIn (OAuth). The public FAQ describes a later conversation, not a registration form.",
+    "fields": [],
+    "after": [
+      { "qa": "email", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "linkedin", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "resume", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "target", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "location", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "workplace", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "salary", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "start", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "auth", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Wajo (Fo)": {
+    "checked": "2026-12-10",
+    "source": "https://wajo.ai/join",
+    "method": "form",
+    "stoppedAt": "Read the sign-up form via the Tools tab referral entry; the source URL omits its referral parameters. Stopped before Claim my $10, which submits the email. The page describes US phone or card verification for the referral credit but does not display those fields.",
+    "fields": [
+      { "label": "Email address", "type": "email", "required": "unknown", "step": 1, "qa": "email" }
+    ],
+    "after": [
+      { "qa": "name", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "phone", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "location", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Jobright": {
+    "checked": "2026-12-10",
+    "source": "https://jobright.ai/?from=homepage",
+    "method": "form",
+    "stoppedAt": "Opened JOIN NOW and stopped before SIGN UP. The job search filters behind the modal are not part of sign-up.",
+    "fields": [
+      { "label": "Email", "type": "text", "required": true, "step": 1, "qa": "email" },
+      { "label": "I want to receive updates from Jobright about latest job offers", "type": "checkbox", "required": false, "step": 1, "qa": null }
+    ],
+    "after": [
+      { "qa": "resume", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "target", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "location", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "workplace", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "salary", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "years", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "industries", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "auth", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "sponsor", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "LinkedIn": {
+    "checked": "2026-12-10",
+    "source": "https://www.linkedin.com/signup",
+    "method": "form",
+    "stoppedAt": "Stopped before Agree & Join, which submits the form. Open to Work preferences are separate.",
+    "fields": [
+      { "label": "Email", "type": "email", "required": true, "step": 1, "qa": "email" },
+      { "label": "Password", "type": "password", "required": true, "step": 1, "qa": null },
+      { "label": "Remember me", "type": "checkbox", "required": false, "step": 1, "qa": null }
+    ],
+    "after": [
+      { "qa": "target", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "location", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "workplace", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "jobtypes", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "start", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Simplify": {
+    "checked": "2026-12-10",
+    "source": "https://simplify.jobs/auth/register",
+    "method": "form",
+    "stoppedAt": "Stopped before Register. Later profile setup and job application forms were not accessed.",
+    "fields": [
+      { "label": "First Name", "type": "text", "required": "unknown", "step": 1, "qa": "name", "note": "Use the first-name portion of the full-name answer." },
+      { "label": "Last Name", "type": "text", "required": "unknown", "step": 1, "qa": "name", "note": "Use the last-name portion of the full-name answer." },
+      { "label": "Email Address", "type": "email", "required": "unknown", "step": 1, "qa": "email" },
+      { "label": "Password", "type": "password", "required": "unknown", "step": 1, "qa": null }
+    ],
+    "after": [
+      { "qa": "phone", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "location", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "linkedin", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "links", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "resume", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "current", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "skills", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "auth", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "sponsor", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "target", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "salary", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "industries", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Teal": {
+    "checked": "2026-12-10",
+    "source": "https://help.tealhq.com/",
+    "method": "not reachable",
+    "stoppedAt": "The app sign-up and public help were both blocked by Cloudflare; no fields verified.",
+    "fields": [],
+    "after": [
+      { "qa": "name", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "email", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "target", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "years", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "resume", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "linkedin", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Huntr": {
+    "checked": "2026-12-10",
+    "source": "https://help.huntr.co/en/collections/11613878-account-management-and-settings",
+    "method": "help page",
+    "stoppedAt": "The sign-up form showed a security challenge, which was not attempted. Public account help did not establish what fields are shown at sign-up.",
+    "fields": [],
+    "after": [
+      { "qa": "name", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "email", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "target", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "resume", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Yoodli": {
+    "checked": "2026-12-10",
+    "source": "https://support.yoodli.ai/en/",
+    "method": "help page",
+    "stoppedAt": "The sign-up page displayed a browser compatibility notice instead of a form. Public help links to sign-up/login but did not establish the fields.",
+    "fields": [],
+    "after": [
+      { "qa": "name", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "email", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "target", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Final Round AI": {
+    "checked": "2026-12-10",
+    "source": "https://www.finalroundai.com/",
+    "method": "form",
+    "stoppedAt": "Opened the Sign up modal and stopped before Continue, which submits the form.",
+    "fields": [
+      { "label": "Email address", "type": "text", "required": true, "step": 1, "qa": "email" },
+      { "label": "Password", "type": "password", "required": true, "step": 1, "qa": null }
+    ],
+    "after": [
+      { "qa": "name", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "target", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "resume", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Mercor": {
+    "checked": "2026-12-10",
+    "source": "https://talent.docs.mercor.com/how-to/create-account",
+    "method": "help page",
+    "stoppedAt": "The candidate site was blocked by Cloudflare. The public account guide describes the email gate and the three onboarding steps after email verification. The later field wording follows the guide, not a live form.",
+    "fields": [
+      { "label": "email address", "type": "email", "required": true, "step": 1, "qa": "email" }
+    ],
+    "after": [
+      { "label": "full legal name", "type": "text", "required": "unknown", "step": 2, "qa": "name", "source": "https://talent.docs.mercor.com/how-to/create-account", "method": "help page" },
+      { "label": "email", "type": "email", "required": "unknown", "step": 2, "qa": "email", "source": "https://talent.docs.mercor.com/how-to/create-account", "method": "help page" },
+      { "label": "LinkedIn profile", "type": "url", "required": false, "step": 2, "qa": "linkedin", "note": "Applicants can indicate that they do not have a LinkedIn profile.", "source": "https://talent.docs.mercor.com/how-to/create-account", "method": "help page" },
+      { "label": "resume", "type": "file", "required": "unknown", "step": 2, "qa": "resume", "note": "The guide says an option to proceed without a resume is shown in some cases.", "source": "https://talent.docs.mercor.com/how-to/create-account", "method": "help page" },
+      { "label": "work authorization", "type": "unknown", "required": "unknown", "step": 3, "qa": "auth", "source": "https://talent.docs.mercor.com/how-to/create-account", "method": "help page" },
+      { "label": "phone number", "type": "tel", "required": "unknown", "step": 4, "qa": "phone", "note": "The guide describes phone verification.", "source": "https://talent.docs.mercor.com/how-to/create-account", "method": "help page" },
+      { "qa": "skills", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "rate", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "hours", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "IAPP AIGP": {
+    "checked": "2026-12-10",
+    "source": "https://iapp.org/certify/faqs",
+    "method": "help page",
+    "stoppedAt": "MyIAPP redirected to a 403 page. The public certification FAQ did not establish the account sign-up fields.",
+    "fields": [],
+    "after": [
+      { "qa": "name", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "email", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "phone", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "location", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "current", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "DeepLearning.AI": {
+    "checked": "2026-12-10",
+    "source": "https://auth.deeplearning.ai/signup",
+    "method": "form",
+    "stoppedAt": "Stopped before Sign up, which submits the email.",
+    "fields": [
+      { "label": "Email Address", "type": "email", "required": true, "step": 1, "qa": "email" }
+    ],
+    "after": [
+      { "qa": "name", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "AIGovOps events": {
+    "checked": "2026-12-10",
+    "source": "https://help.luma.com/p/event-registration-process",
+    "method": "help page",
+    "stoppedAt": "The foundation calendar showed past events. Luma's guide documents the required guest registration fields without sign-in and says organizers can add questions. No event registration was submitted.",
+    "fields": [
+      { "label": "Name", "type": "text", "required": true, "step": 1, "qa": "name" },
+      { "label": "Email", "type": "email", "required": true, "step": 1, "qa": "email" }
+    ],
+    "after": []
+  },
+  "LinkedIn + Microsoft free AI skills": {
+    "checked": "2026-12-10",
+    "source": "https://www.linkedin.com/help/learning",
+    "method": "help page",
+    "stoppedAt": "No separate sign-up form on the learning paths page. LinkedIn's help describes access via a LinkedIn account or learning license; see the LinkedIn entry for the account form.",
+    "fields": [],
+    "after": [
+      { "qa": "email", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Educative for tech layoffs": {
+    "checked": "2026-12-10",
+    "source": "https://www.educative.io/signup",
+    "method": "form",
+    "stoppedAt": "Opened Continue with email, which revealed the blank form. Stopped before Create Free Account; did not interact with reCAPTCHA.",
+    "fields": [
+      { "label": "Full Name", "type": "text", "required": true, "step": 1, "qa": "name" },
+      { "label": "Email", "type": "email", "required": true, "step": 1, "qa": "email" }
+    ],
+    "after": [
+      { "qa": "current", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Fishbowl: Laid off in tech": {
+    "checked": "2026-12-10",
+    "source": "https://www.fishbowlapp.com/faq",
+    "method": "not reachable",
+    "stoppedAt": "The group and public FAQ showed a security challenge, which was not attempted. No fields verified.",
+    "fields": [],
+    "after": [
+      { "qa": "email", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "current", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "CareerOneStop (US)": {
+    "checked": "2026-12-10",
+    "source": "https://www.careeronestop.org/Help/FAQs/faq.aspx",
+    "method": "not reachable",
+    "stoppedAt": "The tool and public FAQ showed a security challenge, which was not attempted. No fields verified.",
+    "fields": [],
+    "after": []
+  },
+  "Job Bank (Canada)": {
+    "checked": "2026-12-10",
+    "source": "https://www.jobbank.gc.ca/support/question?qaid=21",
+    "method": "not reachable",
+    "stoppedAt": "The tool and public support pages were blocked. No fields verified.",
+    "fields": [],
+    "after": [
+      { "qa": "email", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "target", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" },
+      { "qa": "location", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  },
+  "Levels.fyi": {
+    "checked": "2026-12-10",
+    "source": "https://www.levels.fyi/faq/",
+    "method": "not reachable",
+    "stoppedAt": "The tool and FAQ both returned a request-blocked response; the alternate help hostname was unavailable. No fields verified.",
+    "fields": [],
+    "after": [
+      { "qa": "email", "source": "https://github.com/aigovops-foundation/next-gig-ai/blob/8b470750956a39ea6be17a6762c871aa0f44167b/index.html#L418-L436", "method": "unverified" }
+    ]
+  }
+}

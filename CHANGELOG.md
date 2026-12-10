@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Where am I and PRIVACY.md now separate browser storage, Claude account storage and use in a
+  Claude prompt, name the "what's next" copy-to-profile exception, and note that backups include
+  the check-in (#5).
 - New look from the Floot design: off-white page with white cards, compact phone header, a
   light/dark switch, and a phone tab bar with icons. The page can be installed on phones
   (manifest and icons). Optional `mobile/` Capacitor wrapper and a `floot-app/` hosted template

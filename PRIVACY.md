@@ -4,7 +4,15 @@ Next Gig is built for people in a hard moment. Their data is theirs.
 
 ## What the project collects
 
-Nothing. The AiGovOps Foundation runs no server, analytics or tracking for this app.
+Nothing. The AiGovOps Foundation runs no server, analytics or tracking for this app, and it does
+not host pods or groups. It never receives your job-hunt data.
+
+## Pods and groups
+
+Pods and communities that use Next Gig organize themselves. Whatever you share with your pod
+(progress, notes, contact details) goes only to the people you share it with, through whatever
+channel your pod chose. The Foundation can't see it, store it or delete it. Agree as a pod on what
+you share, and if someone hosts their own copy of the app, ask them how they run it.
 
 ## Where your data lives
 
@@ -12,6 +20,10 @@ Nothing. The AiGovOps Foundation runs no server, analytics or tracking for this 
 |---|---|
 | From its claude.ai link, signed in | Your own private storage in your Claude account. Only you can see it |
 | As a downloaded file, or from GitHub Pages | Your browser's local storage on that device (`aigovops-nextgig-v1`, `aigovops-nextgig-lib-v1`) |
+
+The **Where am I** check-in (feelings, energy, values, what's next) is never sent to Claude or
+Wajo. It stays on your device, or in your own Claude account if you're signed in. Next Gig is not a
+counsellor; if you're struggling, the support lines in that step are free and confidential.
 
 Buddy search contact lists (phone contacts, LinkedIn Connections.csv) never leave your device.
 

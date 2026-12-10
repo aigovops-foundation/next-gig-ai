@@ -1,4 +1,4 @@
-# ADR 0004: Guided tool sign-up, own email, no automatic accounts
+# ADR 0005: Guided tool sign-up, own email, no automatic accounts
 
 - Status: Proposed
 - Date: 2026-12-10

@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- App v8: guided sign-up for each tool. Each tool card lists the questions that tool asks when you
+  sign up, with the member's own answers ready to copy from Me and a new private "Sign-up answers"
+  kit (phone, work authorization, sponsorship, workplace, salary floor, start date, links, contract
+  rate). Every member signs up with their own email; nothing is sent to any tool for them, and
+  voluntary demographic (EEO) questions are never stored.
 - New look from the Floot design: off-white page with white cards, compact phone header, a
   light/dark switch, and a phone tab bar with icons. The page can be installed on phones
   (manifest and icons). Optional `mobile/` Capacitor wrapper and a `floot-app/` hosted template

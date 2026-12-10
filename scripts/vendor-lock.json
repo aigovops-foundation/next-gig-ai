@@ -22,5 +22,35 @@
     "sha256": "766d130ab1feed41391ca340ac880f04452688d435d696859b9e2f5c8bbbc10e",
     "source": "https://registry.npmjs.org/mammoth/-/mammoth-1.13.1.tgz#mammoth.browser.min.js",
     "npm": "mammoth"
+  },
+  "fonts": {
+    "red-hat-display-latin-ext.woff2": {
+      "name": "Red Hat Display (latin-ext subset, variable weight 500-800)",
+      "version": "Google Fonts v21",
+      "license": "OFL-1.1",
+      "sha256": "500d3bfa4e42db97b676a8f1ae3fea651011fd4b73fee592b80b242353da9ead",
+      "source": "https://fonts.gstatic.com/s/redhatdisplay/v21/8vIQ7wUr0m80wwYf0QCXZzYzUoTg8z6hVYs.woff2"
+    },
+    "red-hat-display-latin.woff2": {
+      "name": "Red Hat Display (latin subset, variable weight 500-800)",
+      "version": "Google Fonts v21",
+      "license": "OFL-1.1",
+      "sha256": "f7a7830b81e351f89b91f0201de71c8d937e25df5a3e31ecca9b4ee877abedb7",
+      "source": "https://fonts.gstatic.com/s/redhatdisplay/v21/8vIQ7wUr0m80wwYf0QCXZzYzUoTg_T6h.woff2"
+    },
+    "red-hat-text-latin-ext.woff2": {
+      "name": "Red Hat Text (latin-ext subset, variable weight 400-700)",
+      "version": "Google Fonts v19",
+      "license": "OFL-1.1",
+      "sha256": "61aba01cad113acf71205cfe135b3ca84d1d66cfdaf5d59591decb836d798363",
+      "source": "https://fonts.gstatic.com/s/redhattext/v19/RrQXbohi_ic6B3yVSzGBrMxQZqctI8w.woff2"
+    },
+    "red-hat-text-latin.woff2": {
+      "name": "Red Hat Text (latin subset, variable weight 400-700)",
+      "version": "Google Fonts v19",
+      "license": "OFL-1.1",
+      "sha256": "59826f39dcb265c6aa94d978cc0941a083df5acc7f447324ecf6f58ad19d6b7c",
+      "source": "https://fonts.gstatic.com/s/redhattext/v19/RrQXbohi_ic6B3yVSzGBrMxQaKct.woff2"
+    }
   }
 }

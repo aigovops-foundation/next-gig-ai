@@ -14,6 +14,13 @@
 - PDF reader upgraded from PDF.js 2.16.105 to 6.5.438 (legacy build) and Word reader from
   mammoth.js 1.6.0 to 1.13.1, clearing GHSA-wgrm-67xf-hhpq and GHSA-rmjr-87wv-gf87. New
   `scripts/check-advisories.mjs` checks every locked library against OSV in CI and weekly (#8).
+- An installed home-screen icon now opens the same first screen as a web visit (Get started until
+  you add a job), and the README says the icon needs a connection while a downloaded file works
+  offline (#9).
+- The page no longer loads Google Fonts; Red Hat Display and Red Hat Text are built into the page
+  (hash-pinned in `scripts/vendor-lock.json`), so opening it contacts no third party. PRIVACY.md has a new "What loads automatically" section and CI checks it (#7).
+- Voice mode says which service turns speech into text, and that typing works instead;
+  PRIVACY.md lists voice processing (#6).
 - New look from the Floot design: off-white page with white cards, compact phone header, a
   light/dark switch, and a phone tab bar with icons. The page can be installed on phones
   (manifest and icons). Optional `mobile/` Capacitor wrapper and a `floot-app/` hosted template

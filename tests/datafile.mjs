@@ -11,6 +11,9 @@
 //  5. Signed in, a file-only session never writes to the account; with "keep a copy" on, writes stay
 //     under the member's own data/users/<id>/ path.
 //  6. The sample walkthrough blocks saving and opening data files.
+//  7. A first visit offers to create the data file: it needs a matching passphrase and a ticked
+//     "can't be recovered" box, "Only in my data file" leaves nothing in the browser, the passphrase
+//     is never stored, and Skip hides the offer for good.
 // Run: cd tests && npm ci && npx playwright install chromium && node datafile.mjs
 // Set CHROME_PATH to use an installed Chrome instead of Playwright's download.
 import { chromium } from 'playwright';
@@ -114,6 +117,7 @@ async function saveFile(page, pass = PASS) {
   await page.click('button[data-a="vfsave"]');
   await page.fill('#vf-p1', pass);
   await page.fill('#vf-p2', pass);
+  await page.check('#vf-ack');
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('#vfs button[type="submit"]')]);
   const f = join(TMP, 'saved-' + Date.now() + '.nextgig');
   await dl.saveAs(f);
@@ -289,6 +293,74 @@ await test('walkthrough', async (page) => {
   check(!(await page.evaluate(() => document.getElementById('dlg').open)), 'saving a data file is blocked in the walkthrough', 'the save dialog opened in the walkthrough');
   await page.click('button[data-a="vfopen"]');
   check(!(await page.evaluate(() => document.getElementById('dlg').open)), 'opening a data file is blocked in the walkthrough', 'the open dialog opened in the walkthrough');
+});
+
+console.log('\n  [first visit: offer to create the data file]');
+await test('first visit offer', async (page) => {
+  await page.goto(BASE);
+  await go(page, 'start');
+  check(await page.locator('button[data-a="vfnew"]').count() === 1, 'a first visit offers to create a data file', 'no data file offer on a first visit');
+  check(await page.locator('button[data-a="vfskip"]').count() === 1, 'the offer can be skipped', 'no Skip button on the offer');
+  await page.click('button[data-a="vfnew"]');
+  const t = await page.evaluate(() => document.getElementById('dlg').innerText);
+  check(/never stores it and never sends it anywhere/.test(t) && /cannot be recovered or reset/.test(t), 'the dialog says the passphrase is never stored or sent and cannot be recovered', 'the passphrase warning is missing');
+  await page.fill('#vf-p1', PASS);
+  await page.fill('#vf-p2', PASS + 'x');
+  await page.check('#vf-ack');
+  await page.click('#vfs button[type="submit"]');
+  check(/do not match/.test(await page.textContent('#vf-err')), 'mismatched passphrases are refused', 'mismatched passphrases were accepted');
+  await page.fill('#vf-p2', PASS);
+  await page.uncheck('#vf-ack');
+  await page.click('#vfs button[type="submit"]');
+  check(await page.evaluate(() => document.getElementById('dlg').open), 'creating needs the "can\'t be recovered" box ticked', 'the file was created without the acknowledgement');
+  await page.check('#vf-ack');
+  check(await page.isChecked('input[name="vf-where"][value="file"]'), '"Only in my data file" is the default', '"Only in my data file" is not the default');
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('#vfs button[type="submit"]')]);
+  check(/\.nextgig$/.test(dl.suggestedFilename()), 'a locked .nextgig file is downloaded', 'no .nextgig download');
+  const f = join(TMP, 'first-' + Date.now() + '.nextgig');
+  await dl.saveAs(f);
+  check(!readFileSync(f, 'utf8').includes(PASS), 'the passphrase is not in the file', 'the passphrase is in the file');
+  await addJob(page, MARK + ' First Co');
+  await page.waitForTimeout(300);
+  check(Object.keys(await stored(page)).length === 0, '"Only in my data file" keeps nothing in browser storage, even after edits', 'data was written to browser storage');
+  const all = await page.evaluate(() => JSON.stringify({ l: { ...localStorage }, s: { ...sessionStorage } }));
+  check(!all.includes(PASS), 'the passphrase is in neither localStorage nor sessionStorage', 'the passphrase was stored in the browser');
+  check(!page.outbound.some((r) => r.url.includes(PASS) || r.body.includes(PASS) || r.body.includes(MARK)), 'creating the file sends nothing anywhere', 'a request carried the passphrase or data');
+  await go(page, 'start');
+  check(await page.locator('button[data-a="vfnew"]').count() === 0, 'the offer is gone once a file is in use', 'the offer still shows with a file open');
+});
+await test('skip offer', async (page) => {
+  await page.goto(BASE);
+  await go(page, 'start');
+  await page.click('button[data-a="vfskip"]');
+  await page.waitForTimeout(150);
+  check(await page.locator('button[data-a="vfnew"]').count() === 0, 'Skip hides the offer', 'the offer still shows after Skip');
+  await page.reload();
+  await go(page, 'start');
+  check(await page.locator('button[data-a="vfnew"]').count() === 0, 'Skip is remembered on this device', 'the offer came back after reload');
+  check(/Coming back\?/.test(await mainText(page)), 'the "Coming back?" card still offers to open a file', 'no way to open a file after Skip');
+});
+await test('offer hidden with only sign-up answers', async (page) => {
+  await page.addInitScript(() => localStorage.setItem('aigovops-nextgig-v1', JSON.stringify({ kit: { phone: '+1 555 0100' } })));
+  await page.goto(BASE);
+  await go(page, 'start');
+  check(await page.locator('button[data-a="vfnew"]').count() === 0, 'the offer is not shown when only sign-up answers exist, so they can\'t be cleared', 'the offer showed over saved sign-up answers');
+});
+await test('offer shown to a new signed-in member', async (page) => {
+  await page.addInitScript(fakeClaude('newbie'));
+  await page.goto(BASE);
+  await page.waitForTimeout(500);
+  await go(page, 'start');
+  check(await page.locator('button[data-a="vfnew"]').count() === 1, 'a new signed-in member, whose name comes from their login, still gets the offer', 'the offer was hidden for a new signed-in member');
+});
+await test('offer hidden with data or in walkthrough', async (page) => {
+  await page.goto(BASE);
+  await addJob(page, 'Existing Data Co');
+  await go(page, 'start');
+  check(await page.locator('button[data-a="vfnew"]').count() === 0, 'the offer is not shown when there is already data', 'the offer showed over existing data');
+  await page.click('button[data-a="demostart"]');
+  await go(page, 'start');
+  check(await page.locator('button[data-a="vfnew"]').count() === 0, 'the offer is not shown in the walkthrough', 'the offer showed in the walkthrough');
 });
 
 await browser.close();

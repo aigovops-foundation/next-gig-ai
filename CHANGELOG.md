@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Data file first: on a first visit, Get started offers to create your data file before anything
+  else (Create my data file, I already have one, or Skip for now). You pick a passphrase, type it
+  again, and tick a box confirming it can't be recovered: it is never stored or sent anywhere and is
+  used only on your device to lock the file. "Only in my data file" is the default, so nothing is
+  kept in the browser. Skip is remembered on that device. `tests/datafile.mjs` covers it. ADR 0007.
 - My data file: save everything you have entered (profile, pipeline, contacts, check-ins, sign-up
   answers, interview library, buddy lists) as one file locked with your passphrase (PBKDF2-SHA256,
   600,000 rounds, AES-256-GCM, locked and opened on your device). Open it next time, on any device, to

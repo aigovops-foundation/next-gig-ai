@@ -446,6 +446,8 @@ await test('resume fill', async (page) => {
   await page.setInputFiles('#app input.rfile, main input.rfile', cv);
   await page.waitForSelector('#review', { timeout: 15000 });
   const v = await page.evaluate(() => ({ ph: (document.getElementById('sv-phone') || {}).value, city: (document.getElementById('sv-city') || {}).value, links: (document.getElementById('sv-links') || {}).value, full: (document.getElementById('sv-fullName') || {}).value }));
+  const w = await page.evaluate(() => { const i = document.getElementById('sv-phone'); return i ? i.getBoundingClientRect().width : 0; });
+  check(w > 150, 'the sign-up answers in the review are full-width text boxes', 'a sign-up answer box is too small to use: ' + w + 'px');
   check(v.ph === '+1 (512) 555-0199' && v.city === 'Austin, TX' && v.links === 'https://github.com/jordantest' && v.full === 'Jordan Testperson', 'the resume fills name, phone, location and links for review', 'the resume answers were not found: ' + JSON.stringify(v));
   check(/doesn’t say your work authorization/.test(await mainText(page)), 'the review says which answers a resume can\'t give', 'no note about answers a resume lacks');
   await page.uncheck('[data-sk="city"]');

@@ -28,5 +28,4 @@ customer feedback via direct comments in the app.
   "real forms change".
 - Members need a GitHub account to file an issue directly. Others can copy the text to their pod or
   a maintainer.
-- **The repository must be public** for members' issue links to work. Until then, Open as a GitHub
-  issue only works for people with repository access. The app says so and offers Copy.
+- The repository is public (since Dec 10), so any member with a GitHub account can submit the issue.

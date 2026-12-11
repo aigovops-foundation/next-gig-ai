@@ -446,6 +446,8 @@ await test('resume fill', async (page) => {
   await page.setInputFiles('#app input.rfile, main input.rfile', cv);
   await page.waitForSelector('#review', { timeout: 15000 });
   const v = await page.evaluate(() => ({ ph: (document.getElementById('sv-phone') || {}).value, city: (document.getElementById('sv-city') || {}).value, links: (document.getElementById('sv-links') || {}).value, full: (document.getElementById('sv-fullName') || {}).value }));
+  const w = await page.evaluate(() => { const i = document.getElementById('sv-phone'); return i ? i.getBoundingClientRect().width : 0; });
+  check(w > 150, 'the sign-up answers in the review are full-width text boxes', 'a sign-up answer box is too small to use: ' + w + 'px');
   check(v.ph === '+1 (512) 555-0199' && v.city === 'Austin, TX' && v.links === 'https://github.com/jordantest' && v.full === 'Jordan Testperson', 'the resume fills name, phone, location and links for review', 'the resume answers were not found: ' + JSON.stringify(v));
   check(/doesn’t say your work authorization/.test(await mainText(page)), 'the review says which answers a resume can\'t give', 'no note about answers a resume lacks');
   await page.uncheck('[data-sk="city"]');
@@ -589,6 +591,37 @@ await test('feedback', async (page) => {
   await page.click('button[data-a="suguide"][data-n="Simplify"]');
   await page.click('button[data-a="fb"][data-n="Simplify"]');
   check(await page.inputValue('#fb-t') === 'Simplify' && await page.inputValue('#fb-k') === 'A sign-up question changed', '"This question changed?" on a guided sign-up pre-fills the tool and kind', 'the guided sign-up feedback was not pre-filled');
+});
+console.log('\n  [end-to-end plan for Fo, with pauses]');
+await test('fo playbook', async (page) => {
+  await page.addInitScript(() => { window.__clip = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (x) => { window.__clip.push(x); }, readText: async () => '' } }); });
+  await page.goto(BASE);
+  await addJob(page, 'Acme');
+  await addJob(page, 'Hooli');
+  await addJob(page, 'Umbrella');
+  await go(page, 'start');
+  check(await page.locator('section[aria-label="Run your whole search with Fo"] .tag').count() === 7, 'Get started shows the Fo plan with a pause after each of its 7 stages', 'the Fo plan panel is missing');
+  await page.click('button[data-a="foplay"]');
+  await page.waitForTimeout(200);
+  const plan = await page.evaluate(() => window.__clip[0] || '');
+  check(/PAUSES: at the end of every stage, STOP/.test(plan) && (plan.match(/Then pause\./g) || []).length === 7 && /ALWAYS ASK FIRST.*password.*terms.*code.*pay.*submit.*send/.test(plan), 'the plan makes Fo stop after every stage and ask before passwords, terms, codes, payment, submits and sends', 'the plan is missing its pauses or stop rules');
+  check(/Do not set up anything recurring or scheduled/.test(plan) && /stop after the last stage/.test(plan), 'the plan is bounded: nothing recurring, and Fo stops after the last stage', 'the plan does not forbid schedules');
+  check(/- Acme, AI Governance Lead, Saved/.test(plan) && /NEXTGIG-UPDATE v1/.test(plan) && /SERVICES:\nNone picked yet/.test(plan) && page.outbound.length === 0, 'it lists the roles you track and asks for update lines, and copies only to the clipboard', 'the plan content is wrong or something was sent');
+  await go(page, 'pipeline');
+  await page.click('details summary:has-text("Paste an update from Fo")');
+  await page.fill('#fo-up', 'Here you go:\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Acme","role":"AI Governance Lead","stage":"interview","note":"Panel on Tuesday"},{"company":"Initech","role":"Risk Lead","stage":"Applied","note":""},{"company":"<img src=x onerror=window.__x=1>","role":"x","stage":"Applied"},{"company":"Bad","stage":"Hired"},{"company":"Hooli","role":"Data Steward","stage":"Applied"},{"company":"Umbrella","role":"AI Governance Lead","stage":"Saved","note":"Recruiter call Friday"}]}');
+  await page.click('button[data-a="foimport"]');
+  await page.waitForSelector('[data-mail]', { timeout: 3000 });
+  const t = await mainText(page);
+  check(/Acme \(AI Governance Lead\): Saved → Interview/.test(t) && /Add Initech – Risk Lead at Applied/.test(t) && !/Bad/.test(t) && await page.evaluate(() => !window.__x), 'a pasted Fo update becomes changes to check, with bad stages dropped and text shown safely', 'wrong Fo suggestions: ' + t.split('\n').filter((l) => /Acme|Initech|Bad/.test(l)).join(' / '));
+  check(/Add Hooli – Data Steward at Applied/.test(t) && !/Hooli \(AI Governance Lead\): Saved/.test(t), 'a different role at a known employer is added as a new role, not applied to the old one', 'Fo moved the wrong role: ' + t.split('\n').filter((l) => /Hooli/.test(l)).join(' / '));
+  check(/Umbrella \(AI Governance Lead\): note from Fo/.test(t), 'a note with no stage change is offered as a note', 'a Fo note without a stage change was dropped');
+  const before = await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1'));
+  check(!/Initech/.test(before), 'nothing from Fo is saved until you apply it', 'a Fo change was saved before applying');
+  await page.click('button[data-a="mailapply"]');
+  await page.waitForTimeout(200);
+  const jobs = await page.evaluate(() => JSON.parse(localStorage.getItem('aigovops-nextgig-v1')).jobs);
+  check(jobs.some((j) => j.company === 'Acme' && j.stage === 'Interview' && /update from Fo: Panel on Tuesday/.test(j.notes)) && jobs.some((j) => j.company === 'Initech' && j.role === 'Risk Lead' && j.source === 'Fo') && jobs.some((j) => j.company === 'Hooli' && j.role === 'Data Steward') && jobs.some((j) => j.company === 'Hooli' && j.stage === 'Saved') && jobs.some((j) => j.company === 'Umbrella' && j.stage === 'Saved' && /note from Fo: Recruiter call Friday/.test(j.notes)), 'applying moves Acme and adds Initech with its role, marked as from Fo', 'the Fo update was not applied: ' + JSON.stringify(jobs).slice(0, 200));
 });
 console.log('\n  [Wajo offer on the first screen]');
 await test('wajo offer', async (page) => {

@@ -69,6 +69,10 @@ site, and the bookmark asks before filling a page on any other site. See ADR 000
 It runs one search of the last 30 days, through your own Gmail connector. Subjects, senders and
 previews stay in the page while you review. They are not saved, not sent to Claude, and only the
 changes you apply are kept. See ADR 0009.
+**Copy the end-to-end plan for Fo** puts your target roles, location, the roles you track, your
+chosen services and saved sign-up answers on your clipboard only. If you paste it into your own Wajo
+chat, Wajo holds it under Wajo's terms. An update you paste back from Fo is read on this device and
+nothing from it is saved until you apply it. See ADR 0011.
 A wrong passphrase, or a file that was changed, loads nothing. Contents are checked the same way as a
 restored backup before anything is replaced. `tests/datafile.mjs` checks all of this on every pull
 request. See ADR 0007.

@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- One-step sign-up answers from a resume: Load my story and Pick your tools now also find your full
+  name, phone, location and portfolio or GitHub link, and show them under "Sign-up answers" in the
+  same review. Nothing is saved until you tick and apply. The review says which answers a resume
+  can't give (work authorization, salary, start date, workplace).
 - ADR 0001 accepted: Next Gig AI is a Foundation incubation project.
 - ADR 0004 accepted: the app will move to source files in `src/` built into the one `index.html`.
   Nothing changes yet; the first build must produce a byte-identical `index.html`.

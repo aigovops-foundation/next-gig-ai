@@ -51,7 +51,7 @@ Test fixtures in `tests/fixtures/` are synthetic. Never commit a real resume or 
 ## House rules for the app
 
 - Every file a member gives the app goes through `safeFile` / `safeBytes` (the file safety check in
-  `src/app/filescan.js`, ADR 0012) before it is read. Never read an upload another way.
+  `src/app/filescan.js`, ADR 0013) before it is read. Never read an upload another way.
 - Treat every imported file and every stored value as untrusted. Render it as text
   (`textContent`), never with `innerHTML`, and never use stored values in ids or selectors without
   escaping.

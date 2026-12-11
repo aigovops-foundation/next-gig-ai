@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Next Gig AI — unit tests for the file safety scan (src/app/filescan.js, ADR 0012).
+// Next Gig AI — unit tests for the file safety scan (src/app/filescan.js, ADR 0013).
 // Every fixture is synthetic and built here in memory: harmless look-alikes of the tricks the scan must catch.
 // Run: node tests/filescan.mjs   (Node 20+, no dependencies)
 import { readFileSync } from 'node:fs';

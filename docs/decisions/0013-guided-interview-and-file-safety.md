@@ -1,4 +1,4 @@
-# ADR 0012: A guided interview through the whole app, and a safety check on every file
+# ADR 0013: A guided interview through the whole app, and a safety check on every file
 
 - Status: Proposed
 - Date: 2026-12-11

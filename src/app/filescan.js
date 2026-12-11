@@ -1,4 +1,4 @@
-/* ---------- file safety scan (ADR 0012) ----------
+/* ---------- file safety scan (ADR 0013) ----------
    Every file a member gives Next Gig is checked here, on the device, before any of it is read:
    type by magic bytes (not by name), size, risky names, then a deep look inside PDFs (scripts,
    launch actions, embedded files, forms that submit) and Word files (macros, ActiveX, embedded

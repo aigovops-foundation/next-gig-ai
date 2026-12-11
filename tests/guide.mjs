@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Next Gig AI — browser tests for the guided interview and the file safety scan (ADR 0012).
+// Next Gig AI — browser tests for the guided interview and the file safety scan (ADR 0013).
 // Synthetic data only. Walks the guide by typing, attaches a hostile file (blocked) and a clean
 // resume (read on the device), adds a role, and checks blocked files never reach the library.
 // Run: cd tests && npm ci && npx playwright install chromium && node guide.mjs

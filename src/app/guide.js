@@ -1,4 +1,4 @@
-/* ---------- scan results and safe reading (ADR 0012) ---------- */
+/* ---------- scan results and safe reading (ADR 0013) ---------- */
 let SCANS=[];
 const SCAN_LAB={clean:'Passed the safety check',warn:'Passed, with notes',blocked:'Blocked, not opened'};
 function scanNote(rep,extra){const x={name:rep.name,verdict:rep.verdict,findings:rep.findings.concat(extra||[]).slice(0,10),sha:rep.sha};if(x.verdict==='clean'&&(extra||[]).some(f=>f[0]==='warn'))x.verdict='warn';SCANS.unshift(x);SCANS=SCANS.slice(0,8);return x}
@@ -15,7 +15,7 @@ async function safeBytes(buf,name,purpose){const rep=await scanBytes(buf,name,pu
   if(c.dropped.length)extra.push(['warn','Removed '+c.dropped.length+' line'+(c.dropped.length>1?'s':'')+' that looked like orders to an AI or page code, starting “'+c.dropped[0].slice(0,60)+'”. Next Gig never follows instructions inside your files.']);
   return{text:c.text,name:rep.name,scan:scanNote(rep,extra)}}
 
-/* ---------- guided interview (ADR 0012) ----------
+/* ---------- guided interview (ADR 0013) ----------
    A step-by-step conversation through every part of Next Gig, by typing or by voice, that can take
    files (each one scanned first). Answers are written to the member's own data only after they give
    them, and the guide runs nothing on a schedule. Where am I answers never go into a Claude prompt. */

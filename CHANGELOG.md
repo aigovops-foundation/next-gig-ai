@@ -6,7 +6,7 @@
   through the whole app: data file, Where am I, Load my story, profile, Pick your tools, sign-ups,
   pipeline, interview prep, interviews, debriefs and coffee asks. Type or talk (questions read aloud,
   answers by voice; say "skip", "back", "stop" or "send"). Attach files when it asks. It saves only
-  what you answer, keeps your place, and runs nothing on a schedule. ADR 0012.
+  what you answer, keeps your place, and runs nothing on a schedule. ADR 0013.
 - File safety check on every upload (resume, LinkedIn PDF, interview library, contacts, Gmail
   attachments): real type by magic bytes, size limits, risky or disguised names, PDF scripts, launch
   actions, embedded files, submitting and XFA forms, Word macros, ActiveX, embedded objects, remote

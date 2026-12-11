@@ -526,6 +526,10 @@ await test('wajo offer', async (page) => {
   const ref = await page.evaluate(() => { const a = [...document.querySelectorAll('main section a')].find((x) => /wajo_invite=/.test(x.href)); return a ? a.closest('section').innerText : ''; });
   if (ref) check(/Disclosure: this is Bob Rapp’s referral link/.test(ref) && /Join without a referral/.test(ref), 'the referral link has its disclosure and a no-referral link beside it', 'the referral link is missing its disclosure or plain link');
   else check(await page.locator('main a[href="https://wajo.ai"]').count() > 0, 'after the offer ends, only a plain Wajo link shows', 'no Wajo link');
+  const fp = await page.evaluate(() => { const a = document.querySelector('main section a[href="https://wajo.ai/f/7f35d52f55714fa3da83a9e33949d9e2"]'); return a ? { flash: getComputedStyle(a.closest('.foflash')).animationName, note: document.getElementById(a.getAttribute('aria-describedby')).innerText } : null; });
+  check(fp && fp.flash === 'foglow' && /holds every form submission/.test(fp.note) && /shares your documents with Wajo/.test(fp.note), 'the ready-made Fo prompt is highlighted at the top, with what it does and what it shares', 'the Fo prompt link, highlight or note is missing');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  check(await page.evaluate(() => getComputedStyle(document.querySelector('.foflash')).animationName) === 'none', 'the flashing stops for people who ask for reduced motion', 'the flashing ignores reduced motion');
   await page.click('button[data-a="demostart"]');
   await go(page, 'start');
   check(!/Let Fo do your sign-ups/.test(await mainText(page)), 'the Fo offer is hidden in the walkthrough', 'the Fo offer shows in the walkthrough');

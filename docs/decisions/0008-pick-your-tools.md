@@ -45,8 +45,10 @@ tool's questions (`ASKS`) and pre-fills them from the member's own data. `docs/s
   form from answers the member copies for one service. The bookmark's code holds no personal data.
   Answers travel only by the member's clipboard (or a paste prompt), so they are never stored in
   bookmarks, which browsers may sync. It fills empty text, email, phone and URL fields only. It
-  never fills passwords, never ticks boxes, never submits, and makes no network requests. The
-  member checks every outlined field and submits the form themselves.
+  never fills passwords, never ticks boxes, never submits, and makes no network requests. The page it
+  fills can read those fields, as with typing, so the copied answers carry the service's site and the
+  bookmark asks before filling a page on another site. The member checks every outlined field and
+  submits the form themselves.
 
 ## Consequences
 

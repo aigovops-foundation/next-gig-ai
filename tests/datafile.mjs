@@ -482,11 +482,22 @@ await test('autofill', async (page) => {
   form.outbound = [];
   form.on('request', (r) => { if (!r.url().startsWith(BASE)) form.outbound.push(r.url()); });
   await form.goto(BASE + 'tests/fixtures/signup-form.html');
-  await form.evaluate((p) => { Object.defineProperty(navigator, 'clipboard', { value: { readText: async () => p } }); window.alert = (m) => { window.__msg = m; }; }, payload);
-  await form.evaluate(decodeURIComponent(href.slice('javascript:'.length)));
+  check(JSON.parse(payload.split('\n')[1]).site === 'mercor.com', 'the answers name the service\'s own site', 'no site in the answers');
+  const bm = decodeURIComponent(href.slice('javascript:'.length));
+  await form.evaluate((p) => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText: async () => p } }); window.alert = (m) => { window.__msg = m; }; window.confirm = (m) => { window.__ask = m; return false; }; }, payload);
+  await form.evaluate(bm);
+  await form.waitForFunction(() => window.__ask, null, { timeout: 5000 });
+  await form.waitForTimeout(200);
+  check(/these answers are for mercor\.com/.test(await form.evaluate(() => window.__ask)) && await form.evaluate(() => document.querySelector('[name=user_email]').value) === '', 'on another site it asks first, and fills nothing if you say no', 'it filled a page from another site without asking');
+  await form.evaluate((p) => { Object.defineProperty(navigator, 'clipboard', { value: { readText: async () => { throw new Error('blocked'); } } }); window.prompt = () => p; window.confirm = () => true; }, payload.replace('\n', ''));
+  await form.evaluate(bm);
   await form.waitForFunction(() => window.__msg, null, { timeout: 5000 });
-  const r = await form.evaluate(() => ({ f: document.querySelector('[name=firstName]').value, l: document.querySelector('[name=lastName]').value, e: document.querySelector('[name=user_email]').value, li: document.querySelector('[name=li]').value, pw: document.querySelector('[name=pw]').value, city: document.querySelector('[name=city]').value, terms: document.querySelector('[name=terms]').checked, sub: window.__submitted, msg: window.__msg }));
+  const r = await form.evaluate(() => ({ n: document.querySelector('[name=name]').value, f: document.querySelector('[name=firstName]').value, l: document.querySelector('[name=lastName]').value, e: document.querySelector('[name=user_email]').value, li: document.querySelector('[name=li]').value, pw: document.querySelector('[name=pw]').value, city: document.querySelector('[name=city]').value, terms: document.querySelector('[name=terms]').checked, sub: window.__submitted, msg: window.__msg }));
   check(r.e === 'me@example.com' && r.li === 'https://www.linkedin.com/in/me', 'the bookmark fills matching fields from the copied answers', 'fields were not filled: ' + JSON.stringify(r));
+  check(r.e === 'me@example.com', 'answers pasted on one line (Firefox drops the line break) still fill', 'a one-line paste was rejected');
+  if (payload.includes('Jordan Q Test')) check(r.n === 'Jordan Q Test', 'a field labelled just "Name" gets the full name', 'the Name field was skipped');
+  await page.click('a[data-af]');
+  check(await page.evaluate(() => document.querySelector('[data-kit="fullname"], input[data-pf="email"]') !== null && !document.querySelector('[style*="d6336c"]')), 'clicking the bookmark button inside Next Gig only explains how to use it', 'the filler ran on Next Gig itself');
   if (payload.includes('Jordan Q Test')) check(r.f === 'Jordan Q' && r.l === 'Test', 'first and last name fields get the matching part of the full name', 'name split wrong: ' + r.f + '|' + r.l);
   check(r.pw === '' && !r.terms && r.city === 'Prefilled City' && !r.sub, 'it never fills passwords, ticks terms, overwrites a field or submits', 'the bookmark touched a password, terms, a filled field or submitted');
   check(/Nothing was submitted/.test(r.msg) && form.outbound.length === 0, 'it says what it did and sends nothing anywhere', 'no summary, or the bookmark made a request');
@@ -501,11 +512,21 @@ await test('mail tracking', async (page) => {
       { subject: 'Thank you for applying to Globex', snippet: 'We have received your application', messages: [{ sender: 'Globex Careers <no-reply@globex.io>', date: '2026-12-08' }] },
       { subject: 'Your application to Initech', snippet: 'Unfortunately we will not be moving forward', messages: [{ sender: 'Initech Hiring Team <no-reply@greenhouse.io>', date: '2026-12-07' }] },
       { subject: 'lunch?', snippet: 'are you free', messages: [{ sender: 'Jane <jane@gmail.com>', date: '2026-12-06' }] },
+      { subject: 'Next steps: Data Steward role', snippet: 'Please share your availability for an interview', messages: [{ sender: 'Umbrella Talent <jobs@umbrella.com>', date: '2026-12-05' }] },
+      { subject: 'Your application', snippet: 'Please share your availability for an interview', messages: [{ sender: 'Umbrella Talent <jobs@umbrella.com>', date: '2026-12-04' }] },
+      { subject: 'Hooli: we received your application', snippet: 'Thank you for applying', messages: [{ sender: 'Hooli Careers <careers@hooli.com>', date: '2026-12-03' }] },
     ];
     window.claude = { use: async (n) => (n === 'mcp' ? { callTool: async (server, tool, input) => { window.__mcp.push([server, tool, input]); return { payload: { threads } }; } } : null) };
   });
   await page.goto(BASE);
   await addJob(page, 'Acme');
+  for (const [co, role] of [['Umbrella', 'Data Steward'], ['Umbrella', 'Policy Analyst'], ['Hooli', 'AI Governance Lead']]) {
+    await page.evaluate(() => { location.hash = 'pipeline'; });
+    await page.click('[data-a="addjob"]');
+    await page.fill('#f-company', co);
+    await page.fill('#f-role', role);
+    await page.click('#frm button[type="submit"]');
+  }
   await page.evaluate(() => { location.hash = 'pipeline'; });
   await page.waitForTimeout(200);
   await page.click('button[data-a="mailscan"]');
@@ -518,11 +539,29 @@ await test('mail tracking', async (page) => {
   check(call[0] === 'Gmail' && call[1] === 'search_threads' && /newer_than:30d/.test(call[2].query), 'it runs one bounded Gmail search (last 30 days)', 'unexpected Gmail call: ' + JSON.stringify(call));
   const t = await mainText(page);
   check(/Acme: Saved → Interview/.test(t) && /Add Globex at Applied/.test(t) && !/Initech/.test(t) && !/lunch/.test(t), 'it suggests a stage change for a known role and a new role from an application email, and skips the rest', 'wrong suggestions: ' + t.split('\n').filter((l) => /Acme|Globex|Initech|lunch/.test(l)).join(' / '));
+  check(/Umbrella \(Data Steward\): Saved → Interview/.test(t) && !/Policy Analyst\)/.test(t) && /1 email came from an employer where you track more than one role/.test(t), 'with two roles at one employer it picks the role the email names, and leaves unclear ones to you', 'wrong role for a shared employer: ' + t.split('\n').filter((l) => /Umbrella|more than one/.test(l)).join(' / '));
+  const hooli = await page.evaluate(() => [...document.querySelectorAll('[data-mail]')].find((x) => /Hooli/.test(x.closest('label').innerText)).dataset.mail);
+  await page.uncheck(`[data-mail="${hooli}"]`);
+  await page.evaluate(() => [...document.querySelectorAll('button[data-a="move"][data-d="1"]')].find((b) => /Acme/.test(b.closest('.card, li, article, div').parentElement.innerText) && !/Umbrella|Hooli|Globex/.test(b.closest('.card, li, article, div').parentElement.innerText)).click());
+  await page.waitForTimeout(150);
+  check(!(await page.isChecked(`[data-mail="${hooli}"]`)), 'an unticked suggestion stays unticked after the page redraws', 'an unticked suggestion was ticked again');
   await page.click('button[data-a="mailapply"]');
   await page.waitForTimeout(200);
+  const jobsNow = await page.evaluate(() => JSON.parse(localStorage.getItem('aigovops-nextgig-v1')).jobs);
+  const js = jobsNow.map((j) => j.company + ':' + j.stage).join('|');
+  check(/Acme:Applied/.test(js) && /Hooli:Saved/.test(js), 'a role you moved since the search is left as you set it, and unticked changes are not applied', 'stale or unticked changes were applied: ' + js);
+  check(!/Next steps|Thank you for applying|Interview availability|we received/.test(JSON.stringify(jobsNow)), 'email subjects are not copied into saved notes or roles (so they never reach Claude)', 'an email subject was saved');
   const pt = await pipelineText(page);
-  check(/Globex/.test(pt) && await page.evaluate(() => JSON.parse(localStorage.getItem('aigovops-nextgig-v1')).jobs.some((j) => j.company === 'Acme' && j.stage === 'Interview')), 'applying moves Acme to Interview and adds Globex', 'the pipeline was not updated');
+  check(/Globex/.test(pt) && await page.evaluate(() => JSON.parse(localStorage.getItem('aigovops-nextgig-v1')).jobs.some((j) => j.company === 'Umbrella' && j.role === 'Data Steward' && j.stage === 'Interview')), 'applying moves the named role to Interview and adds Globex', 'the pipeline was not updated');
   check(!(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1'))).includes('schedule time with you'), 'email previews are not saved', 'an email preview was saved');
+  await page.check('#mail-ok');
+  await page.click('button[data-a="mailscan"]');
+  await page.waitForSelector('[data-mail]', { timeout: 5000 }).catch(() => {});
+  await go(page, 'data');
+  const del = page.locator('button[data-a="clear"]');
+  if (await del.count()) { await del.first().click(); await del.first().click(); await page.waitForTimeout(300); }
+  await go(page, 'pipeline');
+  check(await page.locator('[data-mail]').count() === 0, 'deleting your data also forgets the email search results', 'email results survived a delete');
 });
 console.log('\n  [send feedback]');
 await test('feedback', async (page) => {

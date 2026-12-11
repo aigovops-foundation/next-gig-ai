@@ -14,7 +14,8 @@
 - One-click autofill without Wajo: Pick your tools has a "Next Gig autofill" bookmark to drag to the
   bookmarks bar, plus "Copy autofill answers" per service. On a sign-up page the bookmark reads the
   copied answers (clipboard or paste), fills matching empty fields and outlines them. It never fills
-  passwords, never ticks boxes, never submits, and sends nothing. The bookmark itself holds no answers.
+  passwords, never ticks boxes, never submits, and makes no requests itself. It asks first on any site
+  other than the service's own. The bookmark itself holds no answers.
 - One-step sign-up answers from a resume: Load my story and Pick your tools now also find your full
   name, phone, location and portfolio or GitHub link, and show them under "Sign-up answers" in the
   same review. Nothing is saved until you tick and apply. The review says which answers a resume

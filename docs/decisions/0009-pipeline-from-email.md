@@ -22,10 +22,16 @@ resume).
   or Closed. The sender's name or company domain is matched to the member's roles. Job-board and
   mail-provider domains are ignored, so they never become a company.
 - Suggestions:
-  - a forward stage change, or Closed, for a matching role;
-  - a new role for an unmatched application, screen, interview or offer email.
-- The member ticks what is right, then applies. Applying writes the stage and a one-line note naming
-  the subject to the role.
+  - a forward stage change, or Closed, for a matching role. When the member tracks several roles at
+    one employer, the role the email names is used; if it names none, the email is left for the
+    member to handle and the panel says so;
+  - a new role for an unmatched application, screen, interview or offer email, one card per new
+    employer at the furthest stage found.
+- The member ticks what is right, then applies. Unticked items stay unticked when the page redraws.
+  A role the member moved since the search is left alone. Applying writes the stage and a one-line
+  note with the email's date only. The subject is never copied into a role or note, so it can't reach
+  Claude later through interview practice. Deleting data or closing the data file also drops the
+  search results from the page.
 - Subjects, senders and previews are held in memory only while the panel is open. They are never
   saved, never sent to Claude, and never sent to Wajo. The panel is hidden in the sample walkthrough,
   and its actions are blocked there.

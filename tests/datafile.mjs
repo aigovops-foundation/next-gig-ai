@@ -449,6 +449,12 @@ await test('resume fill', async (page) => {
   check(v.ph === '+1 (512) 555-0199' && v.city === 'Austin, TX' && v.links === 'https://github.com/jordantest' && v.full === 'Jordan Testperson', 'the resume fills name, phone, location and links for review', 'the resume answers were not found: ' + JSON.stringify(v));
   check(/doesn’t say your work authorization/.test(await mainText(page)), 'the review says which answers a resume can\'t give', 'no note about answers a resume lacks');
   await page.uncheck('[data-sk="city"]');
+  await page.fill('#sv-phone', '+1 (512) 555-0199');
+  await go(page, 'start');
+  await go(page, 'setup');
+  check(!(await page.isChecked('[data-sk="city"]')), 'unticking survives moving between Load my story and Pick your tools', 'an unticked answer was re-ticked after moving pages');
+  const h = await page.evaluate(() => heur('Jordan Testperson, Austin, TX 78701\n512 555 0199 · jordan@example.com\n'));
+  check(h.fullName === 'Jordan Testperson' && h.city === 'Austin, TX' && h.phone === '512 555 0199', 'a header line with name and city, and a ZIP before a phone, are read correctly', 'header parse wrong: ' + JSON.stringify(h));
   await page.click('button[data-a="applyparse"]');
   await page.waitForTimeout(200);
   check((await page.evaluate(() => location.hash)) === '#setup', 'applying keeps the member on Pick your tools', 'applying left Pick your tools');

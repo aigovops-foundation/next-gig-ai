@@ -62,7 +62,9 @@ for or keeps passwords, and always uses your own email. **Copy a sign-up request
 puts your chosen services and answers on your clipboard only. If you paste it into your own Wajo
 chat, Wajo holds it under Wajo's terms. The **Next Gig autofill** bookmark contains no
 answers. "Copy autofill answers" puts one service's answers on your clipboard only, and the bookmark
-fills them into that page's form in your browser without sending them anywhere. See ADR 0008.
+fills them into that page's form in your browser. The bookmark makes no requests itself, but like
+anything you type, the page it fills can read those fields. So the answers name the service's own
+site, and the bookmark asks before filling a page on any other site. See ADR 0008.
 A wrong passphrase, or a file that was changed, loads nothing. Contents are checked the same way as a
 restored backup before anything is replaced. `tests/datafile.mjs` checks all of this on every pull
 request. See ADR 0007.

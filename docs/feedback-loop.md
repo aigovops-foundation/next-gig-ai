@@ -9,8 +9,10 @@ agent works in the background. Changes start from members' own comments in the a
    guided sign-up has a "This question changed?" link.
 2. They pick a kind (a sign-up question changed, something didn't work, or an idea), name the tool or
    page if any, and write what they noticed. The box asks them not to include personal details.
-3. Next Gig sends nothing itself. **Open as a GitHub issue** opens a pre-filled issue with the
-   `member-feedback` label, which the member reviews and submits with their own GitHub account.
+3. **Open as a GitHub issue** opens GitHub's new-issue page with the `member-feedback` form filled
+   in. Opening that page sends the typed text to GitHub as part of the link; the member then reviews
+   and submits the issue with their own GitHub account, and the form adds the `member-feedback`
+   label. Text too long for a link is not opened; the box suggests **Copy** instead.
    **Copy** gives them the text to share any other way. The app adds only its build tag; it never
    attaches their data.
 

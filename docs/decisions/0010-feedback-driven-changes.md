@@ -14,8 +14,9 @@ customer feedback via direct comments in the app.
 
 - Add an in-app **Send feedback** box: in the footer, on each guided sign-up ("This question
   changed?") and in Pick your tools. It builds an issue for the member to review. The member opens it
-  as a GitHub issue (`member-feedback` template) or copies it. The app sends nothing and attaches
-  only its build tag.
+  as a GitHub issue (`member-feedback` template, prefilled through the link, so GitHub receives the
+  typed text when the page opens) or copies it. The app attaches only its build tag, never the
+  member's data.
 - No scheduled re-checks of vendor sites and no standing agent sessions. The existing weekly OSV
   advisory scan of the pinned libraries stays. It is a CI check with no agent and no vendor traffic.
 - A maintainer approves each fix with a `fix-approved` label. An agent run handles one issue and

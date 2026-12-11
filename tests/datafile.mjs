@@ -538,7 +538,13 @@ await test('feedback', async (page) => {
   await page.fill('#fb-w', 'The form now asks for a job title too.');
   await page.click('#fbf button[type="submit"]');
   const u = await page.evaluate(() => window.__opened[0] || '');
-  check(u.startsWith('https://github.com/aigovops-foundation/next-gig-ai/issues/new?template=member-feedback.yml') && decodeURIComponent(u).includes('The form now asks for a job title too.') && /title=Teal/.test(u), 'it opens a pre-filled member-feedback issue for the member to submit', 'wrong issue link: ' + u.slice(0, 160));
+  check(u.startsWith('https://github.com/aigovops-foundation/next-gig-ai/issues/new?template=member-feedback.yml') && decodeURIComponent(u).includes('&what=A sign-up question changed\n\nThe form now asks for a job title too.') && /title=Teal/.test(u) && /&tool=Teal&/.test(u) && !/labels=|&body=/.test(u), 'it opens a pre-filled member-feedback issue for the member to submit', 'wrong issue link: ' + u.slice(0, 160));
+  await page.click('footer button[data-a="fb"]');
+  await page.fill('#fb-w', 'x'.repeat(2000).replace(/x/g, 'é'));
+  await page.evaluate(() => { window.__opened = []; });
+  await page.click('#fbf button[type="submit"]');
+  check(await page.evaluate(() => document.getElementById('dlg').open && window.__opened.length === 0 && /too long/.test(document.getElementById('fb-err').textContent)), 'feedback too long for a link stays open and suggests Copy', 'a too-long link was opened');
+  await page.click('#fb-x');
   check(!decodeURIComponent(u).includes(MARK) && page.outbound.length === 0, 'the issue carries none of the member\'s data, and the app sends nothing itself', 'member data or a request left the app');
   await go(page, 'tools');
   await page.click('button[data-a="suguide"][data-n="Simplify"]');

@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Safe-text check: a new test plants HTML, script and `javascript:` links in every stored text
+  field of a full sample member and opens all 18 views. It fails if any of them becomes an element,
+  a link or a running script. It runs in CI. The house rule now says exactly how stored text may be
+  drawn. See ADR 0012.
 - Send feedback: a footer button on every page, plus "This question changed?" on each guided sign-up,
   opens a box that builds a pre-filled `member-feedback` GitHub issue (or copies the text). The app
   sends nothing and attaches none of the member's data. Changes now come from this feedback, one

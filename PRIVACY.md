@@ -65,6 +65,10 @@ answers. "Copy autofill answers" puts one service's answers on your clipboard on
 fills them into that page's form in your browser. The bookmark makes no requests itself, but like
 anything you type, the page it fills can read those fields. So the answers name the service's own
 site, and the bookmark asks before filling a page on any other site. See ADR 0008.
+**Update my pipeline from email** reads your Gmail only after you tick OK and press Check my email.
+It runs one search of the last 30 days, through your own Gmail connector. Subjects, senders and
+previews stay in the page while you review. They are not saved, not sent to Claude, and only the
+changes you apply are kept. See ADR 0009.
 A wrong passphrase, or a file that was changed, loads nothing. Contents are checked the same way as a
 restored backup before anything is replaced. `tests/datafile.mjs` checks all of this on every pull
 request. See ADR 0007.

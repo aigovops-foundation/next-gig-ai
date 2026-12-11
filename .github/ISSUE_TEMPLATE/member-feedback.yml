@@ -1,0 +1,22 @@
+name: Member feedback (from the app)
+description: Feedback a member sent from Next Gig's "Send feedback" box
+labels: [member-feedback]
+body:
+  - type: markdown
+    attributes: { value: "Please don't include personal details (resume, phone, email, contacts). A maintainer reads every item; fixes happen one at a time, only after a maintainer approves them." }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of feedback
+      options: [A sign-up question changed, Something didn't work, Idea or comment]
+    validations: { required: true }
+  - type: input
+    id: tool
+    attributes: { label: Which tool or page (if any) }
+  - type: textarea
+    id: what
+    attributes: { label: What you noticed, description: "For a changed sign-up question: what the form asks now, and roughly when you saw it." }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: App build }

@@ -1,0 +1,33 @@
+# Feedback loop: changes come from members, one bounded fix at a time
+
+Next Gig does not run standing automation. Nothing re-checks vendor sites on a schedule, and no
+agent works in the background. Changes start from members' own comments in the app (ADR 0010).
+
+## How feedback arrives
+
+1. In the app, a member presses **Send feedback**. It is in the footer of every page, and each
+   guided sign-up has a "This question changed?" link.
+2. They pick a kind (a sign-up question changed, something didn't work, or an idea), name the tool or
+   page if any, and write what they noticed. The box asks them not to include personal details.
+3. Next Gig sends nothing itself. **Open as a GitHub issue** opens a pre-filled issue with the
+   `member-feedback` label, which the member reviews and submits with their own GitHub account.
+   **Copy** gives them the text to share any other way. The app adds only its build tag; it never
+   attaches their data.
+
+## How a fix happens
+
+- A maintainer reads new `member-feedback` issues when they choose to. There is no SLA and no help
+  desk (SUPPORT.md, ADR 0002).
+- For a fix worth making, the maintainer adds one label:
+  - `fix-approved`: any contributor (human, Claude or Devin) may open one PR for that issue.
+  - For **A sign-up question changed**, that PR updates `docs/signup-questions.json` and the
+    matching `ASKS` entry, after a fresh check of the form. It stops before any account-creating step.
+- Each agent run is **one issue, one PR, about 1 ACU or less**. Anything bigger needs the
+  maintainer's OK in the issue first.
+- The usual rules apply: cross-review, CI green, and a human merges.
+
+## What we don't do
+
+- No weekly or nightly re-checks of vendor sites, and no scheduled agent sessions.
+- No feedback collection server, analytics or tracking.
+- No fixes without a maintainer's label.

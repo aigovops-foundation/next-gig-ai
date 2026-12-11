@@ -7,7 +7,7 @@
 // Run: cd tests && npm ci && node safe-text.mjs   (set CHROME_PATH to use an installed Chrome)
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,7 +54,8 @@ const counts = await page.evaluate(({ P, URLP, KEEP }) => {
   localStorage.setItem('aigovops-nextgig-lib-v1', JSON.stringify([{ id: 'a1', name: 'cv' + P, text: 'text' + P, ok: true, d: '2026-12-01' }]));
   return { strings: n };
 }, { P, URLP, KEEP });
-counts.views = [...readFileSync(join(ROOT, 'src/app/app.js'), 'utf8').matchAll(/^V\.([a-z]+)=/gm)].map((m) => m[1]);
+const appDir = join(ROOT, 'src/app');
+counts.views = [...new Set(readdirSync(appDir).filter((f) => f.endsWith('.js')).flatMap((f) => [...readFileSync(join(appDir, f), 'utf8').matchAll(/^V\.([a-z]+)=/gm)].map((m) => m[1])))];
 check(counts.strings > 50, `planted payloads in ${counts.strings} stored text fields`, `only ${counts.strings} fields were planted`);
 await page.reload();
 await page.waitForTimeout(400);

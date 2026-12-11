@@ -21,7 +21,7 @@ member could see, and would risk regressions.
   template, only through `esc()` (with `safeUrl()` for links). Any other route is a bug.
 - Add `tests/safe-text.mjs` and run it in CI. It takes the full sample member, plants HTML, script
   and `javascript:` payloads in every stored text field (about 150), plus a library file, then opens
-  every view listed in `src/app/app.js`. It fails if:
+  every view defined in `src/app/*.js`. It fails if:
   - any payload becomes an element, a `javascript:` link or a running script; or
   - the payload text is not visible as plain text (so the test can't pass by showing nothing).
 - The test was checked against a deliberately broken build: removing one `esc()` made it fail in

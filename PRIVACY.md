@@ -114,6 +114,18 @@ analytics or other third parties.
 - **Links** to job boards, tools and communities open those sites, which have their own policies.
 - **Reading your resume** happens on your device: the PDF and Word readers are built into the
   page.
+- **Guided interview** (More, Guided interview): the guide asks its questions on your device and
+  writes your answers only to your own data. With voice on, it reads questions aloud and listens
+  as described under Voice mode. It sends text to Claude only at the same points the rest of the
+  app does, and says so on the spot: when you attach a resume (to sort it into fields, inside
+  Claude only) and when you ask it to write interview questions. Your Where am I answers never go
+  into a Claude prompt. It never asks you to say your data file passphrase out loud.
+- **File safety check**: every file you attach (resume, LinkedIn PDF, documents for interview
+  prep, contact lists, Gmail attachments you pick) is checked on your device before it is read.
+  The check looks at the real file type, size, scripts, macros, embedded files, remote templates
+  and compression bombs, and blocks anything risky without reading it. It also strips hidden
+  characters, and removes lines that try to give orders to an AI before any text reaches Claude.
+  The check itself sends nothing anywhere. It lowers risk; it is not an antivirus.
 - **Referral links**: the Wajo link is Bob Rapp's referral link and says so next to it, with a
   "Join without a referral" option.
 

@@ -464,6 +464,45 @@ await test('resume fill', async (page) => {
   check(st.includes('555-0199') && !/city\\*":\\*"Austin/.test(st), 'an unticked answer is not saved', 'an unticked answer was saved');
   check(!page.outbound.some((r) => r.body.includes('555-0199') || r.url.includes('555-0199')), 'reading the resume sends nothing anywhere here', 'resume data left the page');
 });
+console.log('\n  [one-click autofill bookmark]');
+await test('autofill', async (page) => {
+  await page.goto(BASE + '#setup');
+  await page.check('input[data-tuse="Mercor"][value="yes"]');
+  await page.fill('input[data-pf="email"]', 'me@example.com');
+  await page.locator('input[data-pf="email"]').dispatchEvent('input');
+  await page.fill('input[data-pf="linkedin"]', 'https://www.linkedin.com/in/me');
+  await page.locator('input[data-pf="linkedin"]').dispatchEvent('input');
+  if (await page.locator('[data-kit="fullname"]').count()) { await page.fill('[data-kit="fullname"]', 'Jordan Q Test'); await page.locator('[data-kit="fullname"]').dispatchEvent('change'); }
+  if (await page.locator('[data-kit="phone"]').count()) { await page.fill('[data-kit="phone"]', '+1 512 555 0100'); await page.locator('[data-kit="phone"]').dispatchEvent('change'); }
+  const href = await page.getAttribute('a[data-af]', 'href');
+  check(href && href.startsWith('javascript:') && !href.includes('me%40example.com') && !href.includes('linkedin.com%2Fin%2Fme'), 'the bookmark holds only the filler, never the member\'s answers', 'the bookmark is missing or carries answers');
+  const payload = await page.evaluate(() => afPayload('Mercor'));
+  check(payload.startsWith('NEXTGIG-AUTOFILL v1\n') && payload.includes('me@example.com'), 'Copy autofill answers builds the answers for that service', 'the autofill answers are wrong: ' + payload.slice(0, 80));
+  const form = await page.context().newPage();
+  form.outbound = [];
+  form.on('request', (r) => { if (!r.url().startsWith(BASE)) form.outbound.push(r.url()); });
+  await form.goto(BASE + 'tests/fixtures/signup-form.html');
+  check(JSON.parse(payload.split('\n')[1]).site === 'mercor.com', 'the answers name the service\'s own site', 'no site in the answers');
+  const bm = decodeURIComponent(href.slice('javascript:'.length));
+  await form.evaluate((p) => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText: async () => p } }); window.alert = (m) => { window.__msg = m; }; window.confirm = (m) => { window.__ask = m; return false; }; }, payload);
+  await form.evaluate(bm);
+  await form.waitForFunction(() => window.__ask, null, { timeout: 5000 });
+  await form.waitForTimeout(200);
+  check(/these answers are for mercor\.com/.test(await form.evaluate(() => window.__ask)) && await form.evaluate(() => document.querySelector('[name=user_email]').value) === '', 'on another site it asks first, and fills nothing if you say no', 'it filled a page from another site without asking');
+  await form.evaluate((p) => { Object.defineProperty(navigator, 'clipboard', { value: { readText: async () => { throw new Error('blocked'); } } }); window.prompt = () => p; window.confirm = () => true; }, payload.replace('\n', ''));
+  await form.evaluate(bm);
+  await form.waitForFunction(() => window.__msg, null, { timeout: 5000 });
+  const r = await form.evaluate(() => ({ n: document.querySelector('[name=name]').value, f: document.querySelector('[name=firstName]').value, l: document.querySelector('[name=lastName]').value, e: document.querySelector('[name=user_email]').value, li: document.querySelector('[name=li]').value, pw: document.querySelector('[name=pw]').value, city: document.querySelector('[name=city]').value, terms: document.querySelector('[name=terms]').checked, sub: window.__submitted, msg: window.__msg }));
+  check(r.e === 'me@example.com' && r.li === 'https://www.linkedin.com/in/me', 'the bookmark fills matching fields from the copied answers', 'fields were not filled: ' + JSON.stringify(r));
+  check(r.e === 'me@example.com', 'answers pasted on one line (Firefox drops the line break) still fill', 'a one-line paste was rejected');
+  if (payload.includes('Jordan Q Test')) check(r.n === 'Jordan Q Test', 'a field labelled just "Name" gets the full name', 'the Name field was skipped');
+  await page.click('a[data-af]');
+  check(await page.evaluate(() => document.querySelector('[data-kit="fullname"], input[data-pf="email"]') !== null && !document.querySelector('[style*="d6336c"]')), 'clicking the bookmark button inside Next Gig only explains how to use it', 'the filler ran on Next Gig itself');
+  if (payload.includes('Jordan Q Test')) check(r.f === 'Jordan Q' && r.l === 'Test', 'first and last name fields get the matching part of the full name', 'name split wrong: ' + r.f + '|' + r.l);
+  check(r.pw === '' && !r.terms && r.city === 'Prefilled City' && !r.sub, 'it never fills passwords, ticks terms, overwrites a field or submits', 'the bookmark touched a password, terms, a filled field or submitted');
+  check(/Nothing was submitted/.test(r.msg) && form.outbound.length === 0, 'it says what it did and sends nothing anywhere', 'no summary, or the bookmark made a request');
+  await form.close();
+});
 console.log('\n  [Wajo offer on the first screen]');
 await test('wajo offer', async (page) => {
   await page.goto(BASE);

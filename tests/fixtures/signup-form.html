@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Sample sign-up form (test fixture)</title>
+<form id="f" action="/never" method="post">
+<label>First name <input name="firstName"></label>
+<label>Last name <input name="lastName"></label>
+<label for="em">Email address</label><input id="em" type="email" name="user_email">
+<input name="mobile" placeholder="Mobile phone" type="tel">
+<input name="pw" type="password" placeholder="Password">
+<label>LinkedIn profile <input name="li" type="url"></label>
+<label>City <input name="city" value="Prefilled City"></label>
+<label><input type="checkbox" name="terms"> I agree</label>
+<button type="submit">Create account</button>
+</form>
+<script>window.__submitted=false;document.getElementById('f').addEventListener('submit',e=>{window.__submitted=true;e.preventDefault()});</script>

@@ -41,6 +41,13 @@ tool's questions (`ASKS`) and pre-fills them from the member's own data. `docs/s
   member pastes it into their own Wajo account. Next Gig never calls Wajo for members, and the
   Foundation does not run Wajo.
 
+- **Autofill bookmark (Bob, Dec 11).** For members who don't use Wajo, a bookmarklet fills a sign-up
+  form from answers the member copies for one service. The bookmark's code holds no personal data.
+  Answers travel only by the member's clipboard (or a paste prompt), so they are never stored in
+  bookmarks, which browsers may sync. It fills empty text, email, phone and URL fields only. It
+  never fills passwords, never ticks boxes, never submits, and makes no network requests. The
+  member checks every outlined field and submits the form themselves.
+
 ## Consequences
 
 - Guided sign-up stays copy and paste. There is still no autofill or automation (ADR 0005).

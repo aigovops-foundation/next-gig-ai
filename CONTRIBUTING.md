@@ -20,10 +20,15 @@ Thanks for being here. Many of the people who use this app are having a hard mon
 
 ## Run it locally
 
-The app is one file with no build step. Open `index.html` in a browser, or serve the folder with
-any static server. Then run the same check CI runs:
+Open the committed `index.html` in a browser, or serve the folder with any static server. Readers
+do not need to build anything.
+
+To make changes, edit `src/`, run `node scripts/build.mjs` (Node 20+, no dependencies), and commit
+both the source changes and generated `index.html`. Resolve conflicts in `src/` and regenerate
+instead of hand-merging `index.html`. Run the same checks CI runs:
 
 ```sh
+node scripts/build.mjs --check
 node scripts/check-app.mjs
 ```
 

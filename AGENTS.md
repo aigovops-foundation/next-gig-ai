@@ -1,10 +1,11 @@
 # AGENTS.md
 
-Coding agents (Claude Code, Devin, Codex, Copilot, Cursor and others): this repo is one static
-file, `index.html`, plus docs. There is no build.
+Coding agents (Claude Code, Devin, Codex, Copilot, Cursor and others): the app ships as one static
+file, `index.html`. Edit `src/`, run `node scripts/build.mjs`, and commit both source and generated
+output. Resolve conflicts in `src/` and regenerate rather than hand-merging `index.html`.
 
 Fast facts:
-- Check: `node scripts/check-app.mjs` (Node 20+). CI also runs `tests/smoke.mjs`, `tests/privacy.mjs` and `tests/datafile.mjs` (Playwright) and
+- Checks (Node 20+): `node scripts/build.mjs --check` and `node scripts/check-app.mjs`. CI also runs `tests/smoke.mjs`, `tests/privacy.mjs` and `tests/datafile.mjs` (Playwright) and
   `scripts/check-mobile.mjs`; see CONTRIBUTING.md.
 - Read the house rules in [CONTRIBUTING.md](CONTRIBUTING.md) before changing the app.
 - Never weaken a check in `scripts/check-app.mjs` to pass it.

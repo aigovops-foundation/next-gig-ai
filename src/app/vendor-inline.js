@@ -1,0 +1,1 @@
+window.NG_LIBS={{vendor-libraries}}

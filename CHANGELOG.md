@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- One-step sign-up answers from a resume: Load my story and Pick your tools now also find your full
+  name, phone, location and portfolio or GitHub link, and show them under "Sign-up answers" in the
+  same review. Nothing is saved until you tick and apply. The review says which answers a resume
+  can't give (work authorization, salary, start date, workplace).
 - The Fo card on Get started now leads with a highlighted, gently pulsing **Open the ready-made Fo
   prompt** button (arrows on both sides; still for reduced motion). It opens Bob's shared Wajo prompt,
   which has Fo read your resume, fill your profile, draft your profile text for review and answer

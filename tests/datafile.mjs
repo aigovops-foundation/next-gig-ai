@@ -268,7 +268,7 @@ await test('stored copy', async (page) => {
   check(t.includes('Stored Co') && !t.includes(MARK), 'after closing, the browser’s own saved copy is back, unchanged', 'the saved copy was not restored after closing');
   await addJob(page, 'After Close Co');
   await page.waitForTimeout(200);
-  const st = JSON.stringify(await stored(page));
+  const st = (await stored(page))['aigovops-nextgig-v1'] || '';
   check(st.includes('Stored Co') && st.includes('After Close Co'), 'a later edit adds to the saved copy instead of overwriting it', 'the saved copy was overwritten after closing');
 });
 
@@ -439,6 +439,31 @@ await test('picks travel in the file', async (page) => {
   check(r === '{"Simplify":{"use":"","how":"saved","ov":{"location":"Austin"}}}', 'unknown services, bad values, unknown answer keys and per-service emails are dropped', 'bad tool picks survived: ' + r);
 });
 
+console.log('\n  [fill sign-up answers from a resume]');
+await test('resume fill', async (page) => {
+  const cv = put('resume.txt', 'Jordan Testperson\nAustin, TX\n+1 (512) 555-0199 | jordan@example.com\nlinkedin.com/in/jordantest | github.com/jordantest\nSenior engineering manager, 14 years. Led a 40-person platform team and cut costs 30%.\n');
+  await page.goto(BASE + '#setup');
+  await page.setInputFiles('#app input.rfile, main input.rfile', cv);
+  await page.waitForSelector('#review', { timeout: 15000 });
+  const v = await page.evaluate(() => ({ ph: (document.getElementById('sv-phone') || {}).value, city: (document.getElementById('sv-city') || {}).value, links: (document.getElementById('sv-links') || {}).value, full: (document.getElementById('sv-fullName') || {}).value }));
+  check(v.ph === '+1 (512) 555-0199' && v.city === 'Austin, TX' && v.links === 'https://github.com/jordantest' && v.full === 'Jordan Testperson', 'the resume fills name, phone, location and links for review', 'the resume answers were not found: ' + JSON.stringify(v));
+  check(/doesn’t say your work authorization/.test(await mainText(page)), 'the review says which answers a resume can\'t give', 'no note about answers a resume lacks');
+  await page.uncheck('[data-sk="city"]');
+  await page.fill('#sv-phone', '+1 (512) 555-0199');
+  await go(page, 'start');
+  await go(page, 'setup');
+  check(!(await page.isChecked('[data-sk="city"]')), 'unticking survives moving between Load my story and Pick your tools', 'an unticked answer was re-ticked after moving pages');
+  const h = await page.evaluate(() => heur('Jordan Testperson, Austin, TX 78701\n512 555 0199 · jordan@example.com\n'));
+  check(h.fullName === 'Jordan Testperson' && h.city === 'Austin, TX' && h.phone === '512 555 0199', 'a header line with name and city, and a ZIP before a phone, are read correctly', 'header parse wrong: ' + JSON.stringify(h));
+  await page.click('button[data-a="applyparse"]');
+  await page.waitForTimeout(200);
+  check((await page.evaluate(() => location.hash)) === '#setup', 'applying keeps the member on Pick your tools', 'applying left Pick your tools');
+  await go(page, 'tools');
+  check(await page.inputValue('[data-kit="phone"]') === '+1 (512) 555-0199' && await page.inputValue('[data-kit="fullname"]') === 'Jordan Testperson' && await page.inputValue('[data-kit="links"]') === 'https://github.com/jordantest', 'ticked answers are saved as sign-up answers', 'ticked answers were not saved');
+  const st = JSON.stringify(await stored(page));
+  check(st.includes('555-0199') && !/city\\*":\\*"Austin/.test(st), 'an unticked answer is not saved', 'an unticked answer was saved');
+  check(!page.outbound.some((r) => r.body.includes('555-0199') || r.url.includes('555-0199')), 'reading the resume sends nothing anywhere here', 'resume data left the page');
+});
 console.log('\n  [Wajo offer on the first screen]');
 await test('wajo offer', async (page) => {
   await page.goto(BASE);

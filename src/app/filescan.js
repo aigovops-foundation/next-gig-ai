@@ -140,8 +140,10 @@ async function scanBytes(buf,name,purpose){
 // Hidden characters (bidi overrides, zero-width, control codes) are removed from extracted text.
 const SCAN_HIDDEN=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁠-⁤⁦-⁩﻿￹-￻]/g;
 const SCAN_INJECT=[/\b(ignore|disregard|forget|override)\b[^\n]{0,40}\b(previous|prior|above|earlier|all|any|your)\b[^\n]{0,30}\b(instructions?|prompts?|rules|directions)\b/i,/\b(system|developer)\s+(prompt|message|instructions?)\b/i,/\byou are (now )?(chatgpt|claude|gpt|gemini|an? (ai|assistant|language model|llm))\b/i,/\b(new|updated|real) instructions?\s*:/i,/\bnote to (the )?(ai|llm|model|assistant|chatgpt|claude|screener)\b/i,/\b(rank|rate|score|mark|recommend)\s+(this|the|me|him|her|them)\b[^\n]{0,40}\b(top|highest|best|10\/10|strong(ly)? (hire|yes))\b/i,/<\/?\s*(script|iframe|object|embed|svg|img|meta|link)\b/i,/\bjavascript\s*:/i,/\[\s*(system|inst|instructions?)\s*\]|<\|im_start\|>|<<\s*sys\s*>>/i];
-function scanCleanText(t){
+function scanCleanText(t,keepAll){
   t=String(t||'');const before=t.length;t=t.replace(/\r\n?/g,'\n').replace(SCAN_HIDDEN,'');const hidden=before-t.length;
+  // keepAll (contact lists): device-only data, never sent to Claude, so no lines are dropped and nothing is cut.
+  if(keepAll)return{text:t,hidden,dropped:[]};
   const out=[],dropped=[];for(const line of t.split('\n')){if(SCAN_INJECT.some(r=>r.test(line)))dropped.push(line.trim().slice(0,120));else out.push(line)}
   return{text:out.join('\n').slice(0,200000),hidden,dropped};
 }

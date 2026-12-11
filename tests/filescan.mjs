@@ -111,5 +111,13 @@ console.log('\n  [text cleaning]');
   !k.dropped.length ? ok('normal AI-work wording is not mistaken for an injection') : bad('false positive: ' + k.dropped.join(' / '));
 }
 
+{
+  const rows = ['First Name,Last Name,Email'];
+  for (let i = 0; i < 6000; i++) rows.push(`Person${i},Sample,p${i}@example.com`);
+  rows.push('Last,Row,last@example.com', '<img src=x> Odd,Name,odd@example.com');
+  const r = scanCleanText(rows.join('\n'), true);
+  r.text.length > 200000 && /last@example\.com/.test(r.text) && /odd@example\.com/.test(r.text) ? ok('contact lists over 200,000 characters keep every row') : bad('contact list was cut or filtered');
+}
+
 console.log(fail ? `\n  ${fail} failure(s)\n` : '\n  all file-scan tests passed\n');
 process.exit(fail ? 1 : 0);

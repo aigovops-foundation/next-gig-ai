@@ -50,8 +50,10 @@ Test fixtures in `tests/fixtures/` are synthetic. Never commit a real resume or 
 
 ## House rules for the app
 
-- Every file a member gives the app goes through `safeFile` / `safeBytes` (the file safety check in
-  `src/app/filescan.js`, ADR 0013) before it is read. Never read an upload another way.
+- Every document or contact file a member gives the app goes through `safeFile` / `safeBytes` (the
+  file safety check in `src/app/filescan.js`, ADR 0013) before it is read. The two exceptions have
+  their own checks: the locked data file (size limit, then AES-GCM authentication, which rejects any
+  changed byte) and JSON backups (size limit, then `fix()` keeps only known fields as plain strings).
 - Treat every imported file and every stored value as untrusted. Render it as text
   (`textContent`), never with `innerHTML`, and never use stored values in ids or selectors without
   escaping.

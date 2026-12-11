@@ -563,6 +563,33 @@ await test('mail tracking', async (page) => {
   await go(page, 'pipeline');
   check(await page.locator('[data-mail]').count() === 0, 'deleting your data also forgets the email search results', 'email results survived a delete');
 });
+console.log('\n  [send feedback]');
+await test('feedback', async (page) => {
+  await page.goto(BASE);
+  await addJob(page, MARK + ' Secret Co');
+  await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
+  await page.click('footer button[data-a="fb"]');
+  check(await page.evaluate(() => document.getElementById('dlg').open), 'Send feedback is in the footer of every page', 'no feedback box from the footer');
+  await page.click('#fbf button[type="submit"]');
+  check(await page.evaluate(() => document.getElementById('dlg').open && window.__opened.length === 0), 'empty feedback is not opened', 'empty feedback was opened');
+  await page.selectOption('#fb-k', 'A sign-up question changed');
+  await page.fill('#fb-t', 'Teal');
+  await page.fill('#fb-w', 'The form now asks for a job title too.');
+  await page.click('#fbf button[type="submit"]');
+  const u = await page.evaluate(() => window.__opened[0] || '');
+  check(u.startsWith('https://github.com/aigovops-foundation/next-gig-ai/issues/new?template=member-feedback.yml') && decodeURIComponent(u).includes('&what=A sign-up question changed\n\nThe form now asks for a job title too.') && /title=Teal/.test(u) && /&tool=Teal&/.test(u) && !/labels=|&body=/.test(u), 'it opens a pre-filled member-feedback issue for the member to submit', 'wrong issue link: ' + u.slice(0, 160));
+  await page.click('footer button[data-a="fb"]');
+  await page.fill('#fb-w', 'x'.repeat(2000).replace(/x/g, 'é'));
+  await page.evaluate(() => { window.__opened = []; });
+  await page.click('#fbf button[type="submit"]');
+  check(await page.evaluate(() => document.getElementById('dlg').open && window.__opened.length === 0 && /too long/.test(document.getElementById('fb-err').textContent)), 'feedback too long for a link stays open and suggests Copy', 'a too-long link was opened');
+  await page.click('#fb-x');
+  check(!decodeURIComponent(u).includes(MARK) && page.outbound.length === 0, 'the issue carries none of the member\'s data, and the app sends nothing itself', 'member data or a request left the app');
+  await go(page, 'tools');
+  await page.click('button[data-a="suguide"][data-n="Simplify"]');
+  await page.click('button[data-a="fb"][data-n="Simplify"]');
+  check(await page.inputValue('#fb-t') === 'Simplify' && await page.inputValue('#fb-k') === 'A sign-up question changed', '"This question changed?" on a guided sign-up pre-fills the tool and kind', 'the guided sign-up feedback was not pre-filled');
+});
 console.log('\n  [Wajo offer on the first screen]');
 await test('wajo offer', async (page) => {
   await page.goto(BASE);

@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Send feedback: a footer button on every page, plus "This question changed?" on each guided sign-up,
+  opens a box that builds a pre-filled `member-feedback` GitHub issue (or copies the text). The app
+  sends nothing and attaches none of the member's data. Changes now come from this feedback, one
+  maintainer-approved fix at a time, with no scheduled re-checks or standing agent runs. See
+  `docs/feedback-loop.md` and ADR 0010.
 - Update my pipeline from email: with a ticked OK each time, Pipeline searches the member's Gmail
   (last 30 days, job emails only) through their own connector. It suggests stage changes and new
   roles, classified on the device, and nothing changes until they apply. Previews are not saved and

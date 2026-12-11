@@ -63,6 +63,10 @@ puts your chosen services and answers on your clipboard only. If you paste it in
 chat, Wajo holds it under Wajo's terms. The **Next Gig autofill** bookmark contains no
 answers. "Copy autofill answers" puts one service's answers on your clipboard only, and the bookmark
 fills them into that page's form in your browser without sending them anywhere. See ADR 0008.
+**Update my pipeline from email** reads your Gmail only after you tick OK and press Check my email.
+It runs one search of the last 30 days, through your own Gmail connector. Subjects, senders and
+previews stay in the page while you review. They are not saved, not sent to Claude, and only the
+changes you apply are kept. See ADR 0009.
 A wrong passphrase, or a file that was changed, loads nothing. Contents are checked the same way as a
 restored backup before anything is replaced. `tests/datafile.mjs` checks all of this on every pull
 request. See ADR 0007.

@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Update my pipeline from email: with a ticked OK each time, Pipeline searches the member's Gmail
+  (last 30 days, job emails only) through their own connector. It suggests stage changes and new
+  roles, classified on the device, and nothing changes until they apply. Previews are not saved and
+  not sent to Claude. There is no background checking. ADR 0009.
 - One-click autofill without Wajo: Pick your tools has a "Next Gig autofill" bookmark to drag to the
   bookmarks bar, plus "Copy autofill answers" per service. On a sign-up page the bookmark reads the
   copied answers (clipboard or paste), fills matching empty fields and outlines them. It never fills

@@ -486,6 +486,38 @@ await test('autofill', async (page) => {
   check(/Nothing was submitted/.test(r.msg) && form.outbound.length === 0, 'it says what it did and sends nothing anywhere', 'no summary, or the bookmark made a request');
   await form.close();
 });
+console.log('\n  [update the pipeline from email]');
+await test('mail tracking', async (page) => {
+  await page.addInitScript(() => {
+    window.__mcp = [];
+    const threads = [
+      { subject: 'Interview availability for AI Governance Lead', snippet: 'We would like to schedule time with you', messages: [{ sender: 'Acme Recruiting <talent@acme.com>', date: '2026-12-09' }] },
+      { subject: 'Thank you for applying to Globex', snippet: 'We have received your application', messages: [{ sender: 'Globex Careers <no-reply@globex.io>', date: '2026-12-08' }] },
+      { subject: 'Your application to Initech', snippet: 'Unfortunately we will not be moving forward', messages: [{ sender: 'Initech Hiring Team <no-reply@greenhouse.io>', date: '2026-12-07' }] },
+      { subject: 'lunch?', snippet: 'are you free', messages: [{ sender: 'Jane <jane@gmail.com>', date: '2026-12-06' }] },
+    ];
+    window.claude = { use: async (n) => (n === 'mcp' ? { callTool: async (server, tool, input) => { window.__mcp.push([server, tool, input]); return { payload: { threads } }; } } : null) };
+  });
+  await page.goto(BASE);
+  await addJob(page, 'Acme');
+  await page.evaluate(() => { location.hash = 'pipeline'; });
+  await page.waitForTimeout(200);
+  await page.click('button[data-a="mailscan"]');
+  await page.waitForTimeout(200);
+  check(await page.evaluate(() => window.__mcp.length) === 0, 'nothing is read from Gmail until the member ticks OK', 'Gmail was searched without the OK');
+  await page.check('#mail-ok');
+  await page.click('button[data-a="mailscan"]');
+  await page.waitForSelector('[data-mail]', { timeout: 5000 });
+  const call = await page.evaluate(() => window.__mcp[0]);
+  check(call[0] === 'Gmail' && call[1] === 'search_threads' && /newer_than:30d/.test(call[2].query), 'it runs one bounded Gmail search (last 30 days)', 'unexpected Gmail call: ' + JSON.stringify(call));
+  const t = await mainText(page);
+  check(/Acme: Saved → Interview/.test(t) && /Add Globex at Applied/.test(t) && !/Initech/.test(t) && !/lunch/.test(t), 'it suggests a stage change for a known role and a new role from an application email, and skips the rest', 'wrong suggestions: ' + t.split('\n').filter((l) => /Acme|Globex|Initech|lunch/.test(l)).join(' / '));
+  await page.click('button[data-a="mailapply"]');
+  await page.waitForTimeout(200);
+  const pt = await pipelineText(page);
+  check(/Globex/.test(pt) && await page.evaluate(() => JSON.parse(localStorage.getItem('aigovops-nextgig-v1')).jobs.some((j) => j.company === 'Acme' && j.stage === 'Interview')), 'applying moves Acme to Interview and adds Globex', 'the pipeline was not updated');
+  check(!(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1'))).includes('schedule time with you'), 'email previews are not saved', 'an email preview was saved');
+});
 console.log('\n  [Wajo offer on the first screen]');
 await test('wajo offer', async (page) => {
   await page.goto(BASE);

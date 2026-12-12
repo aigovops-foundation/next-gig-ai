@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Accessibility: salary tags on Roles meet contrast, the Today "+1" buttons say "+1" in their spoken names, and the sideways-scrolling Pipeline and mentor boards can be reached and scrolled by keyboard. The axe check now fails on serious as well as critical problems.
 - ADR 0015 (Accepted): a 10-minute first run on Get started (#62).
 - README matches the current app: size, main tabs and More, the data file, and the `src/` build (#55).
 - Phone data-loss safeguards (#49, ADR 0014): creating the data file on a first visit now keeps a

@@ -253,6 +253,17 @@ console.log('\n  [signed in: file-only never touches the account]');
 
 
 console.log('\n  [your saved copy here is safe around a file visit]');
+await test('older file warns before replacing (#49 review)', async (page) => {
+  await page.goto(BASE);
+  await addJob(page, 'Newer Browser Co');
+  await page.waitForTimeout(200);
+  const err = await openFile(page, saved, PASS, true);
+  check(/may be newer than this file/.test(err), 'opening a file with "keep a copy" over different browser data warns first', `no warning: ${err}`);
+  check(/Newer Browser Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || '')), 'nothing is replaced until the member presses Open again', 'browser data was replaced without a second press');
+  await page.click('#vfo button[type="submit"]');
+  await page.waitForFunction(() => !document.getElementById('dlg').open, null, { timeout: 30000 });
+  check(!/Newer Browser Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || '')), 'a second press replaces it, as the member chose', 'the second press did not open the file');
+});
 await test('stored copy', async (page) => {
   await page.goto(BASE);
   await addJob(page, 'Stored Co');

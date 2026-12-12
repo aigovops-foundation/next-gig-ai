@@ -46,7 +46,8 @@ No analytics (house rule). Instead:
 ## Delivery
 
 Three small PRs, each reviewed by the other agent and merged by Bob: (1) the panel and the fold,
-(2) the Claude-only labels, (3) the test and copy polish. The guided interview can later offer the
+(2) the Claude-only labels, (3) the test and copy polish. Delivered Dec 12, 2026 in PRs 76, 81
+and 84: the first screen is about 185 words and the three steps take 8 taps in the smoke test. The guided interview can later offer the
 same three steps as a "quick start".
 
 ## Open questions for the maintainer

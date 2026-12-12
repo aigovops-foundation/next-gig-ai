@@ -135,6 +135,9 @@ await test('a newcomer gets set up in three steps (ADR 0015)', async (page) => {
   await page.evaluate(() => { location.hash = 'start'; });
   await page.waitForTimeout(200);
   /You are set up/.test(await mainText(page)) && taps <= 15 ? ok(`all three steps done in ${taps} taps`) : bad('the three steps did not complete: ' + (await mainText(page)).slice(0, 120));
+  await page.click('main button[data-a="fb"][data-n="Get started"]');
+  (await page.inputValue('#fb-t')) === 'Get started' ? ok('once set up, a feedback link opens the feedback box for Get started') : bad('no feedback invite after the three steps');
+  await page.click('#fb-x');
 });
 
 await test('a full browser is reported, not silent (#51)', async (page) => {

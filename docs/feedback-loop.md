@@ -15,8 +15,10 @@ agent works in the background. Changes start from members' own comments in the a
    label. Text too long for a link is not opened; the box suggests **Copy** instead.
    **Email it** (#53) opens the member's own email app with the text addressed to
    security@aigovops-foundation.com (the Foundation inbox in SECURITY.md), for members without a
-   GitHub account; nothing is sent until they press send. A maintainer files emailed feedback as a
-   `member-feedback` issue, leaving out the sender's address.
+   GitHub account; nothing is sent until they press send. The box stays open with the text, in case
+   no email app opens. A maintainer files emailed product feedback as a `member-feedback` issue,
+   leaving out the sender's address. Anything that reports a security problem is handled privately
+   under SECURITY.md and never filed as a public issue.
    **Copy** gives them the text to share any other way. The app adds only its build tag; it never
    attaches their data.
 

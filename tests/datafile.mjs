@@ -630,6 +630,8 @@ await test('feedback', async (page) => {
   await page.click('#fb-m');
   const m = await page.evaluate(() => window.__opened[0] || '');
   check(m.startsWith('mailto:security@aigovops-foundation.com?subject=') && decodeURIComponent(m).includes('Works without GitHub.') && !decodeURIComponent(m).includes(MARK), 'Email it opens a mail to the Foundation inbox with only the typed text (#53)', `unexpected mail link: ${m.slice(0, 120)}`);
+  check(await page.evaluate(() => document.getElementById('dlg').open) && (await page.inputValue('#fb-w')) === 'Works without GitHub.' && /press Copy/.test(await page.textContent('#fb-err')), 'after Email it the text stays in the box, with a Copy hint if no email app opened', 'the feedback text was lost after Email it');
+  await page.click('#fb-x');
   await page.click('footer button[data-a="fb"]');
   await page.fill('#fb-w', 'x'.repeat(2000).replace(/x/g, 'é'));
   await page.evaluate(() => { window.__opened = []; });

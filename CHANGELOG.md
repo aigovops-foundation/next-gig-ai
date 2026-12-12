@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Accessibility: salary tags on Roles meet contrast, the Today "+1" buttons say "+1" in their spoken names, and the sideways-scrolling Pipeline and mentor boards can be reached and scrolled by keyboard. The axe check now fails on serious as well as critical problems.
 - Autofill bookmark: now always asks before filling when Next Gig doesn't know the service's own
   site, and clears your clipboard after filling where the browser allows; Pick your tools has a
   Clear my clipboard button. Drag the bookmark button again to get the new version (#54).

@@ -34,7 +34,7 @@ node scripts/check-app.mjs
 
 CI also runs browser smoke tests on synthetic data in Chromium and iPhone WebKit (first visit,
 every view, a job surviving a reload, PDF and Word import, Delete all my data), an axe scan of the
-navigation views at 390px (critical violations fail CI), privacy tests (`tests/privacy.mjs`: nothing sent
+navigation views at 390px (critical and serious violations fail CI), privacy tests (`tests/privacy.mjs`: nothing sent
 without a click, each signed-in person reads and writes only their own `data/users/<id>/` path, no
 shared buddy lists on one browser, and the sample walkthrough never touches the member's data), data file tests (`tests/datafile.mjs`:
 the file is encrypted, wrong passphrases and changed files load nothing, hostile contents are

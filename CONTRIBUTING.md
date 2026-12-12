@@ -49,9 +49,11 @@ Test fixtures in `tests/fixtures/` are synthetic. Never commit a real resume or 
 
 ## House rules for the app
 
-- Treat every imported file and every stored value as untrusted. Render it as text
-  (`textContent`), never with `innerHTML`, and never use stored values in ids or selectors without
-  escaping.
+- Treat every imported file and every stored value as untrusted. Render it as text: with
+  `textContent`, or, inside the app's HTML templates, only through `esc()` (and `safeUrl()` for
+  links). Never put a stored value into HTML any other way, and never use stored values in ids or
+  selectors without escaping. `tests/safe-text.mjs` plants HTML and script in every stored field and
+  opens every view; it must pass. See ADR 0012.
 - Prefer inlining a library and adding it to `scripts/vendor-lock.json` and
   `THIRD_PARTY_LICENSES.md`. An external script needs an exact version, an `integrity` hash and
   `crossorigin="anonymous"`.

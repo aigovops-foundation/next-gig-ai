@@ -56,7 +56,7 @@ await test('a member with saved Where am I values can reload', async (page) => {
 await test('first visit opens Get started', async (page) => {
   await page.goto(BASE);
   await page.waitForSelector('main h3');
-  /First, where are you\?/.test(await mainText(page)) ? ok('first visit opens Get started') : bad('first visit did not open Get started');
+  /Start in 10 minutes/.test(await mainText(page)) ? ok('first visit opens Get started') : bad('first visit did not open Get started');
 });
 
 await test('opening the page contacts no third party', async (page) => {
@@ -71,7 +71,7 @@ await test('unknown link fragments fall back', async (page) => {
   for (const h of ['constructor', 'toString', '__proto__', 'hasOwnProperty', 'no-such-view']) {
     await page.goto(BASE + '#' + h);
     await page.waitForTimeout(150);
-    if (!/First, where are you\?/.test(await mainText(page))) odd.push(h);
+    if (!/Start in 10 minutes/.test(await mainText(page))) odd.push(h);
   }
   odd.length ? bad(`these fragments did not fall back to Get started: ${odd.join(', ')}`) : ok('unknown link fragments open Get started');
 });
@@ -122,6 +122,27 @@ await test('a job survives a reload', async (page) => {
   await page.waitForTimeout(200);
   /Example Health Co/.test(await mainText(page)) ? ok('job saved and still there after reload') : bad('job missing after reload');
   /Example Health Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || '')) ? ok('job written to local storage') : bad('job not in local storage');
+});
+
+await test('a newcomer gets set up in three steps (ADR 0015)', async (page) => {
+  await page.goto(BASE);
+  const words = (await mainText(page)).split(/\s+/).filter(Boolean).length;
+  words <= 300 ? ok(`the first screen is short (${words} words)`) : bad(`the first screen has ${words} words (limit 300)`);
+  let taps = 0;
+  await page.locator('input.rfile').first().setInputFiles(join(HERE, 'fixtures', 'sample.pdf')); taps++;
+  await page.waitForSelector('[data-a="applyparse"]', { timeout: 20000 });
+  await page.click('[data-a="applyparse"]'); taps++;
+  await page.waitForTimeout(200);
+  await page.evaluate(() => { location.hash = 'start'; });
+  await page.waitForSelector('[data-a="target"]', { timeout: 5000 });
+  await page.locator('[data-a="target"]').first().click(); taps++;
+  await page.click('[data-a="addjob"]'); taps++;
+  await page.fill('#f-company', 'First Step Co'); taps++;
+  await page.fill('#f-role', 'AI Governance Lead'); taps++;
+  await page.click('#frm button[type="submit"]'); taps++;
+  await page.evaluate(() => { location.hash = 'start'; });
+  await page.waitForTimeout(200);
+  /You are set up/.test(await mainText(page)) && taps <= 15 ? ok(`all three steps done in ${taps} taps`) : bad('the three steps did not complete: ' + (await mainText(page)).slice(0, 120));
 });
 
 await test('saving asks the browser to keep data (#49)', async (page) => {

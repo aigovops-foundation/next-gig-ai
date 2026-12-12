@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Get started now leads with "Start in 10 minutes": three steps (your story, your target role, your
+  first move), then an offer to save your data file. The sample walkthrough, guided interview, Where
+  am I, Load my story and the step-by-step walkthrough sit under "More ways to start". The Fo and
+  Wajo cards moved to Pick your tools (#62 part 1, #52, ADR 0015).
 - ADR 0015 (Accepted): a 10-minute first run on Get started (#62).
 - Phone data-loss safeguards (#49, ADR 0014): creating the data file on a first visit now keeps a
   browser copy by default; file-only mode shows how long changes are unsaved and reminds you when

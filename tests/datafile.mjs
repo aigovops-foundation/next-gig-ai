@@ -96,7 +96,7 @@ async function addJob(page, company) {
   await page.fill('#f-role', 'AI Governance Lead');
   await page.click('#frm button[type="submit"]');
 }
-const go = (page, h) => page.evaluate((x) => { location.hash = x; }, h).then(() => page.waitForTimeout(150));
+const go = (page, h) => page.evaluate((x) => { location.hash = x; }, h).then(() => page.waitForTimeout(150)).then(() => h === 'start' && page.evaluate(() => { const d = document.getElementById('frmore'); if (d) d.open = true; }));
 
 
 const PASS = 'correct horse battery staple';
@@ -615,8 +615,8 @@ await test('fo playbook', async (page) => {
   await addJob(page, 'Acme');
   await addJob(page, 'Hooli');
   await addJob(page, 'Umbrella');
-  await go(page, 'start');
-  check(await page.locator('section[aria-label="Run your whole search with Fo"] .tag').count() === 7, 'Get started shows the Fo plan with a pause after each of its 7 stages', 'the Fo plan panel is missing');
+  await go(page, 'setup');
+  check(await page.locator('section[aria-label="Run your whole search with Fo"] .tag').count() === 7, 'Pick your tools shows the Fo plan with a pause after each of its 7 stages', 'the Fo plan panel is missing');
   await page.click('button[data-a="foplay"]');
   await page.waitForTimeout(200);
   const plan = await page.evaluate(() => window.__clip[0] || '');
@@ -642,8 +642,10 @@ await test('fo playbook', async (page) => {
 console.log('\n  [Wajo offer on the first screen]');
 await test('wajo offer', async (page) => {
   await page.goto(BASE);
+  check(!/Let Fo do your sign-ups/.test(await mainText(page)), 'Get started leads with the three steps, not the Fo offer (ADR 0015)', 'the Fo offer is still on the first screen');
+  await go(page, 'setup');
   const h = await page.evaluate(() => { const x = document.querySelector('main section'); return x ? x.getAttribute('aria-label') + '|' + x.innerText : ''; });
-  check(h.startsWith('Let Fo do your sign-ups|'), 'the Fo offer is the first thing on Get started', 'the Fo offer is not first: ' + h.slice(0, 60));
+  check(h.startsWith('Let Fo do your sign-ups|'), 'the Fo offer is the first thing on Pick your tools', 'the Fo offer is not first: ' + h.slice(0, 60));
   const ref = await page.evaluate(() => { const a = [...document.querySelectorAll('main section a')].find((x) => /wajo_invite=/.test(x.href)); return a ? a.closest('section').innerText : ''; });
   if (ref) check(/Disclosure: this is Bob Rapp’s referral link/.test(ref) && /Join without a referral/.test(ref), 'the referral link has its disclosure and a no-referral link beside it', 'the referral link is missing its disclosure or plain link');
   else check(await page.locator('main a[href="https://wajo.ai"]').count() > 0, 'after the offer ends, only a plain Wajo link shows', 'no Wajo link');
@@ -651,8 +653,9 @@ await test('wajo offer', async (page) => {
   check(fp && fp.flash === 'foglow' && /holds every form submission/.test(fp.note) && /shares your documents with Wajo/.test(fp.note), 'the ready-made Fo prompt is highlighted at the top, with what it does and what it shares', 'the Fo prompt link, highlight or note is missing');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   check(await page.evaluate(() => getComputedStyle(document.querySelector('.foflash')).animationName) === 'none', 'the flashing stops for people who ask for reduced motion', 'the flashing ignores reduced motion');
-  await page.click('button[data-a="demostart"]');
   await go(page, 'start');
+  await page.click('button[data-a="demostart"]');
+  await go(page, 'setup');
   check(!/Let Fo do your sign-ups/.test(await mainText(page)), 'the Fo offer is hidden in the walkthrough', 'the Fo offer shows in the walkthrough');
 });
 

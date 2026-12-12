@@ -44,6 +44,7 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0
 
 await test('guided interview, end to end by typing', async (page) => {
   await page.goto(BASE + '#start');
+  await page.click('#frmore summary');
   await page.click('main a[href="#guide"]');
   await page.click('[data-a="gstart"][data-v="0"]');
   /talk or type/i.test(await chat(page)) ? ok('guide opens with the welcome question') : bad('no welcome question');
@@ -176,6 +177,7 @@ await test('uploads elsewhere are scanned too', async (page) => {
   await page.waitForSelector('dialog[open]', { timeout: 10000 });
   /program/.test(await page.locator('dialog').innerText()) ? ok('a program disguised as a resume is blocked in Load my story') : bad('disguised program not blocked');
   await page.click('dialog button');
+  await page.evaluate(() => { const d = document.getElementById('frmore'); if (d) d.open = true; });
   /File safety checks/.test(await page.locator('main').innerText()) ? ok('Load my story lists the safety checks') : bad('no safety panel');
   await page.goto(BASE + '#interview');
   await page.locator('#libf').setInputFiles({ name: 'notes.doc', mimeType: 'application/msword', buffer: Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(600)]) });

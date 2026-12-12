@@ -86,7 +86,7 @@ async function addJob(page, company) {
   await page.fill('#f-role', 'AI Governance Lead');
   await page.click('#frm button[type="submit"]');
 }
-const go = (page, h) => page.evaluate((x) => { location.hash = x; }, h).then(() => page.waitForTimeout(150));
+const go = (page, h) => page.evaluate((x) => { location.hash = x; }, h).then(() => page.waitForTimeout(150)).then(() => h === 'start' && page.evaluate(() => { const d = document.getElementById('frmore'); if (d) d.open = true; }));
 
 console.log('\n  [signed out: kept in this browser, sent nowhere]');
 await test('signed out', async (page) => {

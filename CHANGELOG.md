@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- ADR 0015 (Accepted): a 10-minute first run on Get started (#62).
 - README matches the current app: size, main tabs and More, the data file, and the `src/` build (#55).
 - Phone data-loss safeguards (#49, ADR 0014): creating the data file on a first visit now keeps a
   browser copy by default; file-only mode shows how long changes are unsaved and reminds you when

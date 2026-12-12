@@ -3,6 +3,7 @@
 ## 0.1.0 (unreleased, incubating)
 
 - Once the three first-run steps are done, Get started invites feedback in one line, which opens the feedback box for Get started (#62 part 3, ADR 0015).
+- Features that need Claude (interview sit-down, Tailor, Gmail and Drive search, email tracking, Plan my day) now say "Works best in Claude" outside Claude, and what happens instead (#62 part 2, ADR 0015).
 - Data file: a file locked with a supported non-default number of rounds keeps that number when saved again, so it still opens (#79).
 - Get started now leads with "Start in 10 minutes": three steps (your story, your target role, your
   first move), then an offer to save your data file. The sample walkthrough, guided interview, Where

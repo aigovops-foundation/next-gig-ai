@@ -117,6 +117,17 @@ await test('a job survives a reload', async (page) => {
   /Example Health Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || '')) ? ok('job written to local storage') : bad('job not in local storage');
 });
 
+await test('features that need Claude say so outside Claude (#62)', async (page) => {
+  await page.goto(BASE);
+  const seen = [];
+  for (const v of ['interview', 'load', 'today']) {
+    await page.evaluate((h) => { location.hash = h; }, v);
+    await page.waitForFunction((h) => document.querySelector('main') && document.querySelector('main').textContent.length > 40 && location.hash === '#' + h, v);
+    if (await page.locator('.wbc', { hasText: 'Works best in Claude' }).count()) seen.push(v);
+  }
+  seen.length === 3 ? ok('Interview, Load my story and Today label their Claude-only features') : bad(`labels missing; found on: ${seen.join(', ') || 'none'}`);
+});
+
 await test('a newcomer gets set up in three steps (ADR 0015)', async (page) => {
   await page.goto(BASE);
   const words = (await mainText(page)).split(/\s+/).filter(Boolean).length;

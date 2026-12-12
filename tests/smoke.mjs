@@ -215,9 +215,14 @@ await test('email tracking ignores newsletters and promotions (#57)', async (pag
     ['Your offer letter from Example Health', 'Offer'],
     ['Update on your application: we are not moving forward', 'Closed'],
     ['Phone screen with our recruiter', 'Screen'],
+    ['Interview invitation: Account Manager', 'Interview', 'Please share your availability. Unsubscribe from recruiting emails.'],
+    ['Interview invitation: Deals Desk Analyst', 'Interview'],
+    ['Thank you for applying: Deals Desk Analyst', 'Applied', 'We received your application. Manage email preferences or unsubscribe.'],
+    ['Your weekly digest', '', 'Top 5 interview tips and a special offer. Unsubscribe.'],
+    ['Offer of employment: Senior Analyst', 'Offer'],
   ];
   const wrong = [];
-  for (const [subject, want] of cases) { const got = await page.evaluate((x) => mailStage(x), subject); if (got !== want) wrong.push(`${subject} -> ${got || '(none)'}`); }
+  for (const [subject, want, snip] of cases) { const got = await page.evaluate(([a, b]) => mailStage(a, b), [subject, snip || '']); if (got !== want) wrong.push(`${subject} -> ${got || '(none)'}`); }
   wrong.length ? bad('misread: ' + wrong.join('; ')) : ok(`${cases.length} subject lines classified as expected`);
 });
 

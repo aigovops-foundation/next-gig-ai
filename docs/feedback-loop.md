@@ -13,6 +13,10 @@ agent works in the background. Changes start from members' own comments in the a
    in. Opening that page sends the typed text to GitHub as part of the link; the member then reviews
    and submits the issue with their own GitHub account, and the form adds the `member-feedback`
    label. Text too long for a link is not opened; the box suggests **Copy** instead.
+   **Email it** (#53) opens the member's own email app with the text addressed to
+   security@aigovops-foundation.com (the Foundation inbox in SECURITY.md), for members without a
+   GitHub account; nothing is sent until they press send. A maintainer files emailed feedback as a
+   `member-feedback` issue, leaving out the sender's address.
    **Copy** gives them the text to share any other way. The app adds only its build tag; it never
    attaches their data.
 

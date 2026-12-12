@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Send feedback has an **Email it** option, so members without a GitHub account can send feedback from their own email app to the Foundation inbox (#53).
 - Data file: a file locked with a supported non-default number of rounds keeps that number when saved again, so it still opens (#79).
 - Get started now leads with "Start in 10 minutes": three steps (your story, your target role, your
   first move), then an offer to save your data file. The sample walkthrough, guided interview, Where

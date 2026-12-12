@@ -99,7 +99,7 @@ async function scanDocx(u,f){
 function scanTextBytes(u,f,name){
   const head=u.subarray(0,8192);let nul=0;for(const b of head)if(b===0)nul++;
   if(nul){f.push(['block','It is not a text file (it holds binary data).']);return}
-  const t=new TextDecoder('utf-8').decode(u.subarray(0,65536)),bad=(t.match(/�/g)||[]).length;
+  const t=new TextDecoder('utf-8').decode(u.subarray(0,65536)),bad=(t.match(/\uFFFD/g)||[]).length;
   if(bad>Math.max(8,t.length/50))f.push(['block','It is not readable text.']);
   if(/\.rtf$/i.test(name)||/^\{\\rtf/.test(t)){const all=scanLatin(u);if(/\\object\b|\\objdata\b|\\objupdate\b/.test(all))f.push(['block','It is an RTF file with an embedded object (a known attack).']);else f.push(['info','RTF is read as plain text; formatting codes may show.'])}
   if(/<script\b|\bon[a-z]+\s*=\s*["']|javascript:/i.test(t)&&/\.html?$/i.test(name))f.push(['info','Scripts and page code are removed; only the words are kept.']);

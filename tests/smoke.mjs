@@ -203,6 +203,20 @@ for (const [file, want] of [['sample.pdf', 'Jordan Sample - AI Governance Lead']
   });
 }
 
+await test('buddy lists say when they expire (#58)', async (page) => {
+  await page.goto(BASE);
+  const put = (days) => page.evaluate((d) => localStorage.setItem('aigovops-nextgig-buddies-v1', JSON.stringify({ ph: [{ n: 'Sam Example', h: '', c: 'Example Co', t: '', u: '' }], li: [], at: Date.now() - d * 864e5 })), days);
+  await put(28);
+  await page.goto(BASE + '#buddies');
+  await page.reload();
+  await page.waitForSelector('main > *');
+  /delete themselves on/.test(await mainText(page)) && /Your buddy lists delete themselves on/.test(await mainText(page)) ? ok('in the last three days, Buddy search warns before the lists go') : bad('no warning near expiry');
+  await put(31);
+  await page.reload();
+  await page.waitForSelector('main > *');
+  /Your buddy lists were deleted/.test(await mainText(page)) ? ok('after 30 days, Buddy search says the lists were deleted') : bad('lists vanished without a word');
+});
+
 await test('Delete all my data', async (page) => {
   await page.goto(BASE + '#pipeline');
   await page.click('[data-a="addjob"]');

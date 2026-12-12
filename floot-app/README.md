@@ -1,5 +1,26 @@
 # Next Gig: hosted edition template (Floot)
 
+> **Frozen on 2026-12-10 (commit 1a3b404).** This template is not built or tested in CI and is not
+> kept in step with the app. Anyone deploying it gets the Dec 10 feature set, not today's app.
+> It cannot be type-checked here: Floot's seeded UI kit, auth and database helpers are not in this
+> repository (see below). To revive it, port the gaps listed under "Missing since the freeze" and
+> add a build to CI first (#56).
+
+## Missing since the freeze
+
+Features the single-file app (`index.html`, built from `src/`) has that this template lacks:
+
+- Guided sign-up per tool and its saved answers ([ADR 0005](../docs/decisions/0005-guided-tool-signup.md))
+- Sample walkthrough in a sandbox, and per-login data isolation ([ADR 0006](../docs/decisions/0006-sample-walkthrough-and-data-isolation.md))
+- The locked data file (`.nextgig`) and phone data-loss safeguards ([ADR 0007](../docs/decisions/0007-my-data-file.md), [ADR 0014](../docs/decisions/0014-phone-data-loss-safeguards.md))
+- Pick your tools ([ADR 0008](../docs/decisions/0008-pick-your-tools.md)) and the autofill bookmarklet
+- Pipeline from email ([ADR 0009](../docs/decisions/0009-pipeline-from-email.md))
+- Send feedback ([ADR 0010](../docs/decisions/0010-feedback-driven-changes.md))
+- The end-to-end plan for Fo ([ADR 0011](../docs/decisions/0011-fo-end-to-end-plan.md))
+- Safe text rendering ([ADR 0012](../docs/decisions/0012-safe-text-rendering.md)), the guided interview and the upload safety check ([ADR 0013](../docs/decisions/0013-guided-interview-and-file-safety.md))
+- The 10-minute first run ([ADR 0015](../docs/decisions/0015-ten-minute-first-run.md))
+- Save-failure warnings, flush on hide, and the accessibility fixes from the Dec 2026 review
+
 This folder is **not** the Next Gig app the AIGovOps Foundation shares. That one is the
 single file `index.html` at the repo root, served from GitHub Pages, with data kept on each
 person's device. See [ADR 0002](../docs/decisions/0002-self-organizing.md): the Foundation

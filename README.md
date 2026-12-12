@@ -81,7 +81,7 @@ project owner included, and `tests/privacy.mjs` checks this on every pull reques
   Subresource Integrity on any external script, no secrets, no claims the app can't keep
 - `manifest.webmanifest`, `icons/` — lets phones install the page as an app
 - `mobile/` — optional Capacitor wrapper for iOS and Android, built from `index.html` (not built or published by the Foundation)
-- `floot-app/` — a template others can deploy for a hosted copy with sign-in, built with Floot and the source of the app's look. The Foundation does not run it; whoever deploys it holds that data
+- `floot-app/` — **frozen on 2026-12-10, missing every feature since (gap list in its README)**: a template others can deploy for a hosted copy with sign-in, built with Floot and the source of the app's look. The Foundation does not run it; whoever deploys it holds that data
 - `scripts/vendor-lock.json` — version, license and SHA-256 of each library and font inlined in the page
 - `scripts/check-advisories.mjs` — asks OSV about known vulnerabilities in those library versions (CI, weekly)
 - `tests/` — browser tests with synthetic fixtures (smoke, privacy, data file, safe text, guided interview, file safety); `scripts/check-mobile.mjs` checks the `mobile/` copy step

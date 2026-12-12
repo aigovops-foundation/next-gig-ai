@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Get started now leads with "Start in 10 minutes": three steps (your story, your target role, your
+  first move), then an offer to save your data file. The sample walkthrough, guided interview, Where
+  am I, Load my story and the step-by-step walkthrough sit under "More ways to start". The Fo and
+  Wajo cards moved to Pick your tools (#62 part 1, #52, ADR 0015).
 - Accessibility: salary tags on Roles meet contrast, the Today "+1" buttons say "+1" in their spoken names, and the sideways-scrolling Pipeline and mentor boards can be reached and scrolled by keyboard. The axe check now fails on serious as well as critical problems.
 - Autofill bookmark: now always asks before filling when Next Gig doesn't know the service's own
   site, and clears your clipboard after filling where the browser allows; Pick your tools has a

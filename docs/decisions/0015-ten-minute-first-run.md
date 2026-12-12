@@ -22,11 +22,11 @@ and in the downloaded file, not only on claude.ai.
    a time estimate. A step shows as done once its data exists.
    1. *Your story (about 3 min).* Upload a resume or LinkedIn PDF, or paste the text. The existing
       reader fills the profile and the member checks every field before it is kept.
-   2. *Where you are headed (about 2 min).* Tap up to 5 target roles from AI roles; the reader's
-      suggestions come pre-ticked.
+   2. *Where you are headed (about 2 min).* Pick a target role from AI roles. (The app keeps one
+      target today; several targets would be a later data change.)
    3. *Your first move (about 5 min).* Add one role to go after, with a follow-up date. Today then
       shows a plan.
-2. **Save comes after value.** Once step 1 is done, offer the data file (ADR 0007, with ADR 0014's
+2. **Save comes after value.** Once step 1 and one more step are done, offer the data file (ADR 0007, with ADR 0014's
    default). Skip stays.
 3. **Everything else folds under "More ways to start"** (closed by default): the sample walkthrough,
    the guided interview, Where am I, and the full step-by-step walkthrough. The Fo and Wajo cards

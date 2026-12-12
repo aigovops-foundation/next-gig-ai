@@ -4,6 +4,8 @@
 
 - When this browser cannot save (usually out of room), a message and a banner with Download backup
   and Save my data file now say so at once; the banner goes when saving works again (#51).
+- Signed-in saves are written at once when the page is hidden or closed, instead of waiting 500 ms
+  (#50).
 - ADR 0015 (Accepted): a 10-minute first run on Get started (#62).
 - README matches the current app: size, main tabs and More, the data file, and the `src/` build (#55).
 - Phone data-loss safeguards (#49, ADR 0014): creating the data file on a first visit now keeps a

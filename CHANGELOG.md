@@ -2,6 +2,17 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Guided interview (More, Guided interview, and a card on Get started): a step-by-step conversation
+  through the whole app: data file, Where am I, Load my story, profile, Pick your tools, sign-ups,
+  pipeline, interview prep, interviews, debriefs and coffee asks. Type or talk (questions read aloud,
+  answers by voice; say "skip", "back", "stop" or "send"). Attach files when it asks. It saves only
+  what you answer, keeps your place, and runs nothing on a schedule. ADR 0013.
+- File safety check on every upload (resume, LinkedIn PDF, interview library, contacts, Gmail
+  attachments): real type by magic bytes, size limits, risky or disguised names, PDF scripts, launch
+  actions, embedded files, submitting and XFA forms, Word macros, ActiveX, embedded objects, remote
+  templates, DDE fields, RTF objects and zip bombs are blocked before anything is read. Extracted
+  text loses hidden characters and lines aimed at an AI. The interview library now also takes PDF
+  and Word files. Tests: `tests/filescan.mjs` (unit) and `tests/guide.mjs` (browser).
 - Safe-text check: a new test plants HTML, script and `javascript:` links in every stored text
   field of a full sample member and opens all 18 views. It fails if any of them becomes an element,
   a link or a running script. It runs in CI. The house rule now says exactly how stored text may be

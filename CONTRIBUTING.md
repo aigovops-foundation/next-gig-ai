@@ -41,7 +41,8 @@ sanitized, file-only sessions write nothing to the browser or account) and a
 check of the mobile wrapper. To run them:
 
 ```sh
-cd tests && npm ci && npx playwright install chromium && node smoke.mjs && node privacy.mjs && node datafile.mjs
+node tests/filescan.mjs
+cd tests && npm ci && npx playwright install chromium && node smoke.mjs && node privacy.mjs && node datafile.mjs && node safe-text.mjs && node guide.mjs
 node scripts/check-mobile.mjs
 ```
 
@@ -49,6 +50,10 @@ Test fixtures in `tests/fixtures/` are synthetic. Never commit a real resume or 
 
 ## House rules for the app
 
+- Every document or contact file a member gives the app goes through `safeFile` / `safeBytes` (the
+  file safety check in `src/app/filescan.js`, ADR 0013) before it is read. The two exceptions have
+  their own checks: the locked data file (size limit, then AES-GCM authentication, which rejects any
+  changed byte) and JSON backups (size limit, then `fix()` keeps only known fields as plain strings).
 - Treat every imported file and every stored value as untrusted. Render it as text: with
   `textContent`, or, inside the app's HTML templates, only through `esc()` (and `safeUrl()` for
   links). Never put a stored value into HTML any other way, and never use stored values in ids or

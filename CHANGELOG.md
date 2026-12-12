@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Autofill bookmark: now always asks before filling when Next Gig doesn't know the service's own
+  site, and clears your clipboard after filling where the browser allows; Pick your tools has a
+  Clear my clipboard button. Drag the bookmark button again to get the new version (#54).
 - When this browser cannot save (usually out of room), a message and a banner with Download backup
   and Save my data file now say so at once; the banner goes when saving works again (#51).
 - Signed-in saves are written at once when the page is hidden or closed, instead of waiting 500 ms

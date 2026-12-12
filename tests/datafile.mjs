@@ -581,7 +581,7 @@ await test('mail tracking', async (page) => {
   await page.click('button[data-a="mailscan"]');
   await page.waitForSelector('[data-mail]', { timeout: 5000 });
   const call = await page.evaluate(() => window.__mcp[0]);
-  check(call[0] === 'Gmail' && call[1] === 'search_threads' && /newer_than:30d/.test(call[2].query), 'it runs one bounded Gmail search (last 30 days)', 'unexpected Gmail call: ' + JSON.stringify(call));
+  check(call[0] === 'Gmail' && call[1] === 'search_threads' && /newer_than:30d/.test(call[2].query) && /-category:promotions/.test(call[2].query) && !/ OR offer OR /.test(call[2].query), 'it runs one bounded Gmail search (last 30 days, skipping Promotions, no bare "offer")', 'unexpected Gmail call: ' + JSON.stringify(call));
   const t = await mainText(page);
   check(/Acme: Saved → Interview/.test(t) && /Add Globex at Applied/.test(t) && !/Initech/.test(t) && !/lunch/.test(t), 'it suggests a stage change for a known role and a new role from an application email, and skips the rest', 'wrong suggestions: ' + t.split('\n').filter((l) => /Acme|Globex|Initech|lunch/.test(l)).join(' / '));
   check(/Umbrella \(Data Steward\): Saved → Interview/.test(t) && !/Policy Analyst\)/.test(t) && /1 email came from an employer where you track more than one role/.test(t), 'with two roles at one employer it picks the role the email names, and leaves unclear ones to you', 'wrong role for a shared employer: ' + t.split('\n').filter((l) => /Umbrella|more than one/.test(l)).join(' / '));

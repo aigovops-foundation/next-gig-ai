@@ -203,6 +203,24 @@ for (const [file, want] of [['sample.pdf', 'Jordan Sample - AI Governance Lead']
   });
 }
 
+await test('email tracking ignores newsletters and promotions (#57)', async (page) => {
+  await page.goto(BASE);
+  const cases = [
+    ['Special offer: 40% off all courses this week', ''],
+    ['Limited-time offer on premium job alerts. Unsubscribe anytime', ''],
+    ['Top 10 interview tips for 2027 | Weekly newsletter', ''],
+    ['Webinar: how to ace your next interview', ''],
+    ['Thank you for applying to Example Health', 'Applied'],
+    ['Interview availability for the AI Governance Lead role', 'Interview'],
+    ['Your offer letter from Example Health', 'Offer'],
+    ['Update on your application: we are not moving forward', 'Closed'],
+    ['Phone screen with our recruiter', 'Screen'],
+  ];
+  const wrong = [];
+  for (const [subject, want] of cases) { const got = await page.evaluate((x) => mailStage(x), subject); if (got !== want) wrong.push(`${subject} -> ${got || '(none)'}`); }
+  wrong.length ? bad('misread: ' + wrong.join('; ')) : ok(`${cases.length} subject lines classified as expected`);
+});
+
 await test('Delete all my data', async (page) => {
   await page.goto(BASE + '#pipeline');
   await page.click('[data-a="addjob"]');

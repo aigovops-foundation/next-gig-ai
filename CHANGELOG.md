@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Update from email skips Gmail Promotions, Social and Forums, no longer matches a bare "offer", and ignores newsletters, webinars and sales mail (#57).
 - Once the three first-run steps are done, Get started invites feedback in one line, which opens the feedback box for Get started (#62 part 3, ADR 0015).
 - Send feedback has an **Email it** option, so members without a GitHub account can send feedback from their own email app to the Foundation inbox (#53).
 - `floot-app/` is marked frozen at its Dec 10 state, with a list of the features it lacks, so nobody deploys it thinking it matches the app (#56).

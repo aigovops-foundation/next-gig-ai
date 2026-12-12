@@ -203,6 +203,20 @@ for (const [file, want] of [['sample.pdf', 'Jordan Sample - AI Governance Lead']
   });
 }
 
+await test('a blocked resume can be pasted as text instead (#61)', async (page) => {
+  await page.goto(BASE + '#load');
+  await page.waitForSelector('input.rfile');
+  const ole = Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(600)]);
+  await page.locator('input.rfile').first().setInputFiles({ name: 'old-resume.doc', mimeType: 'application/msword', buffer: ole });
+  await page.waitForSelector('#sb-paste', { timeout: 10000 }).catch(() => {});
+  if (!(await page.locator('#sb-paste').count())) { bad('no paste option when an old .doc is blocked'); return; }
+  ok('an old .doc is blocked and the dialog offers to paste the text');
+  await page.fill('#sb-paste', 'Jordan Sample\nAI Governance Lead\njordan@example.com\nLed model risk reviews for a health system and wrote the AI use policy adopted by the board in 2025.');
+  await page.click('#sb-use');
+  await page.waitForSelector('[data-a="applyparse"]', { timeout: 20000 }).catch(() => {});
+  (await page.locator('[data-a="applyparse"]').count()) ? ok('pasted text goes to the same review as an upload') : bad('pasted text did not reach the review');
+});
+
 await test('Delete all my data', async (page) => {
   await page.goto(BASE + '#pipeline');
   await page.click('[data-a="addjob"]');

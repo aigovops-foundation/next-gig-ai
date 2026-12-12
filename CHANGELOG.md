@@ -3,6 +3,7 @@
 ## 0.1.0 (unreleased, incubating)
 
 - `floot-app/` is marked frozen at its Dec 10 state, with a list of the features it lacks, so nobody deploys it thinking it matches the app (#56).
+- Features that need Claude (interview sit-down, Tailor, Gmail and Drive search, email tracking, Plan my day) now say "Works best in Claude" outside Claude, and what happens instead (#62 part 2, ADR 0015).
 - Data file: a file locked with a supported non-default number of rounds keeps that number when saved again, so it still opens (#79).
 - Get started now leads with "Start in 10 minutes": three steps (your story, your target role, your
   first move), then an offer to save your data file. The sample walkthrough, guided interview, Where

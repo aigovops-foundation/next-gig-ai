@@ -42,7 +42,7 @@ main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 56px}
 .small{font-size:15px;color:var(--mute)}
 button,.btn{font:inherit;font-size:15px;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 button:hover{border-color:var(--blue)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:focus-visible,.kan:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .pri:hover{filter:brightness(1.08);border-color:var(--acc)}
 .ghost{background:transparent}
@@ -72,7 +72,7 @@ label>input,label>select,label>textarea{margin-top:4px}
 .due{white-space:nowrap;font-size:13px;font-weight:700;color:var(--blue)}
 .due.late{color:var(--acc)}
 .tag{display:inline-block;font-size:14px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);white-space:nowrap}
-.tag.hot{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.tag.hot{background:color-mix(in srgb,var(--acc) 14%,transparent);color:color-mix(in srgb,var(--acc) 70%,var(--ink))}
 .tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(180px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .col{scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:220px}

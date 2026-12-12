@@ -519,6 +519,13 @@ await test('autofill', async (page) => {
   if (payload.includes('Jordan Q Test')) check(r.f === 'Jordan Q' && r.l === 'Test', 'first and last name fields get the matching part of the full name', 'name split wrong: ' + r.f + '|' + r.l);
   check(r.pw === '' && !r.terms && r.city === 'Prefilled City' && !r.sub, 'it never fills passwords, ticks terms, overwrites a field or submits', 'the bookmark touched a password, terms, a filled field or submitted');
   check(/Nothing was submitted/.test(r.msg) && form.outbound.length === 0, 'it says what it did and sends nothing anywhere', 'no summary, or the bookmark made a request');
+  const noSite = 'NEXTGIG-AUTOFILL v1\n' + JSON.stringify({ ...JSON.parse(payload.split('\n')[1]), site: undefined, svc: 'Example Board' });
+  await form.reload();
+  await form.evaluate((p) => { window.__cleared = false; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText: async () => p, writeText: async (t) => { if (t === '') window.__cleared = true; } } }); window.alert = (m) => { window.__msg = m; }; window.confirm = (m) => { window.__ask = m; return true; }; }, noSite);
+  await form.evaluate(bm);
+  await form.waitForFunction(() => window.__msg, null, { timeout: 5000 });
+  check(/Example Board/.test(await form.evaluate(() => window.__ask || '')), 'a service with no known website still asks before filling (#54)', 'it filled a page for a service with no website without asking');
+  check(await form.evaluate(() => window.__cleared) && /clipboard was cleared/.test(await form.evaluate(() => window.__msg)), 'the bookmark clears the clipboard after filling (#54)', 'the clipboard was not cleared');
   await form.close();
 });
 console.log('\n  [update the pipeline from email]');

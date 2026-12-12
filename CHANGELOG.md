@@ -6,6 +6,14 @@
   first move), then an offer to save your data file. The sample walkthrough, guided interview, Where
   am I, Load my story and the step-by-step walkthrough sit under "More ways to start". The Fo and
   Wajo cards moved to Pick your tools (#62 part 1, #52, ADR 0015).
+- Accessibility: salary tags on Roles meet contrast, the Today "+1" buttons say "+1" in their spoken names, and the sideways-scrolling Pipeline and mentor boards can be reached and scrolled by keyboard. The axe check now fails on serious as well as critical problems.
+- Autofill bookmark: now always asks before filling when Next Gig doesn't know the service's own
+  site, and clears your clipboard after filling where the browser allows; Pick your tools has a
+  Clear my clipboard button. Drag the bookmark button again to get the new version (#54).
+- When this browser cannot save (usually out of room), a message and a banner with Download backup
+  and Save my data file now say so at once; the banner goes when saving works again (#51).
+- Signed-in saves are written at once when the page is hidden or closed, instead of waiting 500 ms
+  (#50).
 - ADR 0015 (Accepted): a 10-minute first run on Get started (#62).
 - README matches the current app: size, main tabs and More, the data file, and the `src/` build (#55).
 - Phone data-loss safeguards (#49, ADR 0014): creating the data file on a first visit now keeps a

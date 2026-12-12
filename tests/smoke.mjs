@@ -137,6 +137,25 @@ await test('a newcomer gets set up in three steps (ADR 0015)', async (page) => {
   /You are set up/.test(await mainText(page)) && taps <= 15 ? ok(`all three steps done in ${taps} taps`) : bad('the three steps did not complete: ' + (await mainText(page)).slice(0, 120));
 });
 
+await test('a full browser is reported, not silent (#51)', async (page) => {
+  await page.goto(BASE + '#pipeline');
+  await page.evaluate(() => { const set = Storage.prototype.setItem; window.__full = true; Storage.prototype.setItem = function (k, v) { if (window.__full && k === 'aigovops-nextgig-v1') throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v); }; });
+  await page.click('[data-a="addjob"]');
+  await page.fill('#f-company', 'Full Co');
+  await page.fill('#f-role', 'Analyst');
+  await page.click('#frm button[type="submit"]');
+  await page.waitForSelector('#storebar', { timeout: 3000 }).catch(() => {});
+  (await page.locator('#storebar').count()) === 1 ? ok('a failed save shows a banner with backup buttons') : bad('no banner after a failed save');
+  /could not save/.test(await page.textContent('#toast')) ? ok('a failed save shows a message') : bad('no message after a failed save');
+  await page.evaluate(() => { window.__full = false; });
+  await page.click('[data-a="addjob"]');
+  await page.fill('#f-company', 'Room Again Co');
+  await page.fill('#f-role', 'Analyst');
+  await page.click('#frm button[type="submit"]');
+  await page.waitForFunction(() => !document.getElementById('storebar'), null, { timeout: 3000 }).catch(() => {});
+  (await page.locator('#storebar').count()) === 0 ? ok('the banner goes once saving works again') : bad('the banner stayed after a save worked');
+});
+
 await test('saving asks the browser to keep data (#49)', async (page) => {
   await page.addInitScript(() => {
     window.__persist = 0;

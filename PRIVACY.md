@@ -49,8 +49,10 @@ contacts, check-ins, sign-up answers, interview library and buddy lists. Before 
 file is locked on your device with a passphrase only you know: PBKDF2-SHA256 with 600,000 rounds
 derives an AES-256-GCM key, and the file's header is bound into the lock. The file is opened on your
 device too; it is never uploaded. Next time, on any device, open the file to pick up where you left off.
-By default nothing is kept in that browser or account, and the page warns you before you close it with
-unsaved changes. If you forget the passphrase, nobody can open the file: not you, not the Foundation.
+When you open a file, by default nothing is kept in that browser or account, and the page warns you before you close it with
+unsaved changes (phones can close a page without that warning, so the page also reminds you when you come back to it).
+When you create the file on a first visit, the default is to keep a copy in this browser as well, so a phone
+closing the page loses nothing; you can choose "Only in my data file" instead (ADR 0014). If you forget the passphrase, nobody can open the file: not you, not the Foundation.
 The passphrase itself is never stored or sent anywhere, in the file, the
 browser or the account: it is used only on your device to lock and unlock the file, so it cannot be
 recovered or reset. On a first visit, Get started offers to create the file before anything else; if

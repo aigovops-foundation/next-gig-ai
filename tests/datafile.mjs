@@ -253,6 +253,17 @@ console.log('\n  [signed in: file-only never touches the account]');
 
 
 console.log('\n  [your saved copy here is safe around a file visit]');
+await test('older file warns before replacing (#49 review)', async (page) => {
+  await page.goto(BASE);
+  await addJob(page, 'Newer Browser Co');
+  await page.waitForTimeout(200);
+  const err = await openFile(page, saved, PASS, true);
+  check(/may be newer than this file/.test(err), 'opening a file with "keep a copy" over different browser data warns first', `no warning: ${err}`);
+  check(/Newer Browser Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || '')), 'nothing is replaced until the member presses Open again', 'browser data was replaced without a second press');
+  await page.click('#vfo button[type="submit"]');
+  await page.waitForFunction(() => !document.getElementById('dlg').open, null, { timeout: 30000 });
+  check(!/Newer Browser Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || '')), 'a second press replaces it, as the member chose', 'the second press did not open the file');
+});
 await test('stored copy', async (page) => {
   await page.goto(BASE);
   await addJob(page, 'Stored Co');
@@ -317,7 +328,8 @@ await test('first visit offer', async (page) => {
   await page.click('#vfs button[type="submit"]');
   check(await page.evaluate(() => document.getElementById('dlg').open), 'creating needs the "can\'t be recovered" box ticked', 'the file was created without the acknowledgement');
   await page.check('#vf-ack');
-  check(await page.isChecked('input[name="vf-where"][value="file"]'), '"Only in my data file" is the default', '"Only in my data file" is not the default');
+  check(await page.isChecked('input[name="vf-where"][value="keep"]'), 'keeping a browser copy is the default, so a phone closing the page loses nothing (#49)', 'keeping a browser copy is not the default');
+  await page.check('input[name="vf-where"][value="file"]');
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('#vfs button[type="submit"]')]);
   check(/\.nextgig$/.test(dl.suggestedFilename()), 'a locked .nextgig file is downloaded', 'no .nextgig download');
   const f = join(TMP, 'first-' + Date.now() + '.nextgig');
@@ -326,6 +338,9 @@ await test('first visit offer', async (page) => {
   await addJob(page, MARK + ' First Co');
   await page.waitForTimeout(300);
   check(Object.keys(await stored(page)).length === 0, '"Only in my data file" keeps nothing in browser storage, even after edits', 'data was written to browser storage');
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await page.evaluate(() => { window.__t = Date.now; Date.now = () => window.__t() + 6000; Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); Date.now = window.__t; });
+  check(/Unsaved changes/.test(await page.textContent('#toast')), 'coming back to the page with unsaved file-only changes shows a reminder (#49)', 'no unsaved-changes reminder when the page came back');
   const all = await page.evaluate(() => JSON.stringify({ l: { ...localStorage }, s: { ...sessionStorage } }));
   check(!all.includes(PASS), 'the passphrase is in neither localStorage nor sessionStorage', 'the passphrase was stored in the browser');
   check(!page.outbound.some((r) => r.url.includes(PASS) || r.body.includes(PASS) || r.body.includes(MARK)), 'creating the file sends nothing anywhere', 'a request carried the passphrase or data');
@@ -375,6 +390,7 @@ await test('pick your tools', async (page) => {
   await page.fill('#vf-p1', PASS);
   await page.fill('#vf-p2', PASS);
   await page.check('#vf-ack');
+  await page.check('input[name="vf-where"][value="file"]');
   const [dl0] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('#vfs button[type="submit"]')]);
   await dl0.cancel();
   await page.waitForTimeout(200);

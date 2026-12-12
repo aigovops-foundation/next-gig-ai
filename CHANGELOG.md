@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Phone data-loss safeguards (#49, ADR 0014): creating the data file on a first visit now keeps a
+  browser copy by default; file-only mode shows how long changes are unsaved and reminds you when
+  you come back to the page; the app asks the browser to keep its data; Your data explains Safari's
+  7-day clearing on iPhone and iPad.
 - Guided interview (More, Guided interview, and a card on Get started): a step-by-step conversation
   through the whole app: data file, Where am I, Load my story, profile, Pick your tools, sign-ups,
   pipeline, interview prep, interviews, debriefs and coffee asks. Type or talk (questions read aloud,

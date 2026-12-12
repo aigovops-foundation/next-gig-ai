@@ -1151,7 +1151,7 @@ case'demoexit':exitDemo();break;
 case'log':log(b.dataset.k);commit();toast('Nice. Logged.');break;
 case'undo':{const t=today(),i=S.log.map(x=>x.d).lastIndexOf(t);if(i>-1){S.log.splice(i,1);commit();toast('Removed the last entry')}else toast('Nothing logged today');break}
 case'goals':openForm('Weekly goals',[{k:'apply',l:'Applications',t:'number'},{k:'conv',l:'Conversations',t:'number'},{k:'learn',l:'Learning sessions',t:'number'}],S.goals,o=>{for(const k in o)S.goals[k]=Math.max(1,parseInt(o[k])||1)});break;
-case'addjob':editJob();break;
+case'addjob':if(view==='start'&&!location.hash)history.replaceState(null,'','#start');editJob();break;
 case'frmore':{e.preventDefault();const d=document.getElementById('frmore');if(d){d.open=true;d.scrollIntoView({block:'start'})}break}
 case'editjob':editJob(id);break;
 case'move':if(job){const i=Math.max(0,Math.min(STAGES.length-1,STAGES.indexOf(job.stage)+ +b.dataset.d));job.stage=STAGES[i];job.moved=today();if(job.stage==='Applied'&&!job.applied){job.applied=today();log('apply');if(!job.next){job.next=addDays(today(),5);job.nextNote='Follow up on the application'}toast('Applied. Follow-up set for 5 days from now.')}if(job.stage==='Offer')toast('An offer! When you accept, tap Mark hired.');commit()}break;

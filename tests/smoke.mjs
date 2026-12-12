@@ -132,8 +132,7 @@ await test('a newcomer gets set up in three steps (ADR 0015)', async (page) => {
   await page.fill('#f-role', 'AI Governance Lead'); taps++;
   await page.fill('#f-next', new Date(Date.now() + 864e5).toISOString().slice(0, 10)); taps++;
   await page.click('#frm button[type="submit"]'); taps++;
-  await page.evaluate(() => { location.hash = 'start'; });
-  await page.waitForTimeout(200);
+  await page.getByText('You are set up').waitFor({ timeout: 5000 }).catch(() => {});
   /You are set up/.test(await mainText(page)) && taps <= 15 ? ok(`all three steps done in ${taps} taps`) : bad('the three steps did not complete: ' + (await mainText(page)).slice(0, 120));
   await page.click('main button[data-a="fb"][data-n="Get started"]');
   (await page.inputValue('#fb-t')) === 'Get started' ? ok('once set up, a feedback link opens the feedback box for Get started') : bad('no feedback invite after the three steps');

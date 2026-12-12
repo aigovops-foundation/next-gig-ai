@@ -46,6 +46,13 @@ async function test(name, fn) {
   finally { await page.context().close(); }
 }
 
+await test('a member with saved Where am I values can reload', async (page) => {
+  await page.goto(BASE);
+  await page.evaluate(() => localStorage.setItem('aigovops-nextgig-v1', JSON.stringify({ v: 1, jobs: [], reflect: { values: ['Pay'], likes: ['data'] } })));
+  await page.reload();
+  await page.waitForTimeout(400);
+  (await mainText(page)).length > 20 ? ok('a member with saved Where am I values can reload') : bad('the app was blank after reloading saved Where am I values');
+});
 await test('first visit opens Get started', async (page) => {
   await page.goto(BASE);
   await page.waitForSelector('main h3');

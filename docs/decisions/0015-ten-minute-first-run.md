@@ -1,6 +1,6 @@
 # ADR 0015: A 10-minute first run
 
-- Status: Proposed
+- Status: Accepted (Bob Rapp, 2026-12-12)
 - Date: 2026-12-12
 - Deciders: Bob Rapp (maintainer)
 - Issue: #62 (Dec 2026 full-project review, raised by Claude and Devin)

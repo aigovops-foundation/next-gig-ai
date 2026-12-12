@@ -2,7 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
-- ADR 0015 (Proposed): a 10-minute first run on Get started (#62).
+- ADR 0015 (Accepted): a 10-minute first run on Get started (#62).
 - Phone data-loss safeguards (#49, ADR 0014): creating the data file on a first visit now keeps a
   browser copy by default; file-only mode shows how long changes are unsaved and reminds you when
   you come back to the page; the app asks the browser to keep its data; Your data explains Safari's

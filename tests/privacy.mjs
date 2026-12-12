@@ -49,7 +49,7 @@ function fakeClaude(uid) {
     const snap = (id, v) => ({ id, exists: v !== undefined, metadata: { fromCache: false }, data: () => v });
     const doc = (path) => ({
       async get() { log.push(['get', path]); return snap(path.split('/').pop(), store[path]); },
-      async set(v) { log.push(['set', path, JSON.stringify(v)]); store[path] = v; },
+      async set(v) { log.push(['set', path, JSON.stringify(v)]); if (window.__hold) await window.__hold; store[path] = v; },
       async delete() { log.push(['delete', path]); delete store[path]; },
     });
     const collection = (path) => ({
@@ -132,6 +132,17 @@ console.log('\n  [signed in: only your own private path]');
     await page.evaluate(() => { window.__dbLog.length = 0; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
     const log = await page.evaluate(() => window.__dbLog);
     check(log.some(([k, p, v]) => k === 'set' && p === 'data/users/alice/state' && String(v).includes(MARK + ' Hidden')), 'hiding the page writes the pending change straight away', 'the pending change was not written when the page was hidden');
+  }, ctx);
+  await test('signed in: a newer change is sent on hide even while an older write is in flight (#50)', async (page) => {
+    await page.goto(BASE);
+    await page.waitForFunction(() => /Signed in/.test(document.getElementById('acct').textContent), null, { timeout: 15000 });
+    await page.evaluate(() => { window.__hold = new Promise(() => {}); });
+    await addJob(page, MARK + ' First');
+    await page.waitForFunction(() => window.__dbLog.some(([k, , v]) => k === 'set' && String(v).includes('First')), null, { timeout: 5000 });
+    await addJob(page, MARK + ' Second');
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    const log = await page.evaluate(() => window.__dbLog);
+    check(log.some(([k, p, v]) => k === 'set' && p === 'data/users/alice/state' && String(v).includes(MARK + ' Second')), 'the newest change is sent at once even with an earlier write still pending', 'the newest change waited behind a pending write');
   }, ctx);
   await ctx.close();
 }

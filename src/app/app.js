@@ -66,7 +66,9 @@ let storeOk=true,mode='local',DOC=null,DBC=null,ME=null,LIB=[];
 try{LIB=cleanLib(JSON.parse(localStorage.getItem(LIBKEY)||'[]'))}catch(e){LIB=[]}
 let wBusy=false,wAgain=false,stT;
 // Signed-in saves wait 500 ms; if the page is hidden or closed first, write now (issue #50).
-function flushCloud(){if(stT&&mode==='cloud'){clearTimeout(stT);stT=null;cloudWrite()}}
+function flushCloud(){if(mode!=='cloud'||!DOC)return;const pending=!!stT||wAgain;if(stT){clearTimeout(stT);stT=null}if(!pending)return;if(!wBusy){cloudWrite();return}
+// A write is still in flight: send the newest snapshot now so it is not left waiting on a page that may be closing, and keep wAgain so it is written again (last) if the page lives on.
+wAgain=true;if(!fileOnly())DOC.set({json:JSON.stringify(realS()),at:Date.now()}).catch(()=>{})}
 window.addEventListener('pagehide',()=>flushCloud());
 async function cloudWrite(){if(fileOnly())return;if(wBusy){wAgain=true;return}wBusy=true;try{await DOC.set({json:JSON.stringify(realS()),at:Date.now()});storeOk=true}catch(e){storeOk=false;toast('Could not save to your account. Copy a backup.')}wBusy=false;if(wAgain){wAgain=false;cloudWrite()}}
 function save(){if(DEMO)return;if(S.log.length>400)S.log=S.log.slice(-400);if(fileOnly()){fileDirty();return}if(FILE)fileDirty();if(mode==='cloud'){clearTimeout(stT);stT=setTimeout(()=>{stT=null;cloudWrite()},500);return}try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true;askPersist()}catch(e){storeOk=false}}

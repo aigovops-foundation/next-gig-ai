@@ -215,6 +215,13 @@ await test('buddy lists say when they expire (#58)', async (page) => {
   await page.reload();
   await page.waitForSelector('main > *');
   /Your buddy lists were deleted/.test(await mainText(page)) ? ok('after 30 days, Buddy search says the lists were deleted') : bad('lists vanished without a word');
+  await page.goto(BASE + '#today');
+  await page.reload();
+  await page.goto(BASE + '#buddies');
+  await page.waitForSelector('main > *');
+  /Your buddy lists were deleted/.test(await mainText(page)) ? ok('the deleted notice is still there on a later visit to Buddy search') : bad('the deleted notice was lost after a reload elsewhere');
+  const left = await page.evaluate(() => localStorage.getItem('aigovops-nextgig-buddies-v1-expired') || '');
+  left === '1' ? ok('the expiry marker holds no contact data') : bad(`unexpected marker: ${left}`);
 });
 
 await test('Delete all my data', async (page) => {

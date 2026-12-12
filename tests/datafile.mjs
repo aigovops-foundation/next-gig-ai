@@ -218,6 +218,16 @@ await test('rounds kept on re-save', async (page) => {
   await ctx.close();
 });
 
+console.log('\n  [an old buddy list in a data file is deleted on open (#58)]');
+await test('expired buddies in file', async (page) => {
+  await page.goto(BASE);
+  const f = put('oldbud.nextgig', await seal({ app: 'next-gig', v: 1, state: { jobs: [] }, lib: [], bud: { ph: [{ n: 'Old Buddy', h: '', c: '', t: '', u: '' }], li: [], at: Date.now() - 31 * 864e5 } }));
+  check((await openFile(page, f)) === '', 'the file opens', 'the file did not open');
+  await go(page, 'buddies');
+  const t = await mainText(page);
+  check(!t.includes('Old Buddy') && /Your buddy lists were deleted/.test(t) && !/Your buddy lists delete themselves on/.test(t), 'a list past 30 days is dropped with a notice, not a warning about a past date', 'an expired list from a file was shown or warned about');
+});
+
 console.log('\n  [hostile contents are sanitized]');
 await test('hostile', async (page) => {
   const evil = '<img src=x onerror="window.__x=1">';

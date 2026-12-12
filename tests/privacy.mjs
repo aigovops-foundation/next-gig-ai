@@ -125,6 +125,14 @@ console.log('\n  [signed in: only your own private path]');
     const leak = page.outbound.filter((r) => (r.url + r.body).includes(MARK));
     check(!leak.length, 'no request carries the member’s data', `member data sent to ${leak.map((r) => r.url).join(', ')}`);
   }, ctx);
+  await test('signed in: a change is saved at once when the page is hidden (#50)', async (page) => {
+    await page.goto(BASE);
+    await page.waitForFunction(() => /Signed in/.test(document.getElementById('acct').textContent), null, { timeout: 15000 });
+    await addJob(page, MARK + ' Hidden');
+    await page.evaluate(() => { window.__dbLog.length = 0; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    const log = await page.evaluate(() => window.__dbLog);
+    check(log.some(([k, p, v]) => k === 'set' && p === 'data/users/alice/state' && String(v).includes(MARK + ' Hidden')), 'hiding the page writes the pending change straight away', 'the pending change was not written when the page was hidden');
+  }, ctx);
   await ctx.close();
 }
 

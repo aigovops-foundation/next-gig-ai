@@ -65,6 +65,9 @@ const LOCAL_HAS=S.jobs.length>0||!!S.profile.name;
 let storeOk=true,mode='local',DOC=null,DBC=null,ME=null,LIB=[];
 try{LIB=cleanLib(JSON.parse(localStorage.getItem(LIBKEY)||'[]'))}catch(e){LIB=[]}
 let wBusy=false,wAgain=false,stT;
+// Signed-in saves wait 500 ms; if the page is hidden or closed first, write now (issue #50).
+function flushCloud(){if(stT&&mode==='cloud'){clearTimeout(stT);stT=null;cloudWrite()}}
+window.addEventListener('pagehide',()=>flushCloud());
 async function cloudWrite(){if(fileOnly())return;if(wBusy){wAgain=true;return}wBusy=true;try{await DOC.set({json:JSON.stringify(realS()),at:Date.now()});storeOk=true}catch(e){storeOk=false;toast('Could not save to your account. Copy a backup.')}wBusy=false;if(wAgain){wAgain=false;cloudWrite()}}
 function save(){if(DEMO)return;if(S.log.length>400)S.log=S.log.slice(-400);if(fileOnly()){fileDirty();return}if(FILE)fileDirty();if(mode==='cloud'){clearTimeout(stT);stT=setTimeout(()=>{stT=null;cloudWrite()},500);return}try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true;askPersist()}catch(e){storeOk=false}}
 function libSave(it){if(DEMO)return;if(fileOnly()){fileDirty();return}if(FILE)fileDirty();if(mode==='cloud'){DBC.doc('lib_'+it.id).set({json:JSON.stringify(it)}).catch(()=>toast('Could not save that document'));return}try{localStorage.setItem(LIBKEY,JSON.stringify(LIB));askPersist()}catch(e){toast('This browser is out of room for documents')}}
@@ -677,7 +680,7 @@ function vfClose(){FILE=null;MAIL=null;S=blank();LIB=[];BUD={ph:[],li:[],at:0};P
 function fileBar(){if(!FILE||DEMO)return'';return`<section class="panel" role="region" aria-label="Your data file" style="margin-bottom:16px;border:2px solid var(--blue)"><p style="margin:0"><b>Working from your data file</b>${FILE.name?' '+esc(FILE.name):''}. ${FILE.keep?(mode==='cloud'?'A copy is also kept in your Claude login.':'A copy is also kept in this browser.'):'Nothing is kept in this browser or your account.'}</p><p class="small" id="fbstate" style="margin:4px 0 8px">${FILE.dirty?esc(dirtyText()):'Your file is up to date.'}</p><div class="row"><button class="mini pri" data-a="vfsave" ${vfBusy?'disabled':''}>${vfBusy?'Saving…':'Save my data file'}</button>${FILE.keep?`<button class="mini ghost" data-a="vfonly" data-step="0">Keep nothing here</button><button class="mini ghost" data-a="vfdetach">Stop using the file</button>`:`<button class="mini ghost" data-a="vfclose" data-step="0">Close and forget</button>`}</div></section>`}
 window.addEventListener('beforeunload',e=>{if(FILE&&!FILE.keep&&FILE.dirty){e.preventDefault();e.returnValue=''}});
 // Phones close background tabs without beforeunload (issue #49): when the page comes back with unsaved file-only changes, say so.
-let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(FILE&&!FILE.keep&&FILE.dirty&&hidAt&&Date.now()-hidAt>5000){const n=document.getElementById('fbstate');if(n)n.textContent=dirtyText();toast(dirtyText())}});
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();flushCloud();return}if(FILE&&!FILE.keep&&FILE.dirty&&hidAt&&Date.now()-hidAt>5000){const n=document.getElementById('fbstate');if(n)n.textContent=dirtyText();toast(dirtyText())}});
 // Ask the browser not to clear saved data when space runs low or after days unused (Safari). Best effort; some browsers ignore it.
 var persistAsked=false;function askPersist(){if(persistAsked)return;persistAsked=true;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}}
 

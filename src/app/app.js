@@ -66,7 +66,10 @@ let storeOk=true,mode='local',DOC=null,DBC=null,ME=null,LIB=[];
 try{LIB=cleanLib(JSON.parse(localStorage.getItem(LIBKEY)||'[]'))}catch(e){LIB=[]}
 let wBusy=false,wAgain=false,stT;
 async function cloudWrite(){if(fileOnly())return;if(wBusy){wAgain=true;return}wBusy=true;try{await DOC.set({json:JSON.stringify(realS()),at:Date.now()});storeOk=true}catch(e){storeOk=false;toast('Could not save to your account. Copy a backup.')}wBusy=false;if(wAgain){wAgain=false;cloudWrite()}}
-function save(){if(DEMO)return;if(S.log.length>400)S.log=S.log.slice(-400);if(fileOnly()){fileDirty();return}if(FILE)fileDirty();if(mode==='cloud'){clearTimeout(stT);stT=setTimeout(()=>{stT=null;cloudWrite()},500);return}try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true;askPersist()}catch(e){storeOk=false}}
+function save(){if(DEMO)return;if(S.log.length>400)S.log=S.log.slice(-400);if(fileOnly()){fileDirty();return}if(FILE)fileDirty();if(mode==='cloud'){clearTimeout(stT);stT=setTimeout(()=>{stT=null;cloudWrite()},500);return}try{localStorage.setItem(KEY,JSON.stringify(S));if(!storeOk){storeOk=true;const b=document.getElementById('storebar');if(b)b.remove()}askPersist()}catch(e){storeFail()}}
+// Saving to this browser failed (usually out of room): say so once, and keep a banner up until a save works (issue #51).
+function storeFail(){const was=storeOk;storeOk=false;if(was){toast('This browser could not save your last change. It may be out of room. Download a backup now.');if(!document.getElementById('storebar'))main.insertAdjacentHTML('afterbegin',storeBar())}}
+function storeBar(){return storeOk||mode!=='local'||DEMO?'':`<section class="panel" id="storebar" role="alert" style="margin-bottom:16px;border:2px solid var(--acc)"><p style="margin:0"><b>This browser is not saving your changes.</b> It may be out of room. Download a backup, or save your data file, before you close this page.</p><div class="row" style="margin-top:8px"><button class="mini pri" data-a="export">Download backup</button><button class="mini" data-a="vfsave">Save my data file</button></div></section>`}
 function libSave(it){if(DEMO)return;if(fileOnly()){fileDirty();return}if(FILE)fileDirty();if(mode==='cloud'){DBC.doc('lib_'+it.id).set({json:JSON.stringify(it)}).catch(()=>toast('Could not save that document'));return}try{localStorage.setItem(LIBKEY,JSON.stringify(LIB));askPersist()}catch(e){toast('This browser is out of room for documents')}}
 function libDel(id){if(DEMO)return;if(fileOnly()){fileDirty();return}if(FILE)fileDirty();if(mode==='cloud'){DBC.doc('lib_'+id).delete().catch(()=>{});return}try{localStorage.setItem(LIBKEY,JSON.stringify(LIB))}catch(e){}}
 const caps={};function cap(n){if(!(n in caps))caps[n]=(window.claude&&window.claude.use)?Promise.race([Promise.resolve(window.claude.use(n)).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),15000))]):Promise.resolve(null);return caps[n]}
@@ -698,7 +701,7 @@ $('#nav').innerHTML=NAVMAIN.map(([k,l])=>`<a href="#${k}" ${k===view?'aria-curre
 $('#more').className='morerow'+((moreOpen||inMore)?' on':'');$('#more').innerHTML=NAVMORE.map(k=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${lab(k)}</a>`).join('');
 $('#bnav').innerHTML=NAVMAIN.filter(([k])=>k!=='start').map(([k,l])=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${ICO[k]||''}<span>${l}</span></a>`).join('')+`<button id="sheettog" ${inMore||view==='start'?'aria-current="page"':''} aria-expanded="false">${ICO.more}<span>More</span></button>`;
 $('#sheet').innerHTML=['start',...NAVMORE].map(k=>`<a href="#${k}">${lab(k)}</a>`).join('');$('#sheet').classList.remove('on');
-main.innerHTML=demoBar()+fileBar()+V[view]();
+main.innerHTML=demoBar()+fileBar()+storeBar()+V[view]();
 if(view==='profile')renderGen();
 if(view==='guide')gAfter();
 if(view==='load'||view==='buddies'){}

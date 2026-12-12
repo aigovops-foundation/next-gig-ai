@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- When this browser cannot save (usually out of room), a message and a banner with Download backup
+  and Save my data file now say so at once; the banner goes when saving works again (#51).
 - Phone data-loss safeguards (#49, ADR 0014): creating the data file on a first visit now keeps a
   browser copy by default; file-only mode shows how long changes are unsaved and reminds you when
   you come back to the page; the app asks the browser to keep its data; Your data explains Safari's

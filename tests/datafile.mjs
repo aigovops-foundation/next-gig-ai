@@ -198,6 +198,26 @@ await test('tampering', async (page) => {
   check(!(await page.evaluate(() => window.__x)), 'no script ran', 'a script ran');
 });
 
+console.log('\n  [a file with other supported rounds still opens after saving again]');
+await test('rounds kept on re-save', async (page) => {
+  const f = put('rounds.nextgig', await seal({ app: 'next-gig', v: 1, state: { jobs: [{ id: 'r1', company: 'Rounds Co', role: 'Analyst', stage: 'Applied' }] }, lib: [], bud: {} }, PASS, 200000));
+  await page.goto(BASE);
+  const err = await openFile(page, f);
+  check(!err, 'a file locked with 200,000 rounds opens', `refused: ${err}`);
+  await addJob(page, 'Resaved Co');
+  await go(page, 'data');
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('button[data-a="vfsave"]')]);
+  const again = join(TMP, 'rounds-again.nextgig');
+  await dl.saveAs(again);
+  check(JSON.parse(readFileSync(again, 'utf8')).iter === 200000, 'saving again keeps the file\'s rounds in its header', 'the header rounds changed on save');
+  const ctx = await browser.newContext();
+  const p2 = await ctx.newPage();
+  await p2.goto(BASE);
+  const err2 = await openFile(p2, again);
+  check(!err2 && /Resaved Co/.test(await pipelineText(p2)), 'the re-saved file opens with the new change', `re-saved file did not open: ${err2}`);
+  await ctx.close();
+});
+
 console.log('\n  [hostile contents are sanitized]');
 await test('hostile', async (page) => {
   const evil = '<img src=x onerror="window.__x=1">';

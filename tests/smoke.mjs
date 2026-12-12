@@ -206,6 +206,7 @@ for (const [file, want] of [['sample.pdf', 'Jordan Sample - AI Governance Lead']
 await test('a blocked resume can be pasted as text instead (#61)', async (page) => {
   await page.goto(BASE + '#load');
   await page.waitForSelector('input.rfile');
+  /\.doc\b/.test(await page.locator('input.rfile').first().getAttribute('accept')) ? ok('the resume picker lets an old .doc be chosen, so the paste option can be reached') : bad('the resume picker hides .doc files');
   const ole = Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(600)]);
   await page.locator('input.rfile').first().setInputFiles({ name: 'old-resume.doc', mimeType: 'application/msword', buffer: ole });
   await page.waitForSelector('#sb-paste', { timeout: 10000 }).catch(() => {});

@@ -13,6 +13,10 @@
   templates, DDE fields, RTF objects and zip bombs are blocked before anything is read. Extracted
   text loses hidden characters and lines aimed at an AI. The interview library now also takes PDF
   and Word files. Tests: `tests/filescan.mjs` (unit) and `tests/guide.mjs` (browser).
+- Safe-text check: a new test plants HTML, script and `javascript:` links in every stored text
+  field of a full sample member and opens all 18 views. It fails if any of them becomes an element,
+  a link or a running script. It runs in CI. The house rule now says exactly how stored text may be
+  drawn. See ADR 0012.
 - End-to-end plan for Fo: Get started can copy one plan for your own Wajo chat. Fo works through 7
   stages (story, sign-ups, find roles, apply, track replies, follow-ups, interviews), pauses after
   each until you reply "go", asks before passwords, terms, codes, payment, submits and sends, and

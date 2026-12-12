@@ -54,6 +54,7 @@ jobs:
       - run: node smoke.mjs
       - run: node privacy.mjs
       - run: node datafile.mjs
+      - run: node safe-text.mjs
       - run: node guide.mjs
 
   mobile:

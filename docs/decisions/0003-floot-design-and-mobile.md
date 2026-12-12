@@ -32,5 +32,8 @@ iOS and Android apps.
   update its privacy text.
 - `scripts/check-app.mjs` still checks only `index.html`. `floot-app/` and `mobile/` are not
   built in CI. A follow-up may add a typecheck for `floot-app/` and a `cap sync` smoke test.
+- Update (2026-12-12, #56): `floot-app/` is frozen at its Dec 10 state. A typecheck is not possible
+  in this repository because Floot's seeded UI kit, auth and database helpers are not included. Its
+  README lists the features it lacks.
 - Data in a phone wrapper lives in the app's web storage and is lost if the app is deleted, so
   the docs point people to the backup button.

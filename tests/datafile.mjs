@@ -623,6 +623,15 @@ await test('feedback', async (page) => {
   await page.click('#fbf button[type="submit"]');
   const u = await page.evaluate(() => window.__opened[0] || '');
   check(u.startsWith('https://github.com/aigovops-foundation/next-gig-ai/issues/new?template=member-feedback.yml') && decodeURIComponent(u).includes('&what=A sign-up question changed\n\nThe form now asks for a job title too.') && /title=Teal/.test(u) && /&tool=Teal&/.test(u) && !/labels=|&body=/.test(u), 'it opens a pre-filled member-feedback issue for the member to submit', 'wrong issue link: ' + u.slice(0, 160));
+  await page.evaluate(() => { window.__opened = []; });
+  await page.click('footer button[data-a="fb"]');
+  await page.fill('#fb-t', 'Teal');
+  await page.fill('#fb-w', 'Works without GitHub.');
+  await page.click('#fb-m');
+  const m = await page.evaluate(() => window.__opened[0] || '');
+  check(m.startsWith('mailto:security@aigovops-foundation.com?subject=') && decodeURIComponent(m).includes('Works without GitHub.') && !decodeURIComponent(m).includes(MARK), 'Email it opens a mail to the Foundation inbox with only the typed text (#53)', `unexpected mail link: ${m.slice(0, 120)}`);
+  check(await page.evaluate(() => document.getElementById('dlg').open) && (await page.inputValue('#fb-w')) === 'Works without GitHub.' && /press Copy/.test(await page.textContent('#fb-err')), 'after Email it the text stays in the box, with a Copy hint if no email app opened', 'the feedback text was lost after Email it');
+  await page.click('#fb-x');
   await page.click('footer button[data-a="fb"]');
   await page.fill('#fb-w', 'x'.repeat(2000).replace(/x/g, 'é'));
   await page.evaluate(() => { window.__opened = []; });

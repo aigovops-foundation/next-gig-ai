@@ -37,7 +37,7 @@ be validated.
   `data/users/<id>/`. The sample walkthrough blocks saving and opening data files.
 - **No recovery.** There is no passphrase reset, because nobody else holds a key.
 - **Offered first (Dec 10 follow-up).** A first visit with no data offers to create the file before
-  anything else, with "Only in my data file" as the default. Creating it needs the passphrase twice
+  anything else, with "Only in my data file" as the default (changed by ADR 0014: keeping a browser copy is now the default). Creating it needs the passphrase twice
   and a ticked acknowledgement that it is never stored and can't be recovered. Skip stores only a
   "don't offer again" flag in the browser.
 

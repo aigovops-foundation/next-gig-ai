@@ -124,6 +124,17 @@ await test('a job survives a reload', async (page) => {
   /Example Health Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || '')) ? ok('job written to local storage') : bad('job not in local storage');
 });
 
+await test('saving asks the browser to keep data (#49)', async (page) => {
+  await page.addInitScript(() => { window.__persist = 0; if (navigator.storage) navigator.storage.persist = () => { window.__persist++; return Promise.resolve(true); }; });
+  await page.goto(BASE + '#pipeline');
+  await page.click('[data-a="addjob"]');
+  await page.fill('#f-company', 'Persist Co');
+  await page.fill('#f-role', 'Analyst');
+  await page.click('#frm button[type="submit"]');
+  await page.waitForTimeout(150);
+  (await page.evaluate(() => window.__persist)) >= 1 ? ok('persistent storage requested after the first save') : bad('persistent storage was not requested');
+});
+
 for (const [file, want] of [['sample.pdf', 'Jordan Sample - AI Governance Lead'], ['sample.docx', 'Jordan Sample, Responsible AI Program Manager']]) {
   await test(`reads ${file}`, async (page) => {
     await page.goto(BASE + '#start');

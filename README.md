@@ -10,17 +10,25 @@ signed off.
 
 ## What it does
 
-Next Gig is one HTML file (about 2.8 MB, because it carries its PDF and Word readers with it). Open it and it walks you from "I just lost my job" to "I signed an offer":
+Next Gig is one HTML file (about 3.4 MB, or 1.2 MB as served compressed, because it carries its PDF
+and Word readers and fonts with it). Open it and it walks you from "I just lost my job" to "I signed
+an offer". The main tabs:
 
 | Tab | What you do there |
 |---|---|
-| Where am I | A private check-in on how you're doing, your values and what you want next, with free self-assessments and support lines |
-| Start here | A step-by-step walkthrough: prepare, run the search, interview, get hired |
+| Get started | Where to begin: create your locked data file, load your story, pick your tools, and a step-by-step walkthrough from preparing to getting hired |
 | Today | Your plan for the day, with an Autopilot that drafts the next few moves |
-| Load my story | Turn a LinkedIn "Save to PDF" or your resume (PDF or DOCX) into a profile |
-| Buddy search | Match your phone contacts with your LinkedIn connections to find warm intros |
-| Coffee asks | Ask for 10 minutes of advice, track who you asked, met and thanked |
-| Pod | Share progress with your job-hunt pod and celebrate the hire |
+| Pipeline | Every role you are going after, by stage, with follow-ups; can be updated from your email with your OK |
+| Prep | An interview prep agent: pick what it may read from your library, and it drafts likely questions and answers for you to edit into your answer bank |
+| Me | Your profile, built from a resume or LinkedIn PDF |
+
+Under **More**: Guided interview (the whole app as one conversation, typed or spoken), Where am I (a
+private check-in with free self-assessments and support lines), 90-day plan, AI roles, Network, Buddy
+search (match phone contacts with LinkedIn connections, kept on your device), Coffee asks, Skills and
+certs, Pod, Tools (with Pick your tools and guided sign-up) and Your data.
+
+**Your data file.** Everything you enter can be saved as one file locked with a passphrase only you
+know (AES-256). Open it on any device to pick up where you left off.
 
 Claude is optional. Opened from its claude.ai link and signed in, the app keeps a private copy of
 your data in your own Claude account and can use Claude to draft and polish. Opened as a plain
@@ -53,7 +61,7 @@ community runs itself:
 | Build iOS or Android apps | Optional: see [`mobile/`](mobile/README.md), a Capacitor wrapper of the same file. Build and publish your own copy |
 | Run it offline | Download [`index.html`](index.html) and open it. This is the copy that works with no connection. No install, no build |
 | Use it with Claude | Open the [app on claude.ai](https://claude.ai/artifact/CDGJ3qaNFpi51WZoGndX3w) and sign in with your Claude account (data is kept in your own Claude account) |
-| Change it | Edit `index.html`, run `node scripts/check-app.mjs`, open a PR |
+| Change it | Edit `src/`, run `node scripts/build.mjs` and `node scripts/check-app.mjs`, commit both, open a PR (see [AGENTS.md](AGENTS.md)) |
 
 ## Your data
 
@@ -66,7 +74,9 @@ project owner included, and `tests/privacy.mjs` checks this on every pull reques
 
 ## Files
 
-- `index.html` — the whole app (HTML, CSS and JavaScript in one file)
+- `index.html` — the whole app (HTML, CSS and JavaScript in one file), generated from `src/`
+- `src/` — the app's source: `app/`, `styles/`, `content/` and `vendor/` (raw library and font bytes)
+- `scripts/build.mjs` — builds `index.html` from `src/`; CI runs it with `--check` so the two always match
 - `scripts/check-app.mjs` — CI check: page basics, inlined libraries match their pinned hashes,
   Subresource Integrity on any external script, no secrets, no claims the app can't keep
 - `manifest.webmanifest`, `icons/` — lets phones install the page as an app
@@ -74,7 +84,7 @@ project owner included, and `tests/privacy.mjs` checks this on every pull reques
 - `floot-app/` — a template others can deploy for a hosted copy with sign-in, built with Floot and the source of the app's look. The Foundation does not run it; whoever deploys it holds that data
 - `scripts/vendor-lock.json` — version, license and SHA-256 of each library and font inlined in the page
 - `scripts/check-advisories.mjs` — asks OSV about known vulnerabilities in those library versions (CI, weekly)
-- `tests/` — browser smoke and privacy tests with synthetic fixtures; `scripts/check-mobile.mjs` checks the `mobile/` copy step
+- `tests/` — browser tests with synthetic fixtures (smoke, privacy, data file, safe text, guided interview, file safety); `scripts/check-mobile.mjs` checks the `mobile/` copy step
 - `THIRD_PARTY_LICENSES.md` — licenses of PDF.js, mammoth.js and the Lucide icon shapes
 - `SUPPORT.md` — where to get help (it's self-serve)
 - `PRIVACY.md`, `SECURITY.md` — what the app does with your data, and how to report a problem
@@ -83,8 +93,8 @@ project owner included, and `tests/privacy.mjs` checks this on every pull reques
 
 ## Hosting
 
-GitHub Pages serves the `main` branch from the repo root (`.nojekyll` turns off Jekyll). There is
-no build step: merging to `main` updates the site. That makes the site a preview of `main`, not a
+GitHub Pages serves the `main` branch from the repo root (`.nojekyll` turns off Jekyll). The built
+`index.html` is committed, so there is no build on the server: merging to `main` updates the site. That makes the site a preview of `main`, not a
 release; releases are tagged and signed off as described in [GOVERNANCE.md](GOVERNANCE.md#releases).
 
 ## Getting help

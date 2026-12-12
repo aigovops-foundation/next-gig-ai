@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Data file: a file locked with a supported non-default number of rounds keeps that number when saved again, so it still opens (#79).
 - Get started now leads with "Start in 10 minutes": three steps (your story, your target role, your
   first move), then an offer to save your data file. The sample walkthrough, guided interview, Where
   am I, Load my story and the step-by-step walkthrough sit under "More ways to start". The Fo and

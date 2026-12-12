@@ -32,17 +32,18 @@ node scripts/build.mjs --check
 node scripts/check-app.mjs
 ```
 
-CI also runs browser smoke tests on synthetic data (first visit, every view, a job surviving a
-reload, PDF and Word import, Delete all my data), privacy tests (`tests/privacy.mjs`: nothing sent
+CI also runs browser smoke tests on synthetic data in Chromium and iPhone WebKit (first visit,
+every view, a job surviving a reload, PDF and Word import, Delete all my data), an axe scan of the
+navigation views at 390px (critical violations fail CI), privacy tests (`tests/privacy.mjs`: nothing sent
 without a click, each signed-in person reads and writes only their own `data/users/<id>/` path, no
 shared buddy lists on one browser, and the sample walkthrough never touches the member's data), data file tests (`tests/datafile.mjs`:
 the file is encrypted, wrong passphrases and changed files load nothing, hostile contents are
 sanitized, file-only sessions write nothing to the browser or account) and a
-check of the mobile wrapper. To run them:
+check of the mobile wrapper. Use Node 22.12+ for the browser test dependencies. To run them:
 
 ```sh
 node tests/filescan.mjs
-cd tests && npm ci && npx playwright install chromium && node smoke.mjs && node privacy.mjs && node datafile.mjs && node safe-text.mjs && node guide.mjs
+(cd tests && npm ci && npx playwright install chromium webkit && node smoke.mjs && node smoke.mjs --webkit && node accessibility.mjs && node privacy.mjs && node datafile.mjs && node safe-text.mjs && node guide.mjs)
 node scripts/check-mobile.mjs
 ```
 

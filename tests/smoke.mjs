@@ -132,13 +132,12 @@ await test('a newcomer gets set up in three steps (ADR 0015)', async (page) => {
   await page.locator('input.rfile').first().setInputFiles(join(HERE, 'fixtures', 'sample.pdf')); taps++;
   await page.waitForSelector('[data-a="applyparse"]', { timeout: 20000 });
   await page.click('[data-a="applyparse"]'); taps++;
-  await page.waitForTimeout(200);
-  await page.evaluate(() => { location.hash = 'start'; });
   await page.waitForSelector('[data-a="target"]', { timeout: 5000 });
   await page.locator('[data-a="target"]').first().click(); taps++;
   await page.click('[data-a="addjob"]'); taps++;
   await page.fill('#f-company', 'First Step Co'); taps++;
   await page.fill('#f-role', 'AI Governance Lead'); taps++;
+  await page.fill('#f-next', new Date(Date.now() + 864e5).toISOString().slice(0, 10)); taps++;
   await page.click('#frm button[type="submit"]'); taps++;
   await page.evaluate(() => { location.hash = 'start'; });
   await page.waitForTimeout(200);

@@ -43,7 +43,28 @@ function build() {
   ]) {
     html = inline(html, `{{inline:${name}}}`, body);
   }
-  return Buffer.from(html, 'utf8');
+  return Buffer.from(addCsp(html), 'utf8');
+}
+
+// #65: the browser itself enforces "nothing is sent anywhere". Every inline script is allowed by
+// its SHA-256 hash (computed here, so an injected script or handler cannot run), and connect-src
+// 'none' blocks fetch, XHR, WebSocket and beacons. blob: scripts are the inlined PDF reader.
+function addCsp(html) {
+  const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+    (m) => `'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
+  const policy = [
+    "default-src 'none'",
+    `script-src 'self' ${hashes.join(' ')} blob:`,
+    "style-src 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src data:",
+    "connect-src 'none'",
+    "manifest-src 'self'",
+    "worker-src blob:",
+    "base-uri 'none'",
+    "object-src 'none'",
+  ].join('; ');
+  return inline(html, '{{csp}}', policy);
 }
 
 try {

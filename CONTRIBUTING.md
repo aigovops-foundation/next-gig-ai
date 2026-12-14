@@ -24,8 +24,8 @@ Open the committed `index.html` in a browser, or serve the folder with any stati
 do not need to build anything.
 
 To make changes, edit `src/`, run `node scripts/build.mjs` (Node 20+, no dependencies), and commit
-both the source changes and generated `index.html`. Resolve conflicts in `src/` and regenerate
-instead of hand-merging `index.html`. Run the same checks CI runs:
+both the source changes and the generated files (`index.html`, `next-gig.html`, `sw.js`, `vendor/`).
+Resolve conflicts in `src/` and regenerate instead of hand-merging generated files. Run the same checks CI runs:
 
 ```sh
 node scripts/build.mjs --check

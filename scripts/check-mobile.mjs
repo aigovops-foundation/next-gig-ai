@@ -18,7 +18,7 @@ execFileSync(process.execPath, [join(MOBILE, 'copy-web.mjs')], { stdio: 'inherit
 const cfg = JSON.parse(readFileSync(join(MOBILE, 'capacitor.config.json'), 'utf8'));
 cfg.webDir === 'www' ? good('capacitor.config.json webDir is www') : bad(`capacitor.config.json webDir is ${cfg.webDir}, expected www`);
 const same = (a, b) => existsSync(b) && readFileSync(a).equals(readFileSync(b));
-for (const f of ['index.html', 'manifest.webmanifest']) same(join(ROOT, f), join(MOBILE, 'www', f)) ? good(`www/${f} matches`) : bad(`www/${f} missing or different`);
+for (const [src, f] of [['next-gig.html', 'index.html'], ['manifest.webmanifest', 'manifest.webmanifest']]) same(join(ROOT, src), join(MOBILE, 'www', f)) ? good(`www/${f} matches ${src}`) : bad(`www/${f} missing or different from ${src}`);
 for (const f of readdirSync(join(ROOT, 'icons'))) same(join(ROOT, 'icons', f), join(MOBILE, 'www', 'icons', f)) ? good(`www/icons/${f} matches`) : bad(`www/icons/${f} missing or different`);
 const man = JSON.parse(readFileSync(join(ROOT, 'manifest.webmanifest'), 'utf8'));
 for (const i of man.icons || []) existsSync(join(MOBILE, 'www', i.src)) ? good(`manifest icon ${i.src} is copied`) : bad(`manifest icon ${i.src} is not in mobile/www`);

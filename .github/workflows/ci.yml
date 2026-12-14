@@ -26,6 +26,7 @@ jobs:
           node-version: "22"
       - run: node scripts/build.mjs --check
       - run: node scripts/check-app.mjs
+      - run: node scripts/check-app.mjs next-gig.html
       - run: node tests/filescan.mjs
 
   advisories:

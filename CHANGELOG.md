@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Lighter on phones: the GitHub Pages build opens at about 195 KB gzipped instead of 1.18 MB. The PDF and Word readers load from `vendor/` (pinned by SRI hashes) only when you import a resume, and a small service worker keeps the app working offline, asking before it updates. `next-gig.html` is the whole app in one file for the claude.ai artifact, the download and the phone wrapper (#66, ADR 0017).
 - The browser now enforces "nothing is sent anywhere": a Content-Security-Policy with `connect-src 'none'` and hash-pinned scripts, computed by `scripts/build.mjs` (#65, ADR 0016).
 - Once the three first-run steps are done, Get started invites feedback in one line, which opens the feedback box for Get started (#62 part 3, ADR 0015).
 - Send feedback has an **Email it** option, so members without a GitHub account can send feedback from their own email app to the Foundation inbox (#53).

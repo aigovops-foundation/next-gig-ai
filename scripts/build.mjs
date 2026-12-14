@@ -68,8 +68,16 @@ function serviceWorker(indexHtml) {
   for (const f of SHELL) h.update(read(f));
   for (const name of libraries) h.update(read(`src/vendor/${name}`));
   const files = ['./', ...SHELL]; // readers (vendor/) are cached on first use, not on install
-  return Buffer.from(inline(text('src/app/sw.js'), '{{sw-config}}',
-    `const CACHE = ${JSON.stringify('next-gig-' + h.digest('hex').slice(0, 16))};\nconst FILES = ${JSON.stringify(files)};`), 'utf8');
+  // The worker checks the page it caches is the one it was built with, and keeps each reader under
+  // its own SHA-256, so an update that doesn't change a reader keeps it for offline use.
+  const page = createHash('sha256').update(indexHtml).digest('hex');
+  const readers = Object.fromEntries(libraries.map((n) => [n, createHash('sha256').update(read(`src/vendor/${n}`)).digest('hex')]));
+  return Buffer.from(inline(text('src/app/sw.js'), '{{sw-config}}', [
+    `const CACHE = ${JSON.stringify('next-gig-' + h.digest('hex').slice(0, 16))};`,
+    `const FILES = ${JSON.stringify(files)};`,
+    `const PAGE_SHA256 = ${JSON.stringify(page)};`,
+    `const READERS = ${JSON.stringify(readers)};`,
+  ].join('\n')), 'utf8');
 }
 
 function outputs() {

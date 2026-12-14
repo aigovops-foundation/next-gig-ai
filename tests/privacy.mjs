@@ -179,7 +179,7 @@ console.log('\n  [two people, one browser]');
   const before = aliceKey(await ctx2page.evaluate(() => Object.keys(localStorage)));
   await ctx2page.evaluate(() => { location.hash = 'data'; });
   await ctx2page.waitForTimeout(150);
-  await ctx2page.click('[data-a="clear"]'); await ctx2page.click('[data-a="clear"]');
+  await ctx2page.click('[data-a="clear"]'); await ctx2page.click('#cdlg-ok');
   await ctx2page.waitForTimeout(400);
   check(before === 1 && aliceKey(await ctx2page.evaluate(() => Object.keys(localStorage))) === 1, 'bob’s Delete all my data leaves alice’s buddy list alone', 'bob’s delete removed alice’s buddy list');
   if (ctx2page.errors.length) bad('page errors: ' + ctx2page.errors.join(' | '));
@@ -213,7 +213,7 @@ await test('walkthrough signed out', async (page) => {
   check(JSON.stringify(await stored(page)) === JSON.stringify(before), 'walkthrough wrote nothing to browser storage', 'walkthrough changed browser storage');
   // Blocked: delete, restore, backup, sharing.
   await go(page, 'data');
-  await page.click('[data-a="clear"]'); await page.click('[data-a="clear"]').catch(() => {});
+  await page.click('[data-a="clear"]'); await page.click('#cdlg-ok').catch(() => {});
   await page.waitForTimeout(200);
   check(JSON.stringify(await stored(page)).includes(MARK), 'Delete all my data is blocked during the walkthrough', 'Delete during the walkthrough removed the member’s data');
   await page.click('[data-a="tournext"]').catch(() => {});

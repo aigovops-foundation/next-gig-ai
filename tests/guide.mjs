@@ -63,7 +63,7 @@ await test('guided interview, end to end by typing', async (page) => {
   /resume or a LinkedIn/i.test(await chat(page)) ? ok('story step asks for a file') : bad('story step missing');
   await page.locator('input.gfile').setInputFiles({ name: 'resume.pdf', mimeType: 'application/pdf', buffer: EVIL_PDF });
   await page.waitForSelector('dialog[open]', { timeout: 10000 });
-  const dlg = await page.locator('dialog').innerText();
+  const dlg = await page.locator('#dlg').innerText();
   /didn’t open/.test(dlg) && /JavaScript/.test(dlg) ? ok('a PDF with JavaScript is blocked and the reason shown') : bad('hostile PDF not blocked: ' + dlg.slice(0, 200));
   await page.click('dialog button');
   /blocked by the safety check/.test(await chat(page)) ? ok('the guide says the file was blocked') : bad('guide did not report the block');
@@ -164,7 +164,7 @@ await test('review fixes: tools by name, refusals, stopping, walkthrough and del
   await page.evaluate(() => { location.hash = 'data'; });
   await page.waitForTimeout(100);
   await page.click('[data-a="clear"]');
-  await page.click('[data-a="clear"]');
+  await page.click('#cdlg-ok');
   await page.waitForTimeout(150);
   await page.evaluate(() => { location.hash = 'guide'; });
   await page.waitForTimeout(100);
@@ -175,7 +175,7 @@ await test('uploads elsewhere are scanned too', async (page) => {
   await page.goto(BASE + '#start');
   await page.locator('input.rfile').nth(1).setInputFiles({ name: 'resume.pdf.exe', mimeType: 'application/octet-stream', buffer: Buffer.concat([Buffer.from('MZ'), Buffer.alloc(100)]) });
   await page.waitForSelector('dialog[open]', { timeout: 10000 });
-  /program/.test(await page.locator('dialog').innerText()) ? ok('a program disguised as a resume is blocked in Load my story') : bad('disguised program not blocked');
+  /program/.test(await page.locator('#dlg').innerText()) ? ok('a program disguised as a resume is blocked in Load my story') : bad('disguised program not blocked');
   await page.click('dialog button');
   await page.evaluate(() => { const d = document.getElementById('frmore'); if (d) d.open = true; });
   /File safety checks/.test(await page.locator('main').innerText()) ? ok('Load my story lists the safety checks') : bad('no safety panel');

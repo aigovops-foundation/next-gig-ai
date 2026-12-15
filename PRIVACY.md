@@ -81,7 +81,12 @@ changes you apply are kept. See ADR 0009.
 **Copy the end-to-end plan for Fo** puts your target roles, location, the roles you track, your
 chosen services and saved sign-up answers on your clipboard only. If you paste it into your own Wajo
 chat, Wajo holds it under Wajo's terms. An update you paste back from Fo is read on this device and
-nothing from it is saved until you apply it. See ADR 0011.
+nothing from it is saved until you apply it. See ADR 0011. Inside Claude, **Send the plan to my Fo**
+sends that same text through your own Wajo connector, **Tell Fo "go"** sends the word "go", and
+**Get Fo's latest update** reads your Fo chat for the last update line, which you then check before
+anything is saved. The app keeps Fo's conversation handle with your data so it can continue the same
+chat; it is never shown. If you tick the daily check, the plan asks your Fo to check your inbox once a
+day, read-only, until you tell Fo to stop. That runs in your Wajo, not in Next Gig. See ADR 0019.
 A wrong passphrase, or a file that was changed, loads nothing. Contents are checked the same way as a
 restored backup before anything is replaced. `tests/datafile.mjs` checks all of this on every pull
 request. See ADR 0007.
@@ -120,6 +125,8 @@ analytics or other third parties.
   you pick through your own connectors. It does not send email or change files.
 - **Hand to Wajo** (inside Claude only): the task you write is sent to your Wajo assistant, which
   is asked to check with you before it sends anything.
+- **Talk it through with Fo** (inside Claude only): asks your Wajo connector for a one-time voice-call
+  link to your own Fo. The call happens in Wajo, under Wajo's terms.
 - **Voice mode** (Answer by voice, Just talk): when you tap the microphone button, your speech is
   turned into text by Claude's dictation when you use the app inside Claude, or otherwise by your
   browser's or device's speech service. Depending on the browser, that service may send the audio

@@ -60,6 +60,7 @@ jobs:
       - run: node datafile.mjs
       - run: node safe-text.mjs
       - run: node guide.mjs
+      - run: node fo.mjs
       - run: node i18n.mjs
       - run: node i18n.mjs --webkit
       - run: node personas.mjs

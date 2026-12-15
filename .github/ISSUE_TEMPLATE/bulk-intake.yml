@@ -1,0 +1,34 @@
+name: Bulk intake (maintainers)
+description: A list of items for Devin to split into one issue each. No code is written.
+title: "bulk-intake: "
+labels: ["bulk-intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Paste a list, one item per line, or a CSV with columns `title,area,details`.
+        A Devin Automation files one issue per item with `area:` labels and stops (ADR 0019).
+        It never adds a start label and never writes code. Synthetic or public material only:
+        no member names, emails, resumes or contacts.
+  - type: textarea
+    id: items
+    attributes:
+      label: Items
+      description: One per line, or CSV with a header row.
+      placeholder: |
+        title,area,details
+        Pipeline sort resets after reload,app,Sort by stage then reload; order goes back to added date
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where these came from
+      description: For example "Bob's voice notes, Dec 15" or "Jan session whiteboard".
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data
+      options:
+        - label: This list has no personal details about any member
+          required: true

@@ -1,7 +1,8 @@
 # Feedback loop: changes come from members, one bounded fix at a time
 
-Next Gig does not run standing automation. Nothing re-checks vendor sites on a schedule, and no
-agent works in the background. Changes start from members' own comments in the app (ADR 0010).
+Changes start from members' own comments in the app (ADR 0010). Agents start on GitHub events and
+on three capped schedules (ADR 0019), never on a member's data. Nothing re-checks vendor sites on a
+schedule.
 
 ## How feedback arrives
 
@@ -36,6 +37,7 @@ agent works in the background. Changes start from members' own comments in the a
 
 ## What we don't do
 
-- No weekly or nightly re-checks of vendor sites, and no scheduled agent sessions.
+- No weekly or nightly re-checks of vendor sites. The only scheduled agent runs are the three in
+  ADR 0019 (nightly triage, weekly dependency sweep, a member's own opt-in Fo inbox check).
 - No feedback collection server, analytics or tracking.
 - No fixes without a maintainer's label.

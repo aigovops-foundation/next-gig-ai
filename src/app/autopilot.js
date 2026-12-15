@@ -150,3 +150,138 @@ async function toWajo(task) {
   }
   wajoBusy = false;
 }
+
+/* ---------- Fo end-to-end plan, sent and read back in one tap (ADR 0019) ---------- */
+// Runs only when the member presses a button, through their own Wajo connector in Claude.
+// The conversation id is an internal handle: kept in state, never shown.
+const FO_CID = /^[A-Za-z0-9_.:-]{1,200}$/;
+// The last NEXTGIG-UPDATE line in a reply, alone, so prose around it can't break the JSON.
+// The plan's own blank example line is never an update.
+function foLine(s) {
+  const t = String(s || '');
+  let i = t.length;
+  while ((i = t.lastIndexOf('NEXTGIG-UPDATE v1', i - 1)) >= 0) {
+    const e = t.indexOf('\n', i),
+      line = t.slice(i, e < 0 ? t.length : e);
+    if (!/"company"\s*:\s*""\s*,\s*"role"\s*:\s*""\s*,\s*"stage"\s*:\s*""/.test(line)) return line;
+    if (i === 0) break;
+  }
+  return '';
+}
+// A transcript turn the member wrote (the sent plan, "go") is never read as Fo's update.
+const foMine = (t) =>
+  t && typeof t === 'object' && /^(user|member|human|me)$/i.test(String(t.role || t.author || t.from || ''));
+let foBusy = false;
+function foSay(title, txt, extra) {
+  dlg.innerHTML = `<h2 id="dlgt">${esc(title)}</h2><div class="out">${esc(txt)}</div>${extra || ''}<div class="row"><a class="btn" href="https://wajo.ai" target="_blank" rel="noopener">Open Wajo</a><button class="pri" id="fcancel">Close</button></div>`;
+  dlg.showModal();
+  document.getElementById('fcancel').onclick = () => dlg.close();
+}
+// S0 is the member's data the request started from. If another data file is opened while Fo
+// works, the reply is dropped rather than saved into the wrong file (foStale).
+async function foTurn(S0, message, fresh) {
+  let cid = S0.fo && FO_CID.test(S0.fo.cid || '') ? S0.fo.cid : '';
+  const input = fresh || !cid ? { message, newConversation: true } : { message, conversationId: cid };
+  let r = asObj(await call('wajo', 'ask_fo', input)),
+    n = 0;
+  if (r && typeof r.conversationId === 'string' && FO_CID.test(r.conversationId)) cid = r.conversationId;
+  if (S === S0 && cid && cid !== S0.fo.cid) {
+    S0.fo.cid = cid;
+    save();
+  }
+  while (r && r.status === 'working' && n++ < 3 && S === S0) {
+    if (r.progress) toast('Fo: ' + String(r.progress).slice(0, 140));
+    r = asObj(
+      await call(
+        'wajo',
+        'get_fo_reply',
+        cid ? { conversationId: cid, waitSeconds: 40 } : { waitSeconds: 40 },
+      ),
+    );
+  }
+  return r;
+}
+function foStale(S0) {
+  if (S === S0) return false;
+  toast('Your data changed while Fo was working, so nothing from Fo was saved. Try again.');
+  return true;
+}
+async function foAct(kind) {
+  if (DEMO) {
+    toast(DEMO_OFF);
+    return;
+  }
+  if (!(await cap('mcp'))) {
+    toast('This works when Next Gig is open from its claude.ai link with Wajo connected.');
+    return;
+  }
+  if (foBusy) {
+    toast('Fo is still working on the last request');
+    return;
+  }
+  foBusy = true;
+  const S0 = S;
+  try {
+    if (kind === 'send' || kind === 'go') {
+      if (kind === 'go' && !S0.fo.cid) {
+        toast('Send the plan to Fo first');
+        return;
+      }
+      toast(kind === 'send' ? 'Sending the plan to your Fo…' : 'Telling Fo “go”…');
+      const r = await foTurn(S0, kind === 'send' ? foPlaybook() : 'go', kind === 'send');
+      if (foStale(S0)) return;
+      const txt = (r && (r.response || r.progress)) || longestStr(r) || 'Fo has it.';
+      foSay(
+        'Fo says',
+        txt,
+        `<p class="small">${r && r.status === 'working' ? 'Fo is still on it and keeps working if you leave. Press Get Fo’s latest update later.' : 'When Fo finishes a stage, press Get Fo’s latest update, then Tell Fo “go” for the next one.'}</p>`,
+      );
+      if (foLine(txt)) {
+        const e = foImport(foLine(txt));
+        if (!e && MAIL && MAIL.items && MAIL.items.length) toast('Fo’s update is ready to check in Pipeline');
+      }
+    } else if (kind === 'get') {
+      if (!S0.fo.cid) {
+        toast('Send the plan to Fo first');
+        return;
+      }
+      const c = asObj(await call('wajo', 'get_fo_conversation', { conversationId: S0.fo.cid }));
+      if (foStale(S0)) return;
+      const turns = findArr(c, ['turns', 'messages', 'transcript', 'items']);
+      let hit = '';
+      for (const t of turns) if (!foMine(t)) hit = foLine(typeof t === 'string' ? t : longestStr(t)) || hit;
+      if (!hit) {
+        toast('No update line from Fo yet. Fo adds one after stages 3 to 7.');
+        return;
+      }
+      const e = foImport(hit);
+      if (e) toast(e);
+      else if (!(MAIL && MAIL.items && MAIL.items.length)) {
+        MAIL = null;
+        toast('Fo’s latest update has nothing new for your pipeline.');
+      } else {
+        toast('Fo’s update is ready to check');
+        location.hash = 'pipeline';
+      }
+    } else if (kind === 'call') {
+      const r = asObj(await call('wajo', 'start_fo_call', {}));
+      const u = String((r && (r.url || r.link || r.callUrl)) || longestStr(r) || '');
+      if (!/^https:\/\/[^\s"'<>]+$/.test(u)) {
+        toast('Fo could not start a call just now. Try again in a minute.');
+        return;
+      }
+      dlg.innerHTML = `<h2 id="dlgt">Talk it through with Fo</h2><p>Tap to start a voice call with your own Fo, in your browser. No phone number is used. The link works once and expires in 10 minutes.</p><div class="row"><a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">Start the call</a><button id="fcancel">Close</button></div>`;
+      dlg.showModal();
+      document.getElementById('fcancel').onclick = () => dlg.close();
+    }
+  } catch (e) {
+    toast(
+      e && e.code === 'unavailable'
+        ? 'Wajo is not connected here. Connect it in Claude, or copy the plan instead.'
+        : 'Fo could not take that just now. Nothing changed.',
+    );
+  } finally {
+    foBusy = false;
+    render();
+  }
+}

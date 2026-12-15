@@ -18,6 +18,12 @@ Thanks for being here. Many of the people who use this app are having a hard mon
 - Bigger things (sending data somewhere new, a new connector, storing data longer) start with an
   ADR in [`docs/decisions/`](docs/decisions/).
 
+## Spanish edition
+
+When you add or change words on screen, add the Spanish to `src/content/es.json` (exact English
+sentence as the key). Spanish speakers: fixes to the translation are welcome, by PR or through
+**Send feedback**. See ADR 0018.
+
 ## Run it locally
 
 Open the committed `next-gig.html` in a browser (everything in one file), or serve the folder with any
@@ -44,7 +50,7 @@ check of the mobile wrapper. Use Node 22.12+ for the browser test dependencies. 
 
 ```sh
 node tests/filescan.mjs
-(cd tests && npm ci && npx playwright install chromium webkit && node smoke.mjs && node smoke.mjs --webkit && node accessibility.mjs && node privacy.mjs && node datafile.mjs && node safe-text.mjs && node guide.mjs)
+(cd tests && npm ci && npx playwright install chromium webkit && node smoke.mjs && node smoke.mjs --webkit && node accessibility.mjs && node privacy.mjs && node datafile.mjs && node safe-text.mjs && node guide.mjs && node i18n.mjs)
 node scripts/check-mobile.mjs
 ```
 

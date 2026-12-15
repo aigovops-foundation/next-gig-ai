@@ -103,7 +103,7 @@ async function gAnswer(v,idx,picked){const q=gq();if(!q||GD.busy)return;v=String
   if(/^(stop|pause|quit)$/.test(cmd)){gMsg(1,v);gStop();render();toast('Guide paused. Pick it up any time from Get started.');return}
   if(cmd==='back'){gMsg(1,v);if(GD.qi>0){GD.qi--;gAsk()}else if(GD.i>0){GD.i--;gEnter()}else gAsk();return}
   if(/^(skip|pass|next|not now)$/.test(cmd)||(!v&&idx==null&&!picked&&q.kind!=='signups')){gMsg(1,v||'(skipped)');if(q.onSkip){q.onSkip();save()}if(q.skipEnds)return gNextStep();GD.qi++;return gAsk()}
-  let label=v;if(q.kind==='choice'||q.kind==='file'){const opts=gOpts(q);if(idx==null)idx=gPickIdx(v,opts,q.strict);if(idx<0||idx>=opts.length){gMsg(1,v);gMsg(0,'Please choose one of: '+opts.join(', ')+'. Or say skip.');render();gSpeak('Please choose one of: '+opts.join(', '));return}label=opts[idx]}
+  let label=v;if(q.kind==='choice'||q.kind==='file'){const opts=gOpts(q);if(idx==null&&!q.strict){const k=esPick(v,opts);if(k>=0)idx=k}if(idx==null)idx=gPickIdx(v,opts,q.strict);if(idx<0||idx>=opts.length){gMsg(1,v);gMsg(0,'Please choose one of: '+opts.join(', ')+'. Or say skip.');render();gSpeak('Please choose one of: '+opts.join(', '));return}label=opts[idx]}
   if(q.kind==='tools'&&picked)label=picked.join(', ')||'(none ticked)';
   gMsg(1,label||'(done)');GD.busy=true;render();let r;
   try{r=await q.set(label,idx,picked)}catch(e){r='Sorry, that didn’t work. Try again, or say skip.'}

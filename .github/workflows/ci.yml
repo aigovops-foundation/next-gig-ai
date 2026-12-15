@@ -39,7 +39,7 @@ jobs:
       - run: node scripts/check-advisories.mjs
 
   smoke:
-    name: browser smoke and privacy tests (first visit, views, jobs, PDF and Word import, delete, data isolation, sample walkthrough, locked data file, guided interview and file safety check)
+    name: browser smoke and privacy tests (first visit, views, jobs, PDF and Word import, delete, data isolation, sample walkthrough, locked data file, guided interview and file safety check, Spanish edition)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -58,6 +58,8 @@ jobs:
       - run: node datafile.mjs
       - run: node safe-text.mjs
       - run: node guide.mjs
+      - run: node i18n.mjs
+      - run: node i18n.mjs --webkit
 
   mobile:
     name: mobile wrapper copies the same app files

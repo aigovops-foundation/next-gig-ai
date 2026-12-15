@@ -851,6 +851,7 @@ case'clear':if(b.dataset.step!=='0')FILE=null;if(b.dataset.step==='0'){arm(b,'Cl
 }});
 {{module:guide}}
 {{module:built}}
+{{module:i18n}}
 document.addEventListener('change',e=>{const t=e.target;if(DEMO&&t.type==='file'){t.value='';toast(DEMO_OFF);return}if(t.dataset&&t.dataset.mail){const x=MAIL&&MAIL.items&&MAIL.items.find(i=>i.id===t.dataset.mail);if(x)x.off=!t.checked;return}
 if(t.dataset.plan){if(t.checked)S.plan[t.dataset.plan]=1;else delete S.plan[t.dataset.plan];save();const l=t.closest('.chk');if(l)l.classList.toggle('on',t.checked);const all=PLAN.flatMap(x=>x.items),pc=Math.round(all.filter(i=>S.plan[i[0]]).length/all.length*100),r=$('.ring');if(r){r.style.setProperty('--p',pc);r.firstElementChild.textContent=pc+'%';r.setAttribute('aria-label',pc+'% complete')}}
 if(t.id==='tpl'||t.id==='tplc')renderTpl();

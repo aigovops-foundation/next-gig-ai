@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- **Español**: a Spanish edition, switched from the header and kept in this browser. Claude translated it, and a note asks Spanish speakers to send fixes through Send feedback. What you type and save is never translated (#68, ADR 0018).
 - When the safety check blocks a resume (for example an old .doc), the dialog offers to paste the resume text instead, which goes to the same review (#61).
 - Update from email skips Gmail Promotions, Social and Forums, no longer matches a bare "offer", and ignores newsletters, webinars and sales mail (#57).
 - Buddy search warns in the last three days before its lists delete themselves (30 days after loading), says so once they are gone, and PRIVACY.md documents the 30 days (#58).

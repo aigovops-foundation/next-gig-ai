@@ -30,6 +30,9 @@ function build() {
     vendorBase64(name, Object.hasOwn(lock.fonts, name) ? lock.fonts[name] : null));
   let app = inline(text('src/app/app.js'), '{{content:career-guidance}}', text('src/content/career-guidance.js') + '\n');
   for (const name of ['filescan', 'guide', 'built']) app = inline(app, `{{module:${name}}}`, text(`src/app/${name}.js`));
+  // Spanish edition (#68): the dictionary is parsed here, so a broken es.json fails the build.
+  const es = JSON.stringify(JSON.parse(text('src/content/es.json')));
+  app = inline(app, '{{module:i18n}}', inline(text('src/app/i18n.js'), '{{content:es}}', es));
   const entries = libraries.map((name) => `${JSON.stringify(name)}: ${JSON.stringify(vendorBase64(name, lock[name]))}`);
   const vendor = inline(text('src/app/vendor-inline.js'), '{{vendor-libraries}}', `{${entries.join(', ')}}`);
 

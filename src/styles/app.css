@@ -20,6 +20,10 @@ a{color:var(--blue)}
 .themebtn{min-height:40px;width:40px;padding:0;justify-content:center;background:transparent;border:1px solid #ffffff40;color:#fff}
 .themebtn:hover{border-color:#fff}
 .themebtn svg{width:18px;height:18px}
+.langbtn{min-height:40px;padding:0 10px;background:transparent;border:1px solid #ffffff40;color:#fff;font-size:14px}
+.langbtn:hover{border-color:#fff}
+.i18nnote{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:#ffffff1a;color:#fff;font-size:14px}
+.i18nnote .mini{margin:0 2px}
 .top .in{max-width:1240px;margin:auto}
 .brand{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
 .brand h1{font-size:clamp(30px,5vw,46px);font-weight:800}

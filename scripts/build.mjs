@@ -29,7 +29,7 @@ function build() {
   const fonts = text('src/styles/fonts.css').replace(/\{\{font:([\w.-]+)\}\}/g, (_, name) =>
     vendorBase64(name, Object.hasOwn(lock.fonts, name) ? lock.fonts[name] : null));
   let app = inline(text('src/app/app.js'), '{{content:career-guidance}}', text('src/content/career-guidance.js') + '\n');
-  for (const name of ['filescan', 'guide']) app = inline(app, `{{module:${name}}}`, text(`src/app/${name}.js`));
+  for (const name of ['filescan', 'guide', 'built']) app = inline(app, `{{module:${name}}}`, text(`src/app/${name}.js`));
   const entries = libraries.map((name) => `${JSON.stringify(name)}: ${JSON.stringify(vendorBase64(name, lock[name]))}`);
   const vendor = inline(text('src/app/vendor-inline.js'), '{{vendor-libraries}}', `{${entries.join(', ')}}`);
 

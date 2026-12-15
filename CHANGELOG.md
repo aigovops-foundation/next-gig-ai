@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Update from email skips Gmail Promotions, Social and Forums, no longer matches a bare "offer", and ignores newsletters, webinars and sales mail (#57).
 - Buddy search warns in the last three days before its lists delete themselves (30 days after loading), says so once they are gone, and PRIVACY.md documents the 30 days (#58).
 - Data file passphrase: a live strength hint (too short, weak, OK, strong) and a **Suggest a passphrase** button that makes five random words on the device (#60).
 - Two-tap confirm buttons (Remove from this browser, Close the data file, Keep only in my data file, Delete a job) go back to normal after 4 seconds if not confirmed, like Delete all my data (#59).

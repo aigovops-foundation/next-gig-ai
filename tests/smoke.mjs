@@ -203,6 +203,29 @@ for (const [file, want] of [['sample.pdf', 'Jordan Sample - AI Governance Lead']
   });
 }
 
+await test('email tracking ignores newsletters and promotions (#57)', async (page) => {
+  await page.goto(BASE);
+  const cases = [
+    ['Special offer: 40% off all courses this week', ''],
+    ['Limited-time offer on premium job alerts. Unsubscribe anytime', ''],
+    ['Top 10 interview tips for 2027 | Weekly newsletter', ''],
+    ['Webinar: how to ace your next interview', ''],
+    ['Thank you for applying to Example Health', 'Applied'],
+    ['Interview availability for the AI Governance Lead role', 'Interview'],
+    ['Your offer letter from Example Health', 'Offer'],
+    ['Update on your application: we are not moving forward', 'Closed'],
+    ['Phone screen with our recruiter', 'Screen'],
+    ['Interview invitation: Account Manager', 'Interview', 'Please share your availability. Unsubscribe from recruiting emails.'],
+    ['Interview invitation: Deals Desk Analyst', 'Interview'],
+    ['Thank you for applying: Deals Desk Analyst', 'Applied', 'We received your application. Manage email preferences or unsubscribe.'],
+    ['Your weekly digest', '', 'Top 5 interview tips and a special offer. Unsubscribe.'],
+    ['Offer of employment: Senior Analyst', 'Offer'],
+  ];
+  const wrong = [];
+  for (const [subject, want, snip] of cases) { const got = await page.evaluate(([a, b]) => mailStage(a, b), [subject, snip || '']); if (got !== want) wrong.push(`${subject} -> ${got || '(none)'}`); }
+  wrong.length ? bad('misread: ' + wrong.join('; ')) : ok(`${cases.length} subject lines classified as expected`);
+});
+
 await test('buddy lists say when they expire (#58)', async (page) => {
   await page.goto(BASE);
   const put = (days) => page.evaluate((d) => localStorage.setItem('aigovops-nextgig-buddies-v1', JSON.stringify({ ph: [{ n: 'Sam Example', h: '', c: 'Example Co', t: '', u: '' }], li: [], at: Date.now() - d * 864e5 })), days);

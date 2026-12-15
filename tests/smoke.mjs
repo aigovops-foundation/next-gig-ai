@@ -224,6 +224,25 @@ await test('buddy lists say when they expire (#58)', async (page) => {
   left === '1' ? ok('the expiry marker holds no contact data') : bad(`unexpected marker: ${left}`);
 });
 
+await test('a two-click confirm resets if not confirmed (#59)', async (page) => {
+  await page.goto(BASE + '#pipeline');
+  await page.click('[data-a="addjob"]');
+  await page.fill('#f-company', 'Keep Me Co');
+  await page.fill('#f-role', 'Analyst');
+  await page.click('#frm button[type="submit"]');
+  await page.evaluate(() => { location.hash = 'data'; });
+  const btn = page.locator('button[data-a="wipelocal"]');
+  await btn.waitFor();
+  const before = await btn.textContent();
+  await btn.click();
+  const armed = await btn.textContent();
+  await page.waitForTimeout(4400);
+  const after = await btn.textContent();
+  await btn.click();
+  const stillThere = /Keep Me Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || ''));
+  armed !== before && after === before && stillThere ? ok('Remove from this browser goes back to normal after 4 seconds, and one later tap only arms it again') : bad(`armed=${armed} after=${after} kept=${stillThere}`);
+});
+
 await test('Delete all my data', async (page) => {
   await page.goto(BASE + '#pipeline');
   await page.click('[data-a="addjob"]');

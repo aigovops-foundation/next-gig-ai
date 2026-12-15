@@ -228,6 +228,32 @@ await test('expired buddies in file', async (page) => {
   check(!t.includes('Old Buddy') && /Your buddy lists were deleted/.test(t) && !/Your buddy lists delete themselves on/.test(t), 'a list past 30 days is dropped with a notice, not a warning about a past date', 'an expired list from a file was shown or warned about');
 });
 
+console.log('\n  [passphrase strength hint and suggestion (#60)]');
+await test('passphrase hint', async (page) => {
+  await page.goto(BASE);
+  await go(page, 'data');
+  await page.click('button[data-a="vfsave"]');
+  await page.fill('#vf-p1', 'password12345');
+  check(/^Weak/.test(await page.textContent('#vf-str')), 'a common passphrase is called weak', 'a common passphrase was not flagged');
+  await page.fill('#vf-p1', 'velvet harbor tulip comet');
+  check(/^Strong/.test(await page.textContent('#vf-str')), 'four unrelated words are called strong', 'four words were not called strong');
+  await page.click('#vf-sug');
+  const [a, b] = [await page.inputValue('#vf-p1'), await page.inputValue('#vf-p2')];
+  check(a === b && /^[a-z]+(-[a-z]+){4}$/.test(a) && (await page.textContent('#vf-sugout')).includes(a), 'Suggest fills both boxes with five random words and shows them to write down', `unexpected suggestion: ${a}`);
+  const second = (await page.click('#vf-sug'), await page.inputValue('#vf-p1'));
+  check(second !== a, 'each suggestion is different', 'the same suggestion came twice');
+  await page.type('#vf-p2', 'x');
+  check((await page.textContent('#vf-sugout')) === '', 'editing a box clears the shown suggestion', 'a stale suggestion stayed on screen after an edit');
+  await page.click('#vf-sug');
+  await page.click('#vf-x');
+  await page.click('button[data-a="vfsave"]');
+  check((await page.textContent('#vf-sugout')) === '' && (await page.inputValue('#vf-p1')) === '', 'closing the dialog clears the suggestion', 'the suggestion survived closing the dialog');
+  await page.fill('#vf-p1', '\u{1F600}'.repeat(24));
+  check(/^Weak/.test(await page.textContent('#vf-str')), 'a repeated emoji is called weak', 'a repeated emoji was not flagged');
+  await page.fill('#vf-p1', 'abcdabcdabcdabcd');
+  check(/^Weak/.test(await page.textContent('#vf-str')), 'a repeated short pattern is called weak', 'a repeated pattern was not flagged');
+});
+
 console.log('\n  [hostile contents are sanitized]');
 await test('hostile', async (page) => {
   const evil = '<img src=x onerror="window.__x=1">';

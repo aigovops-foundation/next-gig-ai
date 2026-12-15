@@ -3,6 +3,9 @@
 ## 0.1.0 (unreleased, incubating)
 
 - Buddy search warns in the last three days before its lists delete themselves (30 days after loading), says so once they are gone, and PRIVACY.md documents the 30 days (#58).
+- Data file passphrase: a live strength hint (too short, weak, OK, strong) and a **Suggest a passphrase** button that makes five random words on the device (#60).
+- Two-tap confirm buttons (Remove from this browser, Close the data file, Keep only in my data file, Delete a job) go back to normal after 4 seconds if not confirmed, like Delete all my data (#59).
+- New **How I built this** page (More, and a footer link, `#built`): the five-day story of building Next Gig with Claude, Devin and Wajo.ai, from the repository's own history, with a thank-you to Cory Christmas at Cognition.
 - Once the three first-run steps are done, Get started invites feedback in one line, which opens the feedback box for Get started (#62 part 3, ADR 0015).
 - Send feedback has an **Email it** option, so members without a GitHub account can send feedback from their own email app to the Foundation inbox (#53).
 - `floot-app/` is marked frozen at its Dec 10 state, with a list of the features it lacks, so nobody deploys it thinking it matches the app (#56).

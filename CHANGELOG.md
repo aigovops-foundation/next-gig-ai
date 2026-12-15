@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Two-tap confirm buttons (Remove from this browser, Close the data file, Keep only in my data file, Delete a job) go back to normal after 4 seconds if not confirmed, like Delete all my data (#59).
 - New **How I built this** page (More, and a footer link, `#built`): the five-day story of building Next Gig with Claude, Devin and Wajo.ai, from the repository's own history, with a thank-you to Cory Christmas at Cognition.
 - Once the three first-run steps are done, Get started invites feedback in one line, which opens the feedback box for Get started (#62 part 3, ADR 0015).
 - Send feedback has an **Email it** option, so members without a GitHub account can send feedback from their own email app to the Foundation inbox (#53).

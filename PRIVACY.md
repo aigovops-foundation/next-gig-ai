@@ -100,6 +100,8 @@ Backups you download include the check-in, so share them with care. Next Gig is 
 if you're struggling, the support lines in that step are free and confidential.
 
 Buddy search contact lists (phone contacts, LinkedIn Connections.csv) never leave your device.
+They delete themselves 30 days after you load them. Buddy search shows the date, warns you in the
+last three days, and says so once they are gone; load the files again to keep matching.
 
 ## What loads automatically
 

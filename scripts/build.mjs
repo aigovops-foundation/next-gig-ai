@@ -37,7 +37,7 @@ function build(lite) {
   const fonts = text('src/styles/fonts.css').replace(/\{\{font:([\w.-]+)\}\}/g, (_, name) =>
     vendorBase64(name, Object.hasOwn(lock.fonts, name) ? lock.fonts[name] : null));
   let app = inline(text('src/app/app.js'), '{{content:career-guidance}}', text('src/content/career-guidance.js') + '\n');
-  for (const name of ['filescan', 'guide']) app = inline(app, `{{module:${name}}}`, text(`src/app/${name}.js`));
+  for (const name of ['filescan', 'guide', 'built']) app = inline(app, `{{module:${name}}}`, text(`src/app/${name}.js`));
   let vendor;
   if (lite) {
     const pins = libraries.map((name) => { vendorBase64(name, lock[name]); return `${JSON.stringify(name)}: ${JSON.stringify(sri(read(`src/vendor/${name}`)))}`; });

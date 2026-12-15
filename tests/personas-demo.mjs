@@ -2,7 +2,7 @@
 // Builds a step-by-step demo page from a persona run with videos.
 // Run after: node personas.mjs --video   Then: node personas-demo.mjs
 // Writes tests/out/personas/index.html beside the clips, screenshots and report.json.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HERE } from './browser-app.mjs';
 
@@ -13,6 +13,10 @@ const all = R.personas.flatMap((p) => [...p.steps.flatMap((s) => s.checks), ...p
 const passed = all.filter((c) => c.ok).length;
 const failed = all.filter((c) => !c.ok && !c.finding).length;
 const day = R.generated.slice(0, 10);
+const WK = existsSync(join(OUT, 'report-webkit.json')) ? JSON.parse(readFileSync(join(OUT, 'report-webkit.json'), 'utf8')) : null;
+const wkAll = WK ? WK.personas.flatMap((p) => [...p.steps.flatMap((s) => s.checks), ...p.journeyChecks]) : [];
+const wkPass = wkAll.filter((c) => c.ok).length;
+const voiced = R.personas.some((p) => p.steps.some((s) => s.narr));
 
 const check = (c) => `<li class="${c.ok ? 'ok' : c.finding ? 'warn' : 'bad'}"><span aria-hidden="true">${c.ok ? '✓' : c.finding ? '!' : '✗'}</span> ${c.finding ? '<b>Bug found:</b> ' : ''}${esc(c.msg)}</li>`;
 const step = (p, s) => `<article class="step" id="${p.id}-${s.n}">
@@ -71,7 +75,8 @@ footer{margin:40px 0;color:var(--mut);font-size:14px}
 <section class="hero"><div class="wrap">
 <h1>Three job seekers, first visit to hired</h1>
 <p>An end-to-end test of Next Gig with three made-up people. Each files their information a different way: by voice inside Claude, in bulk with Wajo, and by typing in the downloaded file with no AI. Every step has a short recording and the checks it passed.</p>
-<div class="stats"><div>${R.personas.length}<span>personas</span></div><div>${R.personas.reduce((n, p) => n + p.steps.length, 0)}<span>steps, each recorded</span></div><div>${passed}<span>checks passed</span></div><div class="${failed ? 'acc' : ''}">${failed}<span>failed</span></div><div class="acc">${R.findings.length}<span>bug found</span></div></div>
+<div class="stats"><div>${R.personas.length}<span>personas</span></div><div>${R.personas.reduce((n, p) => n + p.steps.length, 0)}<span>steps, each recorded</span></div><div>${passed}<span>checks passed</span></div><div class="${failed ? 'acc' : ''}">${failed}<span>failed</span></div>${WK ? `<div>${wkPass}/${wkAll.length}<span>also pass on iPhone Safari (WebKit)</span></div>` : ''}${R.findings.length ? `<div class="acc">${R.findings.length}<span>bug found</span></div>` : ''}</div>
+${voiced ? '<p>Turn the sound on: each step is narrated.</p>' : ''}
 </div></section>
 <div class="wrap">
 <nav class="scroll" aria-label="Personas">${R.personas.map((p) => `<a href="#${p.id}">${esc(p.name)}</a>`).join('')}<a href="#lanes">How each agent files</a></nav>
@@ -84,7 +89,7 @@ ${R.personas.map(persona).join('\n')}
 <div><h4>Devin</h4><p>Not inside the app. Devin reviews every pull request and can run this persona suite in its own sessions (<code>node personas.mjs</code>), so a change that breaks a journey shows up before it is merged.</p></div>
 <div><h4>No AI</h4><p>The downloaded file works alone: several documents at once into the library, typing to the guide, the pipeline board. Features that need Claude say so. (Priya’s route.)</p></div>
 </div></section>
-<footer>Run on ${esc(day)} in headless Chromium at phone size (390 × 844). People, employers, emails and documents are synthetic. Claude, Wajo and speech were stand-ins that recorded what the app asked of them; nothing was sent anywhere. Source: tests/personas.mjs in aigovops-foundation/next-gig-ai.</footer>
+<footer>Run on ${esc(day)}. Videos: headless Chromium at phone size (390 × 844)${WK ? `; the same journeys also ran in WebKit as an iPhone 13 (${wkPass} of ${wkAll.length} checks passed)` : ''}.${voiced ? ' Narration: an ElevenLabs voice (Valerius) reading tests/personas-narration.json.' : ''} An earlier run found that picking two resumes at once dropped the first one (issue #105); that is fixed and now checked. People, employers, emails and documents are synthetic. Claude, Wajo and speech were stand-ins that recorded what the app asked of them; nothing was sent anywhere. Source: tests/personas.mjs in aigovops-foundation/next-gig-ai.</footer>
 </div></body></html>`;
 writeFileSync(join(OUT, 'index.html'), html);
 console.log('wrote', join(OUT, 'index.html'));

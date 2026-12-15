@@ -26,6 +26,15 @@ const IPHONE = process.argv.includes('--webkit'); // iPhone 13 in WebKit, the en
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
 const OUT = join(HERE, 'out', 'personas');
 const FX = join(HERE, 'fixtures', 'personas');
+// Optional spoken narration: one mp3 per step at tests/out/narration/<persona>-<NN>.mp3, made from
+// personas-narration.json with any text-to-speech service. Steps last at least as long as their line.
+const NARR = join(HERE, 'out', 'narration');
+const narrFor = (key) => {
+  const f = join(NARR, key + '.mp3');
+  if (!VIDEO || !existsSync(f)) return null;
+  const d = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
+  return d > 0 ? { f, d } : null;
+};
 const PACE = VIDEO ? 650 : 0; // a pause after each action so the videos can be followed
 const SIZE = { width: 390, height: 844 };
 
@@ -135,12 +144,15 @@ async function persona(def, journey) {
       cur = { n: P.steps.length + 1, title, how, start: (Date.now() - t0) / 1000, checks: [], lines: [] };
       P.steps.push(cur);
       console.log(`  ${cur.n}. ${title}`);
+      const narr = narrFor(`${def.id}-${String(cur.n).padStart(2, '0')}`);
+      if (narr) cur.narr = narr;
       try {
         await fn();
       } catch (e) {
         api.check(false, 'stopped: ' + e.message.split('\n')[0]);
       }
       await pause(PACE * 1.5);
+      if (narr) await pause(Math.max(0, (cur.start + narr.d + 0.6) * 1000 - (Date.now() - t0)));
       if (VIDEO) {
         cur.shot = `${def.id}-${String(cur.n).padStart(2, '0')}.png`;
         await page.screenshot({ path: join(OUT, cur.shot) }).catch(() => (cur.shot = null));
@@ -774,10 +786,16 @@ if (VIDEO) {
     writeFileSync(title, `${P.name} · ${P.lane}`);
     const vf = `pad=${SIZE.width}:${SIZE.height + 120}:0:44:color=0x0b1f4b,drawtext=fontfile=${font}:textfile=${title}:fontcolor=white:fontsize=17:x=12:y=13,subtitles=${srt}:force_style='FontName=DejaVu Sans,FontSize=9,PrimaryColour=&H00FFFFFF,BorderStyle=3,OutlineColour=&H004B1F0B,MarginV=8,Alignment=2'`;
     const full = join(OUT, P.video);
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', webm, '-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', full]);
+    const voiced = P.steps.filter((s) => s.narr);
+    const audioIn = voiced.flatMap((s) => ['-i', s.narr.f]);
+    const mix = voiced.length
+      ? ['-filter_complex', voiced.map((s, i) => `[${i + 1}:a]adelay=${Math.round(s.start * 1000)}:all=1[a${i}]`).join(';') + ';' + voiced.map((s, i) => `[a${i}]`).join('') + `amix=inputs=${voiced.length}:normalize=0[aout]`, '-map', '0:v', '-map', '[aout]', '-c:a', 'aac', '-b:a', '96k']
+      : [];
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', webm, ...audioIn, '-vf', vf, ...mix, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', full]);
     for (const s of P.steps) {
       s.clip = `${P.id}-${String(s.n).padStart(2, '0')}.mp4`;
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, s.start - 0.2)), '-to', String(s.end + 0.3), '-i', full, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(OUT, s.clip)]);
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, s.start - 0.2)), '-to', String(s.end + 0.3), '-i', full, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...(s.narr ? ['-c:a', 'aac', '-b:a', '96k'] : ['-an']), join(OUT, s.clip)]);
+      if (s.narr) s.narr = { seconds: Math.round(s.narr.d * 10) / 10 };
     }
   }
   rmSync(join(OUT, 'raw'), { recursive: true, force: true });

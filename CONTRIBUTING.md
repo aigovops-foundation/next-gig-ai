@@ -66,7 +66,7 @@ node tests/filescan.mjs
 node scripts/check-mobile.mjs
 ```
 
-Persona journeys (`tests/personas.mjs`) walk three made-up job seekers from first visit to hired. With ffmpeg installed, `node personas.mjs --video && node personas-demo.mjs` writes a captioned clip per step and a demo page to `tests/out/personas/` (not committed). Rebuild the persona documents with `python3 tests/fixtures/personas/make-fixtures.py`.
+Persona journeys (`tests/personas.mjs`) walk three made-up job seekers from first visit to hired. With ffmpeg installed, `node personas.mjs --video && node personas.mjs --webkit --report && node personas-demo.mjs` writes a captioned clip per step and a demo page to `tests/out/personas/` (not committed). To narrate the clips, put one mp3 per line of `tests/personas-narration.json` in `tests/out/narration/` (for example `maya-01.mp3`) before the video run; each step then lasts at least as long as its line. Rebuild the persona documents with `python3 tests/fixtures/personas/make-fixtures.py`.
 
 Test fixtures in `tests/fixtures/` are synthetic. Never commit a real resume or contact list.
 

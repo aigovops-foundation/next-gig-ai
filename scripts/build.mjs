@@ -7,6 +7,28 @@ const text = (path) => read(path).toString('utf8').replace(/\r\n?/g, '\n');
 const MODULES = ['demo', 'views', 'offline', 'filescan', 'parse', 'connectors', 'voice', 'buddies', 'autopilot', 'hired', 'coffee', 'forms', 'datafile', 'guide', 'built', 'i18n'];
 const libraries = ['pdf.min.mjs', 'pdf.worker.min.mjs', 'mammoth.browser.min.js'];
 
+// ADR 0020: the app's fixed spoken lines, recorded once with ElevenLabs (src/content/voice-lines.json,
+// audio in src/voice/). The page only ever plays these files; it never calls ElevenLabs.
+function voiceLines() {
+  const manifest = JSON.parse(text('src/content/voice-lines.json'));
+  const source = MODULES.map((name) => text(`src/app/${name}.js`)).join('\n');
+  const seen = new Set();
+  return manifest.lines.map(({ id, text: line }) => {
+    if (!/^[a-z0-9-]+$/.test(id) || seen.has(id)) throw new Error(`voice-lines.json: bad or repeated id ${id}`);
+    // A reworded question would leave a recording nobody hears: re-record it or remove the line.
+    if (!source.includes(line)) throw new Error(`voice-lines.json: "${id}" is no longer said anywhere in src/app/. Re-record it or remove it (ADR 0020).`);
+    seen.add(id);
+    return { id, line, bytes: read(`src/voice/${id}.mp3`) };
+  });
+}
+// Keyed by the spoken text, with runs of spaces collapsed, exactly as say() looks it up.
+function voiceClips(lite) {
+  const clips = {};
+  for (const { id, line, bytes } of voiceLines())
+    clips[line.replace(/\s+/g, ' ').trim()] = lite ? `voice/${id}.mp3` : `data:audio/mpeg;base64,${bytes.toString('base64')}`;
+  return JSON.stringify(clips);
+}
+
 function inline(template, marker, value) {
   const pos = template.indexOf(marker);
   if (pos === -1 || template.indexOf(marker, pos + marker.length) !== -1) {
@@ -40,7 +62,11 @@ function build(lite) {
   let app = inline(text('src/app/app.js'), '/*{{content:career-guidance}}*/', text('src/content/career-guidance.js'));
   // Spanish edition (#68): the dictionary is parsed here, so a broken es.json fails the build.
   const es = JSON.stringify(JSON.parse(text('src/content/es.json')));
-  const moduleText = (name) => name === 'i18n' ? inline(text('src/app/i18n.js'), '/*{{content:es}}*/ {}', es) : text(`src/app/${name}.js`);
+  const moduleText = (name) => {
+    if (name === 'i18n') return inline(text('src/app/i18n.js'), '/*{{content:es}}*/ {}', es);
+    if (name === 'voice') return inline(text('src/app/voice.js'), '/*{{voice-clips}}*/ {}', voiceClips(lite));
+    return text(`src/app/${name}.js`);
+  };
   // #64: app.js is the core (state, storage, helpers, routing and events); each section lives in
   // src/app/<name>.js and is inlined where its marker stands, in order, into one script.
   for (const name of MODULES) app = inline(app, `/*{{module:${name}}}*/`, moduleText(name).replace(/\n$/, ''));
@@ -92,6 +118,7 @@ function outputs() {
   const index = build(true);
   const out = [['index.html', index], ['next-gig.html', build(false)], ['sw.js', serviceWorker(index)]];
   for (const name of libraries) out.push([`vendor/${name}`, read(`src/vendor/${name}`)]);
+  for (const { id, bytes } of voiceLines()) out.push([`voice/${id}.mp3`, bytes]);
   return out;
 }
 
@@ -106,6 +133,8 @@ function addCsp(html, lite) {
     `script-src 'self' ${hashes.join(' ')} blob:`,
     "style-src 'unsafe-inline'",
     "img-src 'self' data: blob:",
+    // The recorded voice clips: same-origin files on Pages, inlined in the single file.
+    lite ? "media-src 'self'" : 'media-src data:',
     "font-src data:",
     "connect-src 'none'",
     "manifest-src 'self'",
@@ -122,6 +151,7 @@ try {
   if (args.length && !check) throw new Error('Usage: node scripts/build.mjs [--check]');
 
   mkdirSync(new URL('vendor/', root), { recursive: true });
+  mkdirSync(new URL('voice/', root), { recursive: true });
   const stale = [];
   for (const [path, bytes] of outputs()) {
     if (check) {
@@ -137,7 +167,7 @@ try {
     }
   }
   if (stale.length) throw new Error(`${stale.join(', ')} missing or differ from src/. Run node scripts/build.mjs and commit the result.`);
-  console.log(check ? 'index.html, next-gig.html, sw.js and vendor/ match the build.' : 'Built index.html, next-gig.html, sw.js and vendor/.');
+  console.log(check ? 'index.html, next-gig.html, sw.js, vendor/ and voice/ match the build.' : 'Built index.html, next-gig.html, sw.js, vendor/ and voice/.');
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

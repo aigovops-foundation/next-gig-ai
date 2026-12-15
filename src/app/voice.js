@@ -7,13 +7,36 @@ const voiceNote = () =>
   (DICT
     ? 'Your speech is turned into text by Claude’s dictation, through your Claude account.'
     : 'Your speech is turned into text by your browser’s or device’s speech service. Depending on the browser, the audio may go to its maker to be processed (Chrome uses Google’s service, Safari uses Apple’s).') +
-  ' Questions are read aloud by Claude’s text-to-speech inside Claude, or by your device’s own voice. Prefer not to speak? Type your answer in the box instead.';
+  ' Questions are read aloud in a recorded voice that comes with the app (made once with ElevenLabs; nothing you say or type goes to ElevenLabs). Anything else is read by Claude’s text-to-speech inside Claude, or by your device’s own voice. Prefer not to speak? Type your answer in the box instead.';
 cap('dictation').then((d) => {
   DICT = d;
   const n = document.getElementById('vnote');
   if (n) n.textContent = voiceNote();
 });
+// ADR 0020: the app's fixed questions, recorded once with ElevenLabs and shipped with the app, keyed
+// by their exact English text. The build fills this in; the page only plays the files.
+const VCLIPS = /*{{voice-clips}}*/ {};
+let VAUD = null;
+function playClip(t) {
+  const k = String(t).replace(/\s+/g, ' ').trim();
+  if (LANG !== 'en' || !Object.hasOwn(VCLIPS, k)) return null;
+  stopSay();
+  return new Promise((r) => {
+    try {
+      const a = new Audio(VCLIPS[k]);
+      VAUD = a;
+      a.onended = a.onpause = () => r(true);
+      a.onerror = () => r(false);
+      a.play().catch(() => r(false));
+    } catch (e) {
+      r(false);
+    }
+  });
+}
 async function say(t) {
+  // A recorded line if there is one; if it can't play (blocked, offline), fall through to a voice.
+  const clip = playClip(t);
+  if (clip && (await clip)) return;
   const tt = await cap('tts');
   if (tt) {
     try {
@@ -36,6 +59,12 @@ async function say(t) {
   }
 }
 function stopSay() {
+  if (VAUD) {
+    try {
+      VAUD.pause();
+    } catch (e) {}
+    VAUD = null;
+  }
   cap('tts').then((tt) => {
     try {
       tt && tt.stop();

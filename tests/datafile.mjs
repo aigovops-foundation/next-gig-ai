@@ -218,6 +218,42 @@ await test('rounds kept on re-save', async (page) => {
   await ctx.close();
 });
 
+console.log('\n  [an old buddy list in a data file is deleted on open (#58)]');
+await test('expired buddies in file', async (page) => {
+  await page.goto(BASE);
+  const f = put('oldbud.nextgig', await seal({ app: 'next-gig', v: 1, state: { jobs: [] }, lib: [], bud: { ph: [{ n: 'Old Buddy', h: '', c: '', t: '', u: '' }], li: [], at: Date.now() - 31 * 864e5 } }));
+  check((await openFile(page, f)) === '', 'the file opens', 'the file did not open');
+  await go(page, 'buddies');
+  const t = await mainText(page);
+  check(!t.includes('Old Buddy') && /Your buddy lists were deleted/.test(t) && !/Your buddy lists delete themselves on/.test(t), 'a list past 30 days is dropped with a notice, not a warning about a past date', 'an expired list from a file was shown or warned about');
+});
+
+console.log('\n  [passphrase strength hint and suggestion (#60)]');
+await test('passphrase hint', async (page) => {
+  await page.goto(BASE);
+  await go(page, 'data');
+  await page.click('button[data-a="vfsave"]');
+  await page.fill('#vf-p1', 'password12345');
+  check(/^Weak/.test(await page.textContent('#vf-str')), 'a common passphrase is called weak', 'a common passphrase was not flagged');
+  await page.fill('#vf-p1', 'velvet harbor tulip comet');
+  check(/^Strong/.test(await page.textContent('#vf-str')), 'four unrelated words are called strong', 'four words were not called strong');
+  await page.click('#vf-sug');
+  const [a, b] = [await page.inputValue('#vf-p1'), await page.inputValue('#vf-p2')];
+  check(a === b && /^[a-z]+(-[a-z]+){4}$/.test(a) && (await page.textContent('#vf-sugout')).includes(a), 'Suggest fills both boxes with five random words and shows them to write down', `unexpected suggestion: ${a}`);
+  const second = (await page.click('#vf-sug'), await page.inputValue('#vf-p1'));
+  check(second !== a, 'each suggestion is different', 'the same suggestion came twice');
+  await page.type('#vf-p2', 'x');
+  check((await page.textContent('#vf-sugout')) === '', 'editing a box clears the shown suggestion', 'a stale suggestion stayed on screen after an edit');
+  await page.click('#vf-sug');
+  await page.click('#vf-x');
+  await page.click('button[data-a="vfsave"]');
+  check((await page.textContent('#vf-sugout')) === '' && (await page.inputValue('#vf-p1')) === '', 'closing the dialog clears the suggestion', 'the suggestion survived closing the dialog');
+  await page.fill('#vf-p1', '\u{1F600}'.repeat(24));
+  check(/^Weak/.test(await page.textContent('#vf-str')), 'a repeated emoji is called weak', 'a repeated emoji was not flagged');
+  await page.fill('#vf-p1', 'abcdabcdabcdabcd');
+  check(/^Weak/.test(await page.textContent('#vf-str')), 'a repeated short pattern is called weak', 'a repeated pattern was not flagged');
+});
+
 console.log('\n  [hostile contents are sanitized]');
 await test('hostile', async (page) => {
   const evil = '<img src=x onerror="window.__x=1">';
@@ -581,7 +617,7 @@ await test('mail tracking', async (page) => {
   await page.click('button[data-a="mailscan"]');
   await page.waitForSelector('[data-mail]', { timeout: 5000 });
   const call = await page.evaluate(() => window.__mcp[0]);
-  check(call[0] === 'Gmail' && call[1] === 'search_threads' && /newer_than:30d/.test(call[2].query), 'it runs one bounded Gmail search (last 30 days)', 'unexpected Gmail call: ' + JSON.stringify(call));
+  check(call[0] === 'Gmail' && call[1] === 'search_threads' && /newer_than:30d/.test(call[2].query) && /-category:promotions/.test(call[2].query) && !/ OR offer OR /.test(call[2].query), 'it runs one bounded Gmail search (last 30 days, skipping Promotions, no bare "offer")', 'unexpected Gmail call: ' + JSON.stringify(call));
   const t = await mainText(page);
   check(/Acme: Saved → Interview/.test(t) && /Add Globex at Applied/.test(t) && !/Initech/.test(t) && !/lunch/.test(t), 'it suggests a stage change for a known role and a new role from an application email, and skips the rest', 'wrong suggestions: ' + t.split('\n').filter((l) => /Acme|Globex|Initech|lunch/.test(l)).join(' / '));
   check(/Umbrella \(Data Steward\): Saved → Interview/.test(t) && !/Policy Analyst\)/.test(t) && /1 email came from an employer where you track more than one role/.test(t), 'with two roles at one employer it picks the role the email names, and leaves unclear ones to you', 'wrong role for a shared employer: ' + t.split('\n').filter((l) => /Umbrella|more than one/.test(l)).join(' / '));

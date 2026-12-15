@@ -218,6 +218,69 @@ await test('a blocked resume can be pasted as text instead (#61)', async (page) 
   (await page.locator('[data-a="applyparse"]').count()) ? ok('pasted text goes to the same review as an upload') : bad('pasted text did not reach the review');
 });
 
+await test('email tracking ignores newsletters and promotions (#57)', async (page) => {
+  await page.goto(BASE);
+  const cases = [
+    ['Special offer: 40% off all courses this week', ''],
+    ['Limited-time offer on premium job alerts. Unsubscribe anytime', ''],
+    ['Top 10 interview tips for 2027 | Weekly newsletter', ''],
+    ['Webinar: how to ace your next interview', ''],
+    ['Thank you for applying to Example Health', 'Applied'],
+    ['Interview availability for the AI Governance Lead role', 'Interview'],
+    ['Your offer letter from Example Health', 'Offer'],
+    ['Update on your application: we are not moving forward', 'Closed'],
+    ['Phone screen with our recruiter', 'Screen'],
+    ['Interview invitation: Account Manager', 'Interview', 'Please share your availability. Unsubscribe from recruiting emails.'],
+    ['Interview invitation: Deals Desk Analyst', 'Interview'],
+    ['Thank you for applying: Deals Desk Analyst', 'Applied', 'We received your application. Manage email preferences or unsubscribe.'],
+    ['Your weekly digest', '', 'Top 5 interview tips and a special offer. Unsubscribe.'],
+    ['Offer of employment: Senior Analyst', 'Offer'],
+  ];
+  const wrong = [];
+  for (const [subject, want, snip] of cases) { const got = await page.evaluate(([a, b]) => mailStage(a, b), [subject, snip || '']); if (got !== want) wrong.push(`${subject} -> ${got || '(none)'}`); }
+  wrong.length ? bad('misread: ' + wrong.join('; ')) : ok(`${cases.length} subject lines classified as expected`);
+});
+
+await test('buddy lists say when they expire (#58)', async (page) => {
+  await page.goto(BASE);
+  const put = (days) => page.evaluate((d) => localStorage.setItem('aigovops-nextgig-buddies-v1', JSON.stringify({ ph: [{ n: 'Sam Example', h: '', c: 'Example Co', t: '', u: '' }], li: [], at: Date.now() - d * 864e5 })), days);
+  await put(28);
+  await page.goto(BASE + '#buddies');
+  await page.reload();
+  await page.waitForSelector('main > *');
+  /delete themselves on/.test(await mainText(page)) && /Your buddy lists delete themselves on/.test(await mainText(page)) ? ok('in the last three days, Buddy search warns before the lists go') : bad('no warning near expiry');
+  await put(31);
+  await page.reload();
+  await page.waitForSelector('main > *');
+  /Your buddy lists were deleted/.test(await mainText(page)) ? ok('after 30 days, Buddy search says the lists were deleted') : bad('lists vanished without a word');
+  await page.goto(BASE + '#today');
+  await page.reload();
+  await page.goto(BASE + '#buddies');
+  await page.waitForSelector('main > *');
+  /Your buddy lists were deleted/.test(await mainText(page)) ? ok('the deleted notice is still there on a later visit to Buddy search') : bad('the deleted notice was lost after a reload elsewhere');
+  const left = await page.evaluate(() => localStorage.getItem('aigovops-nextgig-buddies-v1-expired') || '');
+  left === '1' ? ok('the expiry marker holds no contact data') : bad(`unexpected marker: ${left}`);
+});
+
+await test('a two-click confirm resets if not confirmed (#59)', async (page) => {
+  await page.goto(BASE + '#pipeline');
+  await page.click('[data-a="addjob"]');
+  await page.fill('#f-company', 'Keep Me Co');
+  await page.fill('#f-role', 'Analyst');
+  await page.click('#frm button[type="submit"]');
+  await page.evaluate(() => { location.hash = 'data'; });
+  const btn = page.locator('button[data-a="wipelocal"]');
+  await btn.waitFor();
+  const before = await btn.textContent();
+  await btn.click();
+  const armed = await btn.textContent();
+  await page.waitForTimeout(4400);
+  const after = await btn.textContent();
+  await btn.click();
+  const stillThere = /Keep Me Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || ''));
+  armed !== before && after === before && stillThere ? ok('Remove from this browser goes back to normal after 4 seconds, and one later tap only arms it again') : bad(`armed=${armed} after=${after} kept=${stillThere}`);
+});
+
 await test('Delete all my data', async (page) => {
   await page.goto(BASE + '#pipeline');
   await page.click('[data-a="addjob"]');

@@ -4,6 +4,7 @@
 - Date: 2026-12-15
 - Builds on: [claude-devin-squad-plan.md](claude-devin-squad-plan.md), ADR 0010, ADR 0011
 - Bob chose (Dec 15): Level 1 (events) and Level 2 (capped schedules), after a Devin review
+- Devin reviewed it (Dec 15, 2 ACU cap): 6 must-fix findings and 2 suggestions, all folded in below
 
 Next Gig can run almost hands-off with three agents in fixed lanes. Devin builds and guards the
 code, Claude writes, reviews and publishes, and Fo acts in each member's own accounts. Humans keep
@@ -31,7 +32,11 @@ ruleset (humans merge). So this plan automates everything between those checkpoi
 
 ## 2. Running the project: issue to release
 
-Two human touches move a ticket from intake to the live app: a start label and a merge.
+Two human touches move a ticket to `main`: a start label and a merge. Republishing the claude.ai
+artifact (trigger 7) still starts when Bob asks Claude in a project thread, so the live artifact
+needs that third touch until Claude has a trigger of its own. GitHub Pages updates on merge.
+Next Gig tickets live in this repo, so every trigger watches `aigovops-foundation/next-gig-ai`
+only.
 
 ```text
 Intake (voice or bulk) -> Issue (triage suggests worker + area) -> Bob adds start label
@@ -42,19 +47,45 @@ Intake (voice or bulk) -> Issue (triage suggests worker + area) -> Bob adds star
 
 | # | Trigger | Agent and action | Cap | Set up by |
 | --- | --- | --- | --- | --- |
-| 1 | Issue gets `ready:lite`, `ready`, `ready:ultra` or `fix-approved` | Devin Automation (GitHub issue trigger) runs `next-gig-ticket` when triage set `worker:devin`; Claude takes `worker:claude` | 1 / 2 / 10 ACU | Bob, Devin settings |
-| 2 | PR opened or marked ready | Devin Review (already on). Claude reviews Devin's PRs in a thread | review only | on today |
-| 3 | A required check fails | Devin Automation (check-run trigger) pushes one fix, or opens one fix PR for `main` | 1 ACU | Bob, Devin settings |
-| 4 | Issue labelled `bulk-intake` | Devin Automation; its preflight splits the list into items, one issue each. No code | 1 ACU | Bob, Devin settings |
-| 5 | Nightly (Level 2) | Devin triage: suggests `worker:` and `area:`, flags duplicates | 1 ACU a night | Bob, Devin settings |
-| 6 | Weekly (Level 2) | Devin dependency sweep, at most one bump PR | 2 ACU a week | Bob, Devin settings |
-| 7 | PR merged to `main` | Claude rebuilds `next-gig.html`, republishes the artifact, syncs the shared file, checks it in the viewer | none | Claude |
+| 1a | `ready:lite` added by a maintainer, issue has `worker:devin` | Devin Automation, `lite` mode, playbook `next-gig-ticket` | 1 ACU (2 if it runs Playwright) | Bob, Devin settings |
+| 1b | `ready` or `fix-approved` added by a maintainer, issue has `worker:devin` | Devin Automation, `normal` mode, same playbook | 3 ACU | Bob, Devin settings |
+| 1c | `ready:ultra` added by a maintainer | Devin Automation, `ultra` mode, same playbook. Always Devin, no worker label needed | 10 ACU | Bob, Devin settings |
+| 1d | Start label with `worker:claude` | Claude, in a project thread | none | on today |
+| 2 | PR opened or marked ready | Devin Review (already on). Claude reviews Devin's PRs in a thread | review only; set a per-PR spend limit | on today |
+| 3 | A named required check (`app check …`, `smoke`) fails on a repo-owned branch | Devin Automation pushes one fix, or opens one fix PR for `main` | 2 ACU, 1 run at a time | Bob, Devin settings |
+| 4 | Issue labelled `bulk-intake` | One Devin session parses the list, removes duplicates against open issues and files every item. No code, no per-item sessions | 1 ACU, `lite` | Bob, Devin settings |
+| 5 | Nightly (Level 2) | Devin triage: suggests `worker:` and `area:`, flags duplicates. A preflight skips nights with no new issues | 1 ACU a night | Bob, Devin settings |
+| 6 | Weekly (Level 2) | Devin dependency sweep, at most one bump PR. A preflight skips quiet weeks | 3 ACU a week | Bob, Devin settings |
+| 7 | PR merged to `main` | Claude rebuilds `next-gig.html`, republishes the artifact, syncs the shared file, checks it in the viewer | none | Bob asks in a thread |
 | 8 | Bob tags `v*` | Claude drafts release notes from CHANGELOG | none | GOVERNANCE |
 
+Unlabelled `ready:lite` and `ready` issues wait for nightly triage to add a worker label; nothing
+defaults to Devin.
+
+### Guards on every Devin Automation (from Devin's review)
+
+- **Who can start it.** Triggers 1a to 1c check the label event's sender against the maintainers'
+  GitHub logins (`bobrapp`, and Ken's once added) and ignore bots, so "only a human adds a start
+  label" is enforced, not just written down.
+- **No fan-out.** Bulk intake runs as one session. A preflight that returns items would start one
+  session per item, each with its own cap.
+- **No fix loops.** Trigger 3's preflight skips a run when the failing commit was authored by Devin,
+  or when it already tried that head commit (kept in the Automation's state file). It ignores PRs
+  from forks: on a public repo, a stranger's failing PR must not start a session.
+- **No Wajo.** The Devin org has Wajo MCP servers (`wajo-4d81`, `wajo-fo-69dc`) attached to sessions
+  by default. Every Next Gig Automation deselects both, so Next Gig sessions have no Wajo access.
+- **No personal details.** Bulk intake and triage stop and flag a maintainer, without copying the
+  text into new issues, if an issue or message seems to hold a member's personal details.
+- **Spend and rate.** Each Automation sets its per-session cap, a low rate limit (for example 10
+  runs a day instead of the default 50 an hour) and, for triggers 3, 5 and 6, one run at a time.
+  Devin has no monthly cap on an Automation, so the monthly figure below is an estimate watched in
+  Devin's usage page.
+- **No race with autofix.** Devin Review's "automatically fix findings" setting stays off, so it
+  doesn't race trigger 3.
+
 Devin Automations support GitHub issue, PR, review, check-run and push triggers, schedules,
-per-session ACU limits, run rate limits and a preflight step that can skip an event or split it into
-items ([Devin docs: Automations](https://docs.devin.ai/product-guides/automations.md)). Set each
-Automation's run rate low (about 10 runs a day).
+per-session ACU limits, run rate limits and a preflight step that can skip an event
+([Devin docs: Automations](https://docs.devin.ai/product-guides/automations.md)).
 
 The persona end-to-end tests being built separately become the last gate once they run in CI;
 trigger 3 then covers them.
@@ -102,12 +133,18 @@ files reaches Devin.
 
 ## 5. Guardrails and costs
 
-- **Caps.** Per-session ACU limits as above; scheduled Devin runs under 40 ACU a month.
+- **Caps.** Per-session ACU limits as above. Scheduled Devin runs cost at most 46 ACU in a 31-day
+  month (31 nights at 1, 5 weeks at 3), and less when the preflights skip quiet runs.
 - **One issue, one PR.** A session that finds more files `discovered` issues and stops.
 - **Kill switches.** `claude-paused` stops Claude; turning off an Automation stops Devin; "stop"
   stops Fo.
 - **No member data to agents.** Synthetic personas only. Devin's org holds a `MCP_WAJO_API_KEY`
-  secret; use it only for synthetic test accounts, or remove it.
+  secret behind its Wajo MCP servers, which other org workflows may use. Keep it only if those
+  workflows need it and it belongs to a bot or test Wajo account, not a person's; otherwise remove
+  the secret and both servers. Either way, Next Gig Automations deselect them.
+- **Enforced, not just written.** The `protect-main` ruleset requires only the `app check` job and
+  no approvals today. Add `smoke`, `advisories` and `mobile` as required checks now, and one required
+  approval once a second maintainer is on the repo.
 - **No keys in the app.** A Claude GitHub Action, if added later, uses a separate Anthropic workspace
   key with a monthly spend cap.
 - **Who pays.** Devin: the Foundation's Devin plan. Claude: Bob's plan. Fo: each member's own Wajo.
@@ -117,11 +154,22 @@ files reaches Devin.
 
 ## 6. Rollout
 
-1. Devin reviews this plan (read-only, 2 ACU cap). Claude folds in the findings.
-2. Bob accepts ADR 0019 and merges this PR.
-3. Bob creates the Devin Automations (triggers 1, 3, 4, 5, 6) with the caps above.
-4. Claude builds, one PR each with tests and Spanish strings: one-tap send and read-back, the Fo
-   voice link, the opt-in daily check, the zip or folder drop. Voice gets a real-phone test.
-5. Persona end-to-end tests join CI as the last gate.
-6. After two weeks, review time from label to merge, ACUs per merged PR, findings caught before Bob
+1. Done: Devin reviewed this plan (read-only, 2 ACU cap) and the findings are folded in.
+2. Bob accepts ADR 0019 and merges this PR. Claude has created the `bulk-intake`, `fix-approved` and
+   `claude-paused` labels; the `next-gig-ticket` playbook already exists in Devin.
+3. Bob, in Devin's settings:
+   1. Settings > Connections > GitHub > the connection > General: set **Automation scope** to
+      **All connected repos**. Devin's GitHub connection covers private repos only by default, and
+      Next Gig is public.
+   2. Create seven Automations (1a, 1b, 1c, 3, 4, 5, 6) with the caps, guards and preflights above.
+      On each: run as the organization, set the cap and rate limit, and deselect both Wajo MCP
+      servers.
+   3. Check that Devin Review's autofix is off and set its per-PR spend limit.
+   4. Decide whether `MCP_WAJO_API_KEY` stays (see section 5).
+4. Bob, in GitHub: add `smoke`, `advisories` and `mobile` to `protect-main`'s required checks.
+5. Claude builds, one PR each with tests and Spanish strings: one-tap send and read-back, the Fo
+   voice link and the opt-in daily check (PR 103); then the zip or folder drop. Voice gets a
+   real-phone test.
+6. Persona end-to-end tests join CI as the last gate.
+7. After two weeks, review time from label to merge, ACUs per merged PR, findings caught before Bob
    looks, and red runs on `main`.

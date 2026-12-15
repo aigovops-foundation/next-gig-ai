@@ -23,27 +23,28 @@ person to start an agent by hand, so tickets waited.
 
    | Event | Agent and action | Cap |
    | --- | --- | --- |
-   | A maintainer adds `ready:lite`, `ready`, `ready:ultra` or `fix-approved` | Devin (`worker:devin`) runs playbook `next-gig-ticket`; Claude takes `worker:claude` | 1 ACU lite, 2 ready, 10 ultra |
-   | A required check fails on a PR or on `main` | Devin pushes one fix to that PR, or opens one fix PR for `main` | 1 ACU |
-   | An issue is labelled `bulk-intake` | Devin splits the attached list into one issue per item. No code | 1 ACU |
+   | A maintainer (checked by GitHub login, never a bot) adds `ready:lite`, `ready` or `fix-approved` to a `worker:devin` issue, or `ready:ultra` to any issue | Devin runs playbook `next-gig-ticket`, one Automation per rung; Claude takes `worker:claude` | 1 ACU lite, 3 ready, 10 ultra |
+   | A named required check fails on a repo-owned branch | Devin pushes one fix to that PR, or opens one fix PR for `main`. Skips its own commits, commits it already tried, and forks | 2 ACU, one run at a time |
+   | An issue is labelled `bulk-intake` | One Devin session files one issue per item. No code | 1 ACU |
    | A PR is merged to `main` | Claude republishes the claude.ai artifact and the shared file | none |
 
 2. **Three schedules are allowed, and no others:**
 
    | Schedule | What runs | Cap |
    | --- | --- | --- |
-   | Nightly | Devin triage of new issues: suggests `worker:` and `area:`, flags duplicates. Never adds a start label, never writes code | 1 ACU a night |
-   | Weekly | Devin dependency sweep: at most one bump PR when OSV or Dependabot reports something | 2 ACU a week |
+   | Nightly | Devin triage of new issues: suggests `worker:` and `area:`, flags duplicates. Never adds a start label, never writes code. Skipped when nothing is new | 1 ACU a night |
+   | Weekly | Devin dependency sweep: at most one bump PR when OSV or Dependabot reports something. Skipped in quiet weeks | 3 ACU a week |
    | Daily, opt-in, per member | The member's own Fo checks their inbox for replies about tracked roles (stage 5 of the Fo plan) and reports changes. It never replies, applies or sends | The member's own Wajo |
 
-   Scheduled Devin runs together stay under 40 ACU a month. Scheduled re-checks of vendor sites stay
-   out (ADR 0010).
+   Scheduled Devin runs cost at most 46 ACU in a 31-day month, less when quiet runs are skipped.
+   Devin has no monthly cap per Automation, so this is watched in Devin's usage page. Scheduled
+   re-checks of vendor sites stay out (ADR 0010).
 
 3. **What does not change.** Only a maintainer adds a start label. Humans merge, under the
    `protect-main` ruleset. Fo still pauses after every stage and asks before any password, terms,
    code, payment, submit or send (ADR 0011). The app itself runs nothing on a timer and never talks
    to Wajo except when the member presses a button. Agents get synthetic data only; Devin never sees
-   a member's data.
+   a member's data, and Next Gig's Devin Automations have no Wajo MCP server attached.
 
 4. **Kill switches.** The `claude-paused` issue label stops Claude. Turning an Automation off in
    Devin's settings stops it. A member stops their daily check by telling Fo "stop the daily check".
@@ -54,7 +55,8 @@ person to start an agent by hand, so tickets waited.
 - Spend is bounded per run and per month, and each Devin PR reports its ACUs in the Receipt section
   of the PR template.
 - Setting up Devin Automations and their caps is Bob's job in Devin's settings; Claude can't change
-  them.
+  them. Devin reviewed this ADR on Dec 15 and its findings are in the plan.
+- Republishing the claude.ai artifact after a merge still starts when Bob asks Claude in a thread.
 - PRs opened in Bob's name still can't carry his own approving review until a second maintainer has
   a GitHub account on the repo.
 - The member's daily check runs in Wajo under Wajo's terms, and only for members who ask for it.

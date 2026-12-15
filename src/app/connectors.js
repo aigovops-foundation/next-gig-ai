@@ -248,7 +248,8 @@ function foImport(txt) {
       if (items.some((y) => y.job === job.id)) continue;
       const lbl = job.company + (job.role ? ' (' + job.role + ')' : '');
       if (job.stage === st || (st !== 'Closed' && STAGES.indexOf(job.stage) >= ord)) {
-        if (note)
+        // A note already applied from an earlier read of the same update is not offered again.
+        if (note && !String(job.notes || '').includes(note))
           items.push({
             id: uid(),
             job: job.id,

@@ -688,7 +688,7 @@ await test('fo playbook', async (page) => {
   await addJob(page, 'Hooli');
   await addJob(page, 'Umbrella');
   await go(page, 'setup');
-  check(await page.locator('section[aria-label="Run your whole search with Fo"] .tag').count() === 7, 'Pick your tools shows the Fo plan with a pause after each of its 7 stages', 'the Fo plan panel is missing');
+  check(await page.locator('section[aria-label="Run your whole search with Fo"] ol .tag').count() === 7, 'Pick your tools shows the Fo plan with a pause after each of its 7 stages', 'the Fo plan panel is missing');
   await page.click('button[data-a="foplay"]');
   await page.waitForTimeout(200);
   const plan = await page.evaluate(() => window.__clip[0] || '');

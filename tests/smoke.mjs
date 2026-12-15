@@ -185,9 +185,13 @@ await test('saving asks the browser to keep data (#49)', async (page) => {
   (await page.evaluate(() => window.__persist)) >= 1 ? ok('persistent storage requested after the first save') : bad('persistent storage was not requested');
 });
 
+// Both builds (ADR 0017): the Pages build loads pinned readers from vendor/, the single file has them inline.
+for (const [build, path] of [['Pages build', ''], ['single file', 'next-gig.html']])
 for (const [file, want] of [['sample.pdf', 'Jordan Sample - AI Governance Lead'], ['sample.docx', 'Jordan Sample, Responsible AI Program Manager']]) {
-  await test(`reads ${file}`, async (page) => {
-    await page.goto(BASE + '#start');
+  await test(`reads ${file} (${build})`, async (page) => {
+    const loads = [];
+    page.on('request', (r) => { if (r.url().includes('/vendor/')) loads.push(r.url()); });
+    await page.goto(BASE + path + '#start');
     await page.waitForLoadState('networkidle');
     // Only requests made while reading the file count: the resume must be read on the device.
     const third = [];
@@ -200,8 +204,74 @@ for (const [file, want] of [['sample.pdf', 'Jordan Sample - AI Governance Lead']
     const lib = await page.evaluate(() => localStorage.getItem('aigovops-nextgig-lib-v1') || '');
     lib.includes(want) ? ok(`${file}: text read on the device and saved to the library`) : bad(`${file}: expected text not found in the library`);
     third.length ? bad(`${file}: contacted ${third.join(', ')}`) : ok(`${file}: reading it sent nothing off the page's own origin`);
+    if (path) loads.length ? bad(`single file fetched ${loads.join(', ')}`) : ok('the single file reads it with its own inlined readers');
+    else loads.length ? ok(`the Pages build fetched its pinned reader only when ${file} was imported`) : bad('the Pages build did not use vendor/');
   });
 }
+
+await test('the Pages build opens without the readers', async (page) => {
+  const loads = [];
+  page.on('request', (r) => { if (r.url().includes('/vendor/')) loads.push(r.url()); });
+  await page.goto(BASE + '#today');
+  await page.waitForLoadState('networkidle');
+  const size = await page.evaluate(() => document.documentElement.outerHTML.length);
+  !loads.length && size < 1e6 ? ok(`the Pages build opens at ${Math.round(size / 1024)} KB, with no reader loaded`) : bad(`Pages build loaded ${loads.length} reader files, ${size} chars`);
+});
+
+{
+  const { createHash } = await import('node:crypto');
+  const { readFileSync } = await import('node:fs');
+  const sw = readFileSync(join(HERE, '..', 'sw.js'), 'utf8');
+  const page = createHash('sha256').update(readFileSync(join(HERE, '..', 'index.html'))).digest('hex');
+  sw.includes(`const PAGE_SHA256 = "${page}";`) && /cache: 'reload'/.test(sw) ? ok('the offline copy installs only the page it was built with, fetched past the HTTP cache') : bad('sw.js does not pin and freshly fetch its page');
+}
+
+if (!iphone) await test('opened from disk: the single file imports a PDF, the Pages build says to use it', async (page) => {
+  const root = 'file://' + join(HERE, '..') + '/';
+  await page.goto(root + 'next-gig.html#start');
+  await page.locator('input.rfile').nth(1).setInputFiles(join(HERE, 'fixtures', 'sample.pdf'));
+  (await page.waitForSelector('[data-a="applyparse"]', { timeout: 20000 }).then(() => true, () => false)) ? ok('next-gig.html opened from disk reads a PDF resume') : bad('next-gig.html from disk could not read a PDF');
+  await page.goto(root + 'index.html#start');
+  await page.waitForSelector('input.rfile');
+  await page.locator('input.rfile').nth(1).setInputFiles(join(HERE, 'fixtures', 'sample.pdf'));
+  await page.waitForFunction(() => /next-gig\.html/.test(document.getElementById('toast').textContent), null, { timeout: 10000 }).then(() => ok('the Pages build opened from disk points to next-gig.html for resume import'), () => bad('the Pages build from disk gave no route to the single file'));
+});
+
+if (!iphone) await test('the Pages build works offline and asks before updating (ADR 0017)', async (page) => {
+  await page.goto(BASE + '#today');
+  await page.evaluate(() => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('no service worker')), 15000))]).then(() => 1));
+  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
+  const other = await page.context().newPage();
+  await other.goto(BASE + 'next-gig.html#today');
+  (await other.evaluate(() => !window.NG_LITE && !!window.NG_LIBS)) ? ok('other pages on the site still come from the network, not the offline copy') : bad('the offline copy answered for another page');
+  await other.close();
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.waitForSelector('main > *');
+  ok('it opens again with the network off');
+  // A reader used once online stays for offline use, kept under its own hash so updates that don't
+  // change it keep it (Devin review on PR 92).
+  await page.context().setOffline(false);
+  await page.evaluate(() => { location.hash = 'start'; });
+  await page.locator('input.rfile').nth(1).setInputFiles(join(HERE, 'fixtures', 'sample.pdf'));
+  await page.waitForSelector('[data-a="applyparse"]', { timeout: 20000 });
+  const readers = await page.evaluate(async () => (await (await caches.open('next-gig-readers')).keys()).map((r) => r.url));
+  readers.length && readers.every((u) => /\/vendor\/[\w.-]+\?sha256=[0-9a-f]{64}$/.test(u)) ? ok('a reader used once is kept under its SHA-256') : bad('readers cached as: ' + readers.join(', '));
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.waitForSelector('main > *');
+  await page.evaluate(() => { location.hash = 'start'; });
+  await page.locator('input.rfile').nth(1).setInputFiles(join(HERE, 'fixtures', 'sample.pdf'));
+  (await page.waitForSelector('[data-a="applyparse"]', { timeout: 20000 }).then(() => true, () => false)) ? ok('with the network off, a PDF resume still imports') : bad('offline PDF import failed');
+  await page.context().setOffline(false);
+  const cached = await page.evaluate(async () => { const out = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(new URL(r.url).pathname); return out; });
+  cached.every((u) => /^\/(|index\.html|manifest\.webmanifest|icons\/[\w.-]+|vendor\/[\w.-]+)$/.test(u)) ? ok('the offline copy holds only the app\'s own files') : bad('unexpected cached files: ' + cached.join(', '));
+  // A waiting new version shows the Reload bar instead of swapping under the member.
+  await page.evaluate(() => swUpdateBar({ postMessage() { window.__asked = true; } }));
+  await page.click('#swup button.pri');
+  (await page.evaluate(() => window.__asked)) ? ok('a new version waits until the member presses Reload') : bad('Reload did not ask the new version to take over');
+});
 
 await test('a blocked resume can be pasted as text instead (#61)', async (page) => {
   await page.goto(BASE + '#load');

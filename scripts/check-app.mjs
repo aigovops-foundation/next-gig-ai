@@ -62,7 +62,22 @@ for (const [name, b64] of Object.entries(inl)) {
   else if (want.sha256 !== got) bad(`inlined ${name} sha256 ${got} != lock ${want.sha256}`);
   else good(`inlined ${want.name} ${want.version} matches lock`);
 }
-for (const name of Object.keys(lock)) if (name !== 'fonts' && !(name in inl)) bad(`lock lists ${name} but the page does not inline it`);
+// The GitHub Pages build (ADR 0017) loads the readers from vendor/ instead, pinned by SRI hashes.
+const sriMap = html.match(/window\.NG_SRI=(\{[^}]*\})/);
+const pins = sriMap ? JSON.parse(sriMap[1]) : {};
+for (const [name, pin] of Object.entries(pins)) {
+  const want = lock[name];
+  const f = join(ROOT, 'vendor', name);
+  if (!want) { bad(`pinned ${name} is not in scripts/vendor-lock.json`); continue; }
+  if (!existsSync(f)) { bad(`vendor/${name} is missing`); continue; }
+  const bytes = readFileSync(f);
+  const sha = createHash('sha256').update(bytes).digest('hex');
+  const s384 = 'sha384-' + createHash('sha384').update(bytes).digest('base64');
+  if (sha !== want.sha256) bad(`vendor/${name} sha256 ${sha} != lock ${want.sha256}`);
+  else if (pin !== s384) bad(`vendor/${name}: page pins ${pin}, file is ${s384}`);
+  else good(`vendor/${name} (${want.name} ${want.version}) matches lock and its SRI pin`);
+}
+for (const name of Object.keys(lock)) if (name !== 'fonts' && !(name in inl) && !(name in pins)) bad(`lock lists ${name} but the page neither inlines nor pins it`);
 
 // Fonts inlined as data: URIs in @font-face must match the "fonts" section of the lock, by name.
 const fontLock = lock.fonts || {};

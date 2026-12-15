@@ -20,12 +20,13 @@ Thanks for being here. Many of the people who use this app are having a hard mon
 
 ## Run it locally
 
-Open the committed `index.html` in a browser, or serve the folder with any static server. Readers
-do not need to build anything.
+Open the committed `next-gig.html` in a browser (everything in one file), or serve the folder with any
+static server to try the GitHub Pages build (`index.html` needs `vendor/` and `sw.js` served beside it).
+Readers do not need to build anything.
 
 To make changes, edit `src/`, run `node scripts/build.mjs` (Node 20+, no dependencies), and commit
-both the source changes and generated `index.html`. Resolve conflicts in `src/` and regenerate
-instead of hand-merging `index.html`. Run the same checks CI runs:
+both the source changes and the generated files (`index.html`, `next-gig.html`, `sw.js`, `vendor/`).
+Resolve conflicts in `src/` and regenerate instead of hand-merging generated files. Run the same checks CI runs:
 
 ```sh
 node scripts/build.mjs --check

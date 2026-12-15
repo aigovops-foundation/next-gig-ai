@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Lighter on phones: the GitHub Pages build opens at about 195 KB gzipped instead of 1.18 MB. The PDF and Word readers load from `vendor/` (pinned by SRI hashes) only when you import a resume, and a small service worker keeps the app working offline, asking before it updates. `next-gig.html` is the whole app in one file for the claude.ai artifact, the download and the phone wrapper (#66, ADR 0017).
 - The browser now enforces "nothing is sent anywhere": a Content-Security-Policy with `connect-src 'none'` and hash-pinned scripts, computed by `scripts/build.mjs` (#65, ADR 0016).
 - When the safety check blocks a resume (for example an old .doc), the dialog offers to paste the resume text instead, which goes to the same review (#61).
 - Update from email skips Gmail Promotions, Social and Forums, no longer matches a bare "offer", and ignores newsletters, webinars and sales mail (#57).

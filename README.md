@@ -59,7 +59,7 @@ community runs itself:
 | Host it for your group | Fork this repo and turn on GitHub Pages, or put `index.html` on any static host |
 | Put it on your phone | Open the Pages copy, then Share > Add to Home Screen (iPhone) or menu > Install app (Android). It opens full screen and keeps data on the phone. It is a shortcut to the web page, so it needs a connection to open |
 | Build iOS or Android apps | Optional: see [`mobile/`](mobile/README.md), a Capacitor wrapper of the same file. Build and publish your own copy |
-| Run it offline | Download [`index.html`](index.html) and open it. This is the copy that works with no connection. No install, no build |
+| Run it offline | Open the site once and it keeps working offline, or download [`next-gig.html`](next-gig.html) (everything in one file) and open it. No install, no build |
 | Use it with Claude | Open the [app on claude.ai](https://claude.ai/artifact/CDGJ3qaNFpi51WZoGndX3w) and sign in with your Claude account (data is kept in your own Claude account) |
 | Change it | Edit `src/`, run `node scripts/build.mjs` and `node scripts/check-app.mjs`, commit both, open a PR (see [AGENTS.md](AGENTS.md)) |
 
@@ -74,9 +74,10 @@ project owner included, and `tests/privacy.mjs` checks this on every pull reques
 
 ## Files
 
-- `index.html` — the whole app (HTML, CSS and JavaScript in one file), generated from `src/`
+- `index.html` + `vendor/` + `sw.js` — the GitHub Pages build: the app without its resume readers, which load (pinned by SRI hashes) only when you import a resume, plus a small offline copy. Generated from `src/`
+- `next-gig.html` — the whole app in one file, readers included: the claude.ai artifact, the download and the phone wrapper. Generated from `src/`
 - `src/` — the app's source: `app/`, `styles/`, `content/` and `vendor/` (raw library and font bytes)
-- `scripts/build.mjs` — builds `index.html` from `src/`; CI runs it with `--check` so the two always match
+- `scripts/build.mjs` — builds both from `src/`; CI runs it with `--check` so they always match
 - `scripts/check-app.mjs` — CI check: page basics, inlined libraries match their pinned hashes,
   Subresource Integrity on any external script, no secrets, no claims the app can't keep
 - `manifest.webmanifest`, `icons/` — lets phones install the page as an app

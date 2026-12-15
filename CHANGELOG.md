@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- **How I built this** (`#built`) now includes the full "Never search alone: how Next Gig got built, and who keeps it running" story alongside the five-day build log, stats, and Cory Christmas thank-you.
 - Phone comfort and screen readers: small buttons are 44 px tall, checkboxes 24 px with 44 px rows, bottom bar labels 14 px; Delete, Close, Remove and Keep nothing here now ask in a real dialog (announced as an alert dialog, focus on Cancel, Escape does nothing); error messages are announced at once and stay longer (#67).
 - Two-tap confirm buttons (Remove from this browser, Close the data file, Keep only in my data file, Delete a job) go back to normal after 4 seconds if not confirmed, like Delete all my data (#59).
 - Lighter on phones: the GitHub Pages build opens at about 195 KB gzipped instead of 1.18 MB. The PDF and Word readers load from `vendor/` (pinned by SRI hashes) only when you import a resume, and a small service worker keeps the app working offline, asking before it updates. `next-gig.html` is the whole app in one file for the claude.ai artifact, the download and the phone wrapper (#66, ADR 0017).

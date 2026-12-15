@@ -17,3 +17,6 @@
 - [ ] Referral or affiliate links disclosed
 - [ ] Screenshots at desktop and phone width for UI changes
 - [ ] Accessibility held: keyboard + visible focus, AA contrast, labels, reduced motion
+
+## Agent receipt (agent-written PRs)
+<!-- Who wrote it (Claude or Devin), what started it (label, failed check, schedule or a thread), ACUs used, and the review requested from the other agent. Synthetic data only. -->

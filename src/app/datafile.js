@@ -483,6 +483,7 @@ function vfLoad(r, name, keep) {
     return false;
   }
   PARSE = null;
+  PQ = [];
   FOUND = null;
   if (keep) {
     save();
@@ -539,6 +540,7 @@ function vfClose() {
   LIB = [];
   BUD = { ph: [], li: [], at: 0 };
   PARSE = null;
+  PQ = [];
   FOUND = null;
   main.innerHTML = '';
   try {

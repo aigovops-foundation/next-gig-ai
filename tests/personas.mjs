@@ -15,13 +15,14 @@
 // Run:            cd tests && npm ci && npx playwright install chromium && node personas.mjs
 // With videos:    node personas.mjs --video    (needs ffmpeg; writes tests/out/personas/)
 // One persona:    node personas.mjs --only=maya
-import { chromium } from 'playwright';
+import { chromium, devices, webkit } from 'playwright';
 import { join } from 'node:path';
 import { mkdirSync, rmSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { HERE, openView, serveApp } from './browser-app.mjs';
 
 const VIDEO = process.argv.includes('--video');
+const IPHONE = process.argv.includes('--webkit'); // iPhone 13 in WebKit, the engine of Safari on iPhone
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
 const OUT = join(HERE, 'out', 'personas');
 const FX = join(HERE, 'fixtures', 'personas');
@@ -32,15 +33,18 @@ if (VIDEO) {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(join(OUT, 'raw'), { recursive: true });
 }
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const browser = IPHONE
+  ? await webkit.launch()
+  : await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const { server, base: BASE } = await serveApp();
 let fail = 0;
-const report = { generated: new Date().toISOString(), video: VIDEO, personas: [], findings: [] };
+const report = { generated: new Date().toISOString(), browser: IPHONE ? 'WebKit (iPhone 13)' : 'Chromium', video: VIDEO, personas: [], findings: [] };
 
 // ---------- stand-ins (run in the page before the app) ----------
 // Speech: the browser's SpeechRecognition and speechSynthesis, driven by window.__speak(text).
 const SPEECH = `(() => {
-  window.__tts = []; window.__heard = []; window.__listening = false;
+  window.__tts = []; window.__heard = []; window.__listening = false; window.__copied = [];
+  try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__copied.push(String(t)); }, readText: async () => window.__copied.slice(-1)[0] || '' }, configurable: true }); } catch (e) {}
   class FakeRecognition {
     start() { window.__rec = this; window.__listening = true; }
     stop() { window.__listening = false; window.__rec = null; setTimeout(() => this.onend && this.onend(), 0); }
@@ -108,13 +112,11 @@ function runtime({ uid, name, on, sample, fo }) {
 // ---------- persona harness ----------
 async function persona(def, journey) {
   if (ONLY && def.id !== ONLY) return;
-  console.log(`\n${def.name}: ${def.route}`);
+  console.log(`\n${def.name}${IPHONE ? ' (iPhone WebKit)' : ''}: ${def.route}`);
   const ctx = await browser.newContext({
-    viewport: SIZE,
-    deviceScaleFactor: 1,
+    ...(IPHONE ? devices['iPhone 13'] : { viewport: SIZE, deviceScaleFactor: 1 }),
     ...(VIDEO ? { recordVideo: { dir: join(OUT, 'raw'), size: SIZE } } : {}),
   });
-  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
   await ctx.addInitScript(SPEECH);
   await ctx.addInitScript(TAPS);
   if (def.runtime) await ctx.addInitScript(runtime(def.runtime));
@@ -558,7 +560,7 @@ await persona(
         await plan.scrollIntoViewIfNeeded();
         api.say('Copies the end-to-end plan for Fo');
         await act(() => plan.click());
-        const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+        const clip = await page.evaluate(() => window.__copied.slice(-1)[0] || '');
         api.check(/NEXTGIG-UPDATE v1/.test(clip) && /check with me|ask me|before/i.test(clip), 'the Fo plan asks Fo to check before acting and to report back with a NEXTGIG-UPDATE line');
       } else api.check(false, 'the Fo plan button was not found in Pick your tools');
       await act(() => openView(page, 'pipeline'));
@@ -654,7 +656,9 @@ await persona(
       api.check(applied >= 1, `she reviewed and applied ${applied} file${applied > 1 ? 's' : ''}`);
       api.check(/Priya/.test(s.profile?.name || ''), 'her name came from the files');
       const lib = await page.evaluate(() => localStorage.getItem('aigovops-nextgig-lib-v1') || '');
-      api.finding(applied === 2 && lib.includes('priya-natarajan-resume.pdf') && lib.includes('priya-natarajan-linkedin.pdf'), 'two resume files picked together: only the last one is shown for review; the first is dropped without a word (its title and email never reach her profile)');
+      api.check(applied === 2, 'both files were shown for review, one after the other (#105)');
+      api.check(lib.includes('priya-natarajan-resume.pdf') && lib.includes('priya-natarajan-linkedin.pdf'), 'both files are in her interview library');
+      api.check(/priya\.natarajan@example\.com/.test(s.profile?.email || ''), 'the email from the first file reached her profile');
     });
 
     await api.step('Guided interview by typing', 'Types her check-in, tools and roles', async () => {
@@ -728,7 +732,7 @@ await persona(
       api.check(/Responsible AI Program Manager/.test(story) && /my turn/.test(story), 'the story names her role in the tone she chose');
       api.check(!/Woodgrove/.test(story), 'the company is left out until she ticks “show company”');
       await act(() => page.click('[data-a="copystory"]'));
-      const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+      const clip = await page.evaluate(() => window.__copied.slice(-1)[0] || '');
       api.check(clip === story, 'Copy post puts exactly the preview on her clipboard; she posts it herself');
     });
 
@@ -780,7 +784,7 @@ if (VIDEO) {
 }
 if (VIDEO || process.argv.includes('--report')) {
   mkdirSync(OUT, { recursive: true });
-  writeFileSync(join(OUT, 'report.json'), JSON.stringify(report, null, 2));
+  writeFileSync(join(OUT, IPHONE ? 'report-webkit.json' : 'report.json'), JSON.stringify(report, null, 2));
 }
 const total = report.personas.reduce((n, p) => n + p.steps.reduce((m, s) => m + s.checks.length, 0) + p.journeyChecks.length, 0);
 console.log(fail ? `\n${fail} of ${total} persona checks failed` : `\nAll ${total} persona checks passed`);

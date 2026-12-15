@@ -97,7 +97,7 @@ const BUILT_STORY = [
   [
     'The invitation',
     [
-      'Next Gig is free to share, and it is built from members’ feedback: if something changed or did not work, <a href="https://aigovops-foundation.github.io/next-gig-ai/" target="_blank" rel="noopener">tell the foundation</a>. And if you are searching right now, keep the kit’s first rule. Never search alone.',
+      'Next Gig is free to share, and it is built from members’ feedback: if something changed or did not work, <button type="button" class="mini ghost" data-a="fb" data-n="How I built this">tell the foundation</button>. And if you are searching right now, keep the kit’s first rule. Never search alone.',
     ],
   ],
 ];

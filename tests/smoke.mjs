@@ -94,9 +94,13 @@ await test('How I built this (#built) shows the story alongside the five-day bui
   const hasExisting = /Five days, in order/.test(t) && /Cory Christmas/.test(t);
   const hasDisclaimer = /claude\.ai\/artifact\/CDGJ3qaNFpi51WZoGndX3w/.test(footer)
     && /no outcome is guaranteed/i.test(footer);
-  hasStory && hasExisting && hasDisclaimer
-    ? ok('#built shows the full story alongside the five-day build log and keeps the footer disclaimer')
-    : bad(`#built check failed (story=${hasStory}, existing=${hasExisting}, disclaimer=${hasDisclaimer})`);
+  await page.locator('main button[data-a="fb"]', { hasText: 'tell the foundation' }).click();
+  await page.waitForSelector('#dlg[open]');
+  const dlgText = await page.textContent('#dlg');
+  const hasFeedback = /Send feedback/i.test(dlgText || '');
+  hasStory && hasExisting && hasDisclaimer && hasFeedback
+    ? ok('#built shows the full story alongside the five-day build log, keeps the footer disclaimer, and opens feedback')
+    : bad(`#built check failed (story=${hasStory}, existing=${hasExisting}, disclaimer=${hasDisclaimer}, feedback=${hasFeedback})`);
 });
 
 await test('guided sign-up leads with audited account fields and keeps onboarding', async (page) => {

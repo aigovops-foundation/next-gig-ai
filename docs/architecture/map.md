@@ -22,27 +22,29 @@ Source snapshot: `201ef41`. Line ranges refer to source, not the generated HTML.
 | `src/vendor/red-hat-text-latin.woff2`, `src/vendor/red-hat-text-latin-ext.woff2` | Text font subsets for body UI. |
 | [`src/vendor/.gitattributes`](../../src/vendor/.gitattributes) | Marks vendored bytes `-text`; no checkout newline conversion. |
 
-## Main runtime by source line
+## Main runtime by module
 
-| [`src/app/app.js`](../../src/app/app.js) | Read this for |
+`scripts/build.mjs` builds one script from `src/app/app.js`, inlining each module at its marker in the order of `MODULES` (#64). All modules share one scope, so a name defined in one is used by the others. Source is formatted with Prettier (`.prettierrc.json`); CI checks it.
+
+| Module | Read this for |
 | --- | --- |
-| [1–51](../../src/app/app.js#L1-L51) | Product/link/date constants, navigation lists, date and ID helpers, HTML/URL safety helpers, static content marker, and sample state factory. |
-| [52–79](../../src/app/app.js#L52-L79) | `blank`, `fix`, `cleanList`, `cleanLib`; synchronous browser load, debounced/serialized `cloudWrite`, normal and library saves/deletes, cached `cap` and toast/activity helpers. |
-| [80–119](../../src/app/app.js#L80-L119) | Tour/blocked actions, real-versus-sample state swaps, `demoRoute`, clipboard with fallback, due tags. |
-| [120–204](../../src/app/app.js#L120-L204) | View registry; Today dashboard; 90-day plan/role catalog/pipeline; outreach templates and contact/skill UI; `gen/renderGen` profile drafts; pod check-ins, wins and share text. |
-| [205–271](../../src/app/app.js#L205-L271) | Sign-up question/catalog maps, shared kit and tool overrides, Fo cards/requests/playbook, `AFJS/afPayload` bookmarklet, Pick your tools/Tools UI and feedback dialog. |
-| [272–332](../../src/app/app.js#L272-L332) | Journey; `srcs/ivPrompt` source selection, Prep UI, document library/answer bank, `runTailor/runIV/fbIV`. |
-| [333–369](../../src/app/app.js#L333-L369) | Scanner marker, lazy reader `loadScript`, `pdfText/docxText/bytesText`, text/MIME extraction, `heur/smartParse`, staged resume review and strength. |
-| [370–396](../../src/app/app.js#L370-L396) | MCP wrapper and response helpers; Gmail pipeline query, company/stage matching, `MAIL` suggestions and `foImport`; Gmail/Drive resume search and result read. |
-| [397–417](../../src/app/app.js#L397-L417) | Claude/browser speech and mic, profile/Prep voice dialog and save callbacks. |
-| [418–466](../../src/app/app.js#L418-L466) | Buddy keys and expiry, `budSave`, name/hash match, vCard/CSV parsing, Buddy search and Load my story UI. |
-| [467–497](../../src/app/app.js#L467-L497) | `autoRules/runAuto` and editable drafts; explicit `toWajo` action, fallback to clipboard. |
-| [498–537](../../src/app/app.js#L498-L537) | Hired story text and canvas PNG, pod invite, coffee-ask templates and mentor tracker. |
-| [538–581](../../src/app/app.js#L538-L581) | Reflection resources/UI, Get started (composes onboarding sections), Your data, sample/storage entry points. |
-| [582–608](../../src/app/app.js#L582-L608) | Shared dialog/focus restoration and CRUD helpers; plain backup JSON, CSV, download and validated restore. |
-| [609–683](../../src/app/app.js#L609-L683) | Encrypted data-file envelope/KDF, open/create/save, keep/forget, warning lifecycle and browser persistence request. |
-| [684–815](../../src/app/app.js#L684-L815) | Theme, view router/nav, main delegated click switch (including sharing, imports, update apply and deletion). Guide is text-included at line 815. |
-| [816–859](../../src/app/app.js#L816-L859) | Delegated change/input, file routing, initial render and asynchronous Claude account bootstrap. |
+| [`src/app/app.js`](../../src/app/app.js) | Core: constants, state `S`, storage and saves, helpers (`esc`, `toast`, `copy`), theme, router and nav, the delegated click/change/input handlers, start-up. Holds the `/*{{module:…}}*/` markers below, in this order. |
+| [`src/app/demo.js`](../../src/app/demo.js) | Sample walkthrough with Jordan: `DEMO` sandbox, tour steps, blocked actions (ADR 0006). |
+| [`src/app/views.js`](../../src/app/views.js) | The view registry `V`: Today, plan, roles, pipeline, outreach templates, network, skills, tools and sign-ups, Fo cards and autofill bookmarklet, Prep and the interview library, Profile, Where am I, Get started, Your data. |
+| [`src/app/offline.js`](../../src/app/offline.js) | Service worker registration and the update bar (Pages build only, ADR 0017). |
+| [`src/app/filescan.js`](../../src/app/filescan.js) | File safety check (ADR 0013). |
+| [`src/app/parse.js`](../../src/app/parse.js) | Reader loading (`loadScript`), PDF/DOCX/text extraction, `heur` and `smartParse`, the resume review. |
+| [`src/app/connectors.js`](../../src/app/connectors.js) | MCP wrapper, Gmail pipeline suggestions (ADR 0009), Fo update import, Gmail/Drive resume search. |
+| [`src/app/voice.js`](../../src/app/voice.js) | Speech in and out, voice dialogs. |
+| [`src/app/buddies.js`](../../src/app/buddies.js) | Buddy search: keys, 30-day expiry, contact matching, vCard/CSV parsing, Load my story UI. |
+| [`src/app/autopilot.js`](../../src/app/autopilot.js) | Autopilot rules and drafts, Hand to Wajo. |
+| [`src/app/hired.js`](../../src/app/hired.js) | Hired story text and share card. |
+| [`src/app/coffee.js`](../../src/app/coffee.js) | Coffee asks, pod invite, mentor board. |
+| [`src/app/forms.js`](../../src/app/forms.js) | Shared dialogs and CRUD forms, backup JSON/CSV, download and restore. |
+| [`src/app/datafile.js`](../../src/app/datafile.js) | Encrypted data file: envelope, KDF, open/create/save, keep/forget (ADR 0007, 0014). |
+| [`src/app/guide.js`](../../src/app/guide.js) | Guided interview (ADR 0013). |
+| [`src/app/built.js`](../../src/app/built.js) | How I built this page. |
+| [`src/app/i18n.js`](../../src/app/i18n.js) | Spanish edition translator; the build inlines `src/content/es.json` (ADR 0018). |
 
 ### View routes and dispatch
 

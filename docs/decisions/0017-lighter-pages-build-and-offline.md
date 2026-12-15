@@ -21,7 +21,7 @@ visits never use. There was a manifest but no offline copy.
 2. **`index.html` + `vendor/` + `sw.js`: the GitHub Pages build.** The readers are copied to
    `vendor/` byte for byte (checked against `scripts/vendor-lock.json`) and loaded only when a
    member imports a resume, as same-origin scripts with SRI `integrity` pins written into the page.
-   The page opens at about 195 KB gzipped.
+   The page opens at about 195 KB gzipped (about 250 KB once the Spanish edition, ADR 0018, was added).
 3. **Offline copy.** `sw.js` caches the page, manifest and icons on first visit, and the readers the
    first time they are used. It serves only the app's own page from the copy: other pages on the site
    go to the network. Its cache name is a hash of every cached file, so any change is a new version.

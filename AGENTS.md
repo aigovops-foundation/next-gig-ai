@@ -7,6 +7,8 @@ output (`index.html`, `next-gig.html`, `sw.js`, `vendor/`). Resolve conflicts in
 Fast facts:
 - Checks (Node 20+): `node scripts/build.mjs --check` and `node scripts/check-app.mjs`. CI also runs `tests/smoke.mjs`, `tests/privacy.mjs` and `tests/datafile.mjs` (Playwright) and
   `scripts/check-mobile.mjs`; see CONTRIBUTING.md.
+- `src/app/app.js` is the core; sections are separate files in `src/app/` inlined at `/*{{module:…}}*/` markers.
+  Format with Prettier before committing (command in CONTRIBUTING.md); CI checks it.
 - Read the house rules in [CONTRIBUTING.md](CONTRIBUTING.md) before changing the app.
 - Never weaken a check in `scripts/check-app.mjs` to pass it.
 - Never add analytics, tracking, a server, secrets or API keys.

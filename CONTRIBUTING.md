@@ -18,6 +18,18 @@ Thanks for being here. Many of the people who use this app are having a hard mon
 - Bigger things (sending data somewhere new, a new connector, storing data longer) start with an
   ADR in [`docs/decisions/`](docs/decisions/).
 
+## Source layout and formatting
+
+`src/app/app.js` is the core; each section lives in its own file in `src/app/` and is inlined at
+its `/*{{module:name}}*/` marker (see `MODULES` in `scripts/build.mjs` and
+`docs/architecture/map.md`). Format before you commit:
+
+```sh
+(cd tests && npm ci && npx prettier --write --ignore-path ../.prettierignore "../src/app/*.js" "../src/content/*.js" ../src/styles/app.css)
+```
+
+CI runs the same command with `--check`.
+
 ## Spanish edition
 
 When you add or change words on screen, add the Spanish to `src/content/es.json` (exact English

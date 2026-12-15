@@ -47,6 +47,9 @@ function fakeClaude() {
       calls.push([server, tool, input]);
       if (tool === 'ask_fo') return { payload: { status: 'complete', conversationId: ${JSON.stringify(CID)}, response: input.message === 'go' ? 'Stage 3 is next.' : 'Got the plan. Stage 1 done; reply go.' } };
       if (tool === 'get_fo_reply') return { payload: { status: 'complete', response: 'done' } };
+      if (tool === 'get_fo_conversation' && window.__onlyPlan) return { payload: { turns: [
+        { role: 'user', text: 'Next Gig end-to-end plan\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Usercorp","role":"","stage":"Saved","note":""}]}\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"","role":"","stage":"","note":""}]}' },
+        { role: 'fo', text: 'Stage 1 done. Reply go.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"","role":"","stage":"","note":""}]}' } ] } };
       if (tool === 'get_fo_conversation') return { payload: { turns: [
         { role: 'fo', text: 'Old.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Oldco","role":"PM","stage":"Saved","note":"old"}]}' },
         { role: 'user', text: 'go' },
@@ -104,6 +107,11 @@ console.log('Fo one-tap (ADR 0019)');
   check(ask && ask[1].message === 'go' && ask[1].conversationId === CID && !ask[1].newConversation, 'Tell Fo "go" continues the same conversation', 'go did not continue the conversation');
   await closeDlg(page);
 
+  await page.evaluate(() => (window.__onlyPlan = true));
+  await page.click('[data-a="foget"]');
+  await page.waitForTimeout(500);
+  check(!(await page.evaluate(() => location.hash === '#pipeline')), 'the sent plan and the blank example line are never read as an update', 'the plan template opened a Pipeline review');
+  await page.evaluate(() => (window.__onlyPlan = false));
   const jobsBefore = await page.evaluate(() => JSON.stringify(window.__dbLog || null));
   await page.click('[data-a="foget"]');
   await page.waitForFunction(() => location.hash === '#pipeline');
@@ -114,6 +122,14 @@ console.log('Fo one-tap (ADR 0019)');
   const saved = await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || '') ;
   check(!/Contoso Labs/.test(saved), 'the update is not in saved state before Apply', 'update saved before Apply');
   check(!(await page.content()).includes(CID), 'the conversation id never appears on the page', 'conversation id shown on the page');
+  await page.click('[data-a="mailapply"]');
+  await page.waitForTimeout(300);
+  await page.goto(BASE + '#setup');
+  await page.waitForSelector('[data-a="foget"]');
+  await page.click('[data-a="foget"]');
+  await page.waitForTimeout(600);
+  const again = await page.locator('[data-mail]').count();
+  check(again === 0, 'an update already applied is not offered again', `an applied update was offered again (${again} items)`);
   void jobsBefore;
 
   await page.goto(BASE + '#setup');

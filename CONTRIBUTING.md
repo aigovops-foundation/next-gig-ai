@@ -62,9 +62,11 @@ check of the mobile wrapper. Use Node 22.12+ for the browser test dependencies. 
 
 ```sh
 node tests/filescan.mjs
-(cd tests && npm ci && npx playwright install chromium webkit && node smoke.mjs && node smoke.mjs --webkit && node accessibility.mjs && node privacy.mjs && node datafile.mjs && node safe-text.mjs && node guide.mjs && node i18n.mjs)
+(cd tests && npm ci && npx playwright install chromium webkit && node smoke.mjs && node smoke.mjs --webkit && node accessibility.mjs && node privacy.mjs && node datafile.mjs && node safe-text.mjs && node guide.mjs && node i18n.mjs && node personas.mjs)
 node scripts/check-mobile.mjs
 ```
+
+Persona journeys (`tests/personas.mjs`) walk three made-up job seekers from first visit to hired. With ffmpeg installed, `node personas.mjs --video && node personas-demo.mjs` writes a captioned clip per step and a demo page to `tests/out/personas/` (not committed). Rebuild the persona documents with `python3 tests/fixtures/personas/make-fixtures.py`.
 
 Test fixtures in `tests/fixtures/` are synthetic. Never commit a real resume or contact list.
 

@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Tests: three fictional personas go from first visit to hired (`tests/personas.mjs`): by voice inside Claude, in bulk with Wajo's update line and three library files at once, and by typing in the downloaded file with no AI. `--video` records each step with captions, and `personas-demo.mjs` builds a step-by-step demo page. Claude, Wajo and speech are stand-ins; nothing is sent anywhere.
 - Easier to review: `src/app/app.js` is split into 16 section files inlined by the build, and the source is formatted with Prettier, checked in CI (#64). The app itself is unchanged.
 - **Español**: a Spanish edition, switched from the header and kept in this browser. Claude translated it, and a note asks Spanish speakers to send fixes through Send feedback. What you type and save is never translated (#68, ADR 0018).
 - Phone comfort and screen readers: small buttons are 44 px tall, checkboxes 24 px with 44 px rows, bottom bar labels 14 px; Delete, Close, Remove and Keep nothing here now ask in a real dialog (announced as an alert dialog, focus on Cancel, Escape does nothing); error messages are announced at once and stay longer (#67).

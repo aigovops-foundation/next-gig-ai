@@ -299,6 +299,14 @@ const TOOLS = [
     d: 'Visual job tracker with resume tools.',
   },
   {
+    c: 'Search, apply and track',
+    n: 'EarnIn careers',
+    u: 'https://www.earnin.com/careers',
+    p: 'Free to apply',
+    st: ['Saved', 'Applied'],
+    d: 'Open roles at EarnIn, an earned wage access fintech based in Mountain View, California. Check each posting for its location.',
+  },
+  {
     c: 'Interview practice',
     n: 'Yoodli',
     u: 'https://yoodli.ai',

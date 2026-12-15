@@ -415,6 +415,10 @@ const ASKS = {
     ['email', 'target', 'location'],
     'Checked Dec 10: the site and help pages were blocked. The earlier checklist is unverified.',
   ],
+  'EarnIn careers': [
+    [],
+    'Checked Dec 15: no account needed. Each posting has its own form on Greenhouse: resume required, phone and cover letter optional, plus voluntary demographic questions you can decline.',
+  ],
   'Levels.fyi': [
     ['email'],
     'Checked Dec 10: the site and FAQ were blocked. The earlier checklist is unverified.',

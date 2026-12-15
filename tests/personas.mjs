@@ -459,7 +459,7 @@ await persona(
       api.say('Taps Mark hired');
       const j = (await state(page)).jobs.find((x) => x.company === 'Contoso Health');
       await act(() => page.click(`[data-a="hired"][data-id="${j.id}"]`));
-      await page.waitForFunction(() => location.hash === '#pod');
+      await page.waitForFunction(() => location.hash === '#pod' && document.getElementById('storyout'), null, { timeout: 10000 });
       api.check(/You're hired/.test(await mainText(page)), 'the story panel opens after Mark hired');
       const s = await state(page);
       api.check(s.jobs.find((x) => x.company === 'Contoso Health').hired, 'the role is marked hired');
@@ -603,7 +603,7 @@ await persona(
       const j = (await state(page)).jobs.find((x) => x.company === 'Contoso Labs');
       api.say('Taps Mark hired');
       await act(() => page.click(`[data-a="hired"][data-id="${j.id}"]`));
-      await page.waitForFunction(() => location.hash === '#pod');
+      await page.waitForFunction(() => location.hash === '#pod' && document.getElementById('storyout'), null, { timeout: 10000 });
       api.check(/You're hired/.test(await mainText(page)), 'the story panel opens');
       api.check(/Forward Deployed Engineer/.test(await page.locator('#storyout').innerText()), 'the story preview names his new role');
     });
@@ -721,7 +721,7 @@ await persona(
       const j = (await state(page)).jobs.find((x) => x.company === 'Woodgrove Bank');
       api.say('Taps Mark hired');
       await act(() => page.click(`[data-a="hired"][data-id="${j.id}"]`));
-      await page.waitForFunction(() => location.hash === '#pod');
+      await page.waitForFunction(() => location.hash === '#pod' && document.getElementById('storyout'), null, { timeout: 10000 });
       api.say('Picks the “Pay it forward” tone');
       await act(() => page.click('[data-a="tone"][data-t="forward"]'));
       const story = await page.locator('#storyout').innerText();

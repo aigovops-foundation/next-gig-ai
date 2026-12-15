@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root));
 const text = (path) => read(path).toString('utf8').replace(/\r\n?/g, '\n');
+const MODULES = ['demo', 'views', 'offline', 'filescan', 'parse', 'connectors', 'voice', 'buddies', 'autopilot', 'hired', 'coffee', 'forms', 'datafile', 'guide', 'built', 'i18n'];
 const libraries = ['pdf.min.mjs', 'pdf.worker.min.mjs', 'mammoth.browser.min.js'];
 
 function inline(template, marker, value) {
@@ -37,10 +38,14 @@ function build(lite) {
   const fonts = text('src/styles/fonts.css').replace(/\{\{font:([\w.-]+)\}\}/g, (_, name) =>
     vendorBase64(name, Object.hasOwn(lock.fonts, name) ? lock.fonts[name] : null));
   let app = inline(text('src/app/app.js'), '{{content:career-guidance}}', text('src/content/career-guidance.js') + '\n');
-  for (const name of ['filescan', 'guide', 'built']) app = inline(app, `{{module:${name}}}`, text(`src/app/${name}.js`));
   // Spanish edition (#68): the dictionary is parsed here, so a broken es.json fails the build.
   const es = JSON.stringify(JSON.parse(text('src/content/es.json')));
-  app = inline(app, '{{module:i18n}}', inline(text('src/app/i18n.js'), '{{content:es}}', es));
+  const moduleText = (name) => name === 'i18n' ? inline(text('src/app/i18n.js'), '{{content:es}}', es) : text(`src/app/${name}.js`);
+  // #64: app.js is the core (state, storage, helpers, routing and events); each section lives in
+  // src/app/<name>.js and is inlined where its marker stands, in order, into one script.
+  for (const name of MODULES) app = inline(app, `{{module:${name}}}`, moduleText(name).replace(/\n$/, ''));
+  const left = app.match(/\{\{module:[\w-]+\}\}/);
+  if (left) throw new Error(`${left[0]} has no entry in MODULES in scripts/build.mjs`);
   let vendor;
   if (lite) {
     const pins = libraries.map((name) => { vendorBase64(name, lock[name]); return `${JSON.stringify(name)}: ${JSON.stringify(sri(read(`src/vendor/${name}`)))}`; });

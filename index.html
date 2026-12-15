@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-C+pn0XX4hiFhd8h3guzvoPmH76AJ0vOWw8pGaZCEe8M=' 'sha256-I+OVWeDzfUDhJdwneVwG6rk2sKKPgcgL7B2ZN2d/p3c=' 'sha256-r33+/XSINVaa7+MiwIOhezFrVGjleZy0P8OvEjzbMSc=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-C+pn0XX4hiFhd8h3guzvoPmH76AJ0vOWw8pGaZCEe8M=' 'sha256-4QPMCSYcDTLMmyewcgqsc2lU2GDYeXz3jtZmVuoIkw0=' 'sha256-r33+/XSINVaa7+MiwIOhezFrVGjleZy0P8OvEjzbMSc=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1f4b">
 <link rel="manifest" href="manifest.webmanifest">
@@ -766,7 +766,6 @@ function scanCleanText(t,keepAll){
   const out=[],dropped=[];for(const line of t.split('\n')){if(SCAN_INJECT.some(r=>r.test(line)))dropped.push(line.trim().slice(0,120));else out.push(line)}
   return{text:out.join('\n').slice(0,200000),hidden,dropped};
 }
-
 /* ---------- file reading ---------- */
 // The Pages build keeps its readers in vendor/, which a page opened straight from disk (file:) can't load as modules.
 const READ_FILE_MSG='Resume import needs the readers in vendor/. Opened from your computer, use next-gig.html instead: it has everything in one file.';
@@ -1434,7 +1433,6 @@ document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='g-ans'&&e.ke
 document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('gfile')&&t.files&&t.files.length&&!DEMO)gFiles(t)});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#guide'&&GD){micStop();stopSay()}});
 function gAfter(){const c=document.querySelector('.gchat');if(c)c.scrollTop=c.scrollHeight;const n=document.querySelector('.gsteps [aria-current]');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest',inline:'center'});const a=document.getElementById('g-ans');if(a&&!dlg.open&&(document.activeElement===document.body||document.activeElement===main||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#main [data-a^="g"]'))))a.focus({preventScroll:true})}
-
 /* ---------- How I built this (#built) ----------
    A static story page: every line is fixed text written here, nothing stored is shown.
    Keep it to facts from the repository's history; no invented quotes or numbers. */
@@ -1456,7 +1454,6 @@ V.built=()=>`<h2>How I built this</h2><p class="lede">I built Next Gig in five d
 <section class="panel" style="margin-bottom:16px;border:2px solid var(--acc)"><h3 style="margin-top:0">A big thank-you</h3><p style="margin:0">To <b>Cory Christmas</b> at <a href="https://cognition.ai" target="_blank" rel="noopener">Cognition</a>, the company that makes Devin.</p></section>
 <h3>Five days, in order</h3><ol class="list" style="margin-bottom:16px">${BUILT_DAYS.map(([d,t,x])=>`<li class="panel" style="margin-bottom:10px;display:block"><span class="small">${d}</span><h4 style="margin:2px 0 6px">${t}</h4><p style="margin:0">${x}</p></li>`).join('')}</ol>
 <section class="panel"><h3 style="margin-top:0">How the work flows</h3><ul style="margin:0;padding-left:20px"><li>A person asks for something, or a member sends feedback from the app.</li><li>Claude (or a Devin session) opens a pull request, with a decision record for anything big.</li><li>Devin’s bot reviews it, CI runs the checks and browser tests, and the author fixes what they find.</li><li>A person merges. No agent merges on its own, and nothing runs on a schedule.</li></ul><p class="small">Want to build on it? The code is Apache-2.0: start with <a href="${BUILT_REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a>. Next Gig offers steps that improve your odds; no outcome is guaranteed.</p></section>`;
-
 /* ---------- Spanish edition (#68, ADR 0018) ----------
    The app is written in English. When a member picks Español, this module swaps the
    words on screen for Spanish from a fixed dictionary (src/content/es.json, translated by
@@ -1522,7 +1519,6 @@ function esPick(v,opts){if(LANG!=='es')return -1;v=String(v||'').replace(/\s+/g,
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#langtog');if(b)setLang(LANG==='es'?'en':'es')});
 paintLang();
 if(LANG==='es'){trNode(document.body);i18nWatch()}
-
 document.addEventListener('change',e=>{const t=e.target;if(DEMO&&t.type==='file'){t.value='';toast(DEMO_OFF);return}if(t.dataset&&t.dataset.mail){const x=MAIL&&MAIL.items&&MAIL.items.find(i=>i.id===t.dataset.mail);if(x)x.off=!t.checked;return}
 if(t.dataset.plan){if(t.checked)S.plan[t.dataset.plan]=1;else delete S.plan[t.dataset.plan];save();const l=t.closest('.chk');if(l)l.classList.toggle('on',t.checked);const all=PLAN.flatMap(x=>x.items),pc=Math.round(all.filter(i=>S.plan[i[0]]).length/all.length*100),r=$('.ring');if(r){r.style.setProperty('--p',pc);r.firstElementChild.textContent=pc+'%';r.setAttribute('aria-label',pc+'% complete')}}
 if(t.id==='tpl'||t.id==='tplc')renderTpl();

@@ -31,3 +31,5 @@ holds the ticket (often `aigovops`, not this one), then post a Receipt and stop.
 - Cross-review: whoever writes a PR asks the other agent to review it. A bot's review is never a
   maintainer approval.
 - The plan behind this: [docs/agents/claude-devin-squad-plan.md](docs/agents/claude-devin-squad-plan.md).
+- Event and scheduled runs, caps and lanes: [docs/agents/full-automation-plan.md](docs/agents/full-automation-plan.md) (ADR 0019).
+  `bulk-intake` issues are split into one issue per item; no code.

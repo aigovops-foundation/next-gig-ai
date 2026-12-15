@@ -574,7 +574,7 @@ function foPlayCard() {
   }<p class="note" style="margin:6px 0 0">Copy puts the plan on your clipboard only. It includes your target roles, location, the roles you track, the services you picked and the sign-up answers you saved. Once it is in your own Wajo chat, Wajo holds it under its own terms. Fo stops after the last stage. After stages 3 to 7, Fo gives you an update line: paste it into <a href="#pipeline">Pipeline</a> and check each change before it is saved.</p></section>`;
 }
 function foRequest() {
-  const yes = TOOLS.filter((t) => (tuOf(t.n) || {}).use === 'yes');
+  const yes = TOOLS.filter((t) => !t.na && (tuOf(t.n) || {}).use === 'yes');
   if (!yes.length) return '';
   const L = [
     'Please help me sign up for the job-search services below, one at a time, as me, with my own email.',
@@ -629,7 +629,7 @@ function afPayload(n) {
 }
 V.setup = () => {
   const where = mode === 'cloud' ? 'your Claude login' : 'this browser';
-  const yes = TOOLS.filter((t) => (tuOf(t.n) || {}).use === 'yes'),
+  const yes = TOOLS.filter((t) => !t.na && (tuOf(t.n) || {}).use === 'yes'),
     saved = yes.filter((t) => tuOf(t.n).how !== 'paste');
   const keys = TUKEYS.concat(['resume', 'skills', 'pitch']).filter((k) =>
     saved.some((t) => asksOf(t.n).includes(k)),
@@ -654,7 +654,7 @@ V.setup = () => {
               const u = tuOf(t.n) || {},
                 ks = asksOf(t.n),
                 id = 'tu-' + TOOLS.indexOf(t);
-              return `<fieldset class="tu" style="border:0;border-top:1px solid var(--line);padding:8px 0;margin:0"><legend style="padding:0;font-weight:700">${esc(t.n)}</legend><p class="small" style="margin:2px 0">${esc(t.d)}</p><p class="small" style="margin:2px 0" id="${id}-q"><b>Asks at sign-up:</b> ${ks.length ? ks.map((k) => esc(QA[k][0])).join(', ') : 'Not confirmed yet; you answer on their site.'}</p><div class="row"><label class="chk" style="margin:0"><input type="radio" name="${id}" data-tuse="${esc(t.n)}" value="yes" ${u.use === 'yes' ? 'checked' : ''} aria-describedby="${id}-q"><span>Use it</span></label><label class="chk" style="margin:0"><input type="radio" name="${id}" data-tuse="${esc(t.n)}" value="no" ${u.use === 'no' ? 'checked' : ''}><span>Not for me</span></label></div></fieldset>`;
+              return `<fieldset class="tu" style="border:0;border-top:1px solid var(--line);padding:8px 0;margin:0"><legend style="padding:0;font-weight:700">${esc(t.n)}</legend><p class="small" style="margin:2px 0">${esc(t.d)}</p><p class="small" style="margin:2px 0" id="${id}-q">${t.na ? `<b>No account needed:</b> ${esc((ASKS[t.n] || [[], ''])[1])} <a href="${esc(t.u)}" target="_blank" rel="noopener">Open site</a>` : `<b>Asks at sign-up:</b> ${ks.length ? ks.map((k) => esc(QA[k][0])).join(', ') : 'Not confirmed yet; you answer on their site.'}`}</p><div class="row"><label class="chk" style="margin:0"><input type="radio" name="${id}" data-tuse="${esc(t.n)}" value="yes" ${u.use === 'yes' ? 'checked' : ''} aria-describedby="${id}-q"><span>Use it</span></label><label class="chk" style="margin:0"><input type="radio" name="${id}" data-tuse="${esc(t.n)}" value="no" ${u.use === 'no' ? 'checked' : ''}><span>Not for me</span></label></div></fieldset>`;
             })
             .join('')}`,
       )

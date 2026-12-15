@@ -304,6 +304,8 @@ const TOOLS = [
     u: 'https://www.earnin.com/careers',
     p: 'Free to apply',
     st: ['Saved', 'Applied'],
+    // No account to create: kept out of sign-up requests, shown with an Open site link instead.
+    na: true,
     d: 'Open roles at EarnIn, an earned wage access fintech based in Mountain View, California. Check each posting for its location.',
   },
   {

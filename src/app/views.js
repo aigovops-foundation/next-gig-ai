@@ -518,7 +518,9 @@ function foPlaybook() {
       '',
       'PAUSES: at the end of every stage, STOP and wait until I reply "go" or tell you what to change. If I do not reply, wait. Never skip a pause and never run two stages at once.',
       'ALWAYS ASK FIRST before you: choose or enter a password, accept any terms, enter a phone or verification code, pay for anything, submit any form or application, or send any message or email.',
-      'LIMITS: do not create any account that is not listed under SERVICES. Do not set up anything recurring or scheduled, and stop after the last stage or as soon as I say "stop".',
+      S.fo.daily
+        ? 'LIMITS: do not create any account that is not listed under SERVICES. Do not set up anything recurring or scheduled except the one DAILY CHECK below. Stop after the last stage or as soon as I say "stop".'
+        : 'LIMITS: do not create any account that is not listed under SERVICES. Do not set up anything recurring or scheduled, and stop after the last stage or as soon as I say "stop".',
       'UPDATES: at the end of stages 3 to 7, finish your message with one line I can paste back into Next Gig, in exactly this form (stage is one of ' +
         STAGES.join(', ') +
         '; keep the note short, with no personal details):',
@@ -527,6 +529,11 @@ function foPlaybook() {
       'STAGES:',
     ];
   FO_STAGES.forEach((x, i) => L.push(i + 1 + '. ' + x[0] + ': ' + x[1] + ' Then pause.'));
+  if (S.fo.daily)
+    L.push(
+      '',
+      'DAILY CHECK: once we have reached stage 5, run stage 5 (Track replies) once a day, read-only: check my inbox, tell me what changed and end with the NEXTGIG-UPDATE line. Never reply, apply or send anything during it. Stop the daily check as soon as I say "stop the daily check".',
+    );
   L.push('', 'ABOUT ME:');
   if (p.target) L.push('Target roles: ' + String(p.target).slice(0, 300));
   if (p.city) L.push('Location: ' + String(p.city).slice(0, 100));
@@ -554,7 +561,13 @@ function foPlaybook() {
 }
 function foPlayCard() {
   if (DEMO) return '';
-  return `<section class="panel" role="region" aria-label="Run your whole search with Fo" style="margin-bottom:16px"><h3 style="margin:0">Run your whole search with Fo, with a pause after each step</h3><p class="small" style="margin:6px 0">For Wajo members. This copies one plan for your own Fo chat. Fo works through ${FO_STAGES.length} stages and stops after each one until you reply “go”. It always asks before passwords, terms, codes, payment, any submit and any message it would send.</p><ol class="small" style="padding-left:20px;margin:6px 0">${FO_STAGES.map((x) => `<li><b>${esc(x[0])}</b> <span class="tag">pause</span></li>`).join('')}</ol><div class="row"><button class="pri" data-a="foplay">Copy the end-to-end plan for Fo</button></div><p class="note" style="margin:6px 0 0">The plan goes to your clipboard only. It includes your target roles, location, the roles you track, the services you picked and the sign-up answers you saved. When you paste it into your own Wajo chat, Wajo holds it under its own terms. Nothing runs on a schedule, and Fo stops after the last stage. After stages 3 to 7, Fo gives you an update line: paste it into <a href="#pipeline">Pipeline</a> and check each change before it is saved.</p></section>`;
+  return `<section class="panel" role="region" aria-label="Run your whole search with Fo" style="margin-bottom:16px"><h3 style="margin:0">Run your whole search with Fo, with a pause after each step</h3><p class="small" style="margin:6px 0">For Wajo members. This makes one plan for your own Fo chat. Fo works through ${FO_STAGES.length} stages and stops after each one until you reply “go”. It always asks before passwords, terms, codes, payment, any submit and any message it would send.</p><ol class="small" style="padding-left:20px;margin:6px 0">${FO_STAGES.map((x) => `<li><b>${esc(x[0])}</b> <span class="tag">pause</span></li>`).join('')}</ol><label class="chk"><input type="checkbox" id="fo-daily" ${S.fo.daily ? 'checked' : ''}><span>Also ask Fo to check my inbox once a day from stage 5 on, read-only, until I tell Fo “stop the daily check”. Fo runs it in my own Wajo; Next Gig runs nothing on a timer.</span></label><div class="row"><button class="pri" data-a="foplay">Copy the end-to-end plan for Fo</button></div>${
+    window.claude && window.claude.use
+      ? `<div class="row"><button data-a="fosend">Send the plan to my Fo</button><button data-a="fogo">Tell Fo “go”</button><button data-a="foget">Get Fo’s latest update</button><button data-a="focall">Talk it through with Fo</button></div><p class="note" style="margin:6px 0 0">These buttons go through your own Wajo connector in Claude, only when you press them. Send the plan sends the same text as Copy. Get Fo’s latest update reads your Fo chat for the last update line and opens it in <a href="#pipeline">Pipeline</a> for you to check. Talk it through gives you a one-time voice-call link to Fo.</p>`
+      : wbc(
+          'Here, copy the plan and paste it to Fo yourself. From the claude.ai link with Wajo connected, you can send it, tell Fo “go”, fetch Fo’s update and start a voice call with Fo from here.',
+        )
+  }<p class="note" style="margin:6px 0 0">Copy puts the plan on your clipboard only. It includes your target roles, location, the roles you track, the services you picked and the sign-up answers you saved. Once it is in your own Wajo chat, Wajo holds it under its own terms. Fo stops after the last stage. After stages 3 to 7, Fo gives you an update line: paste it into <a href="#pipeline">Pipeline</a> and check each change before it is saved.</p></section>`;
 }
 function foRequest() {
   const yes = TOOLS.filter((t) => (tuOf(t.n) || {}).use === 'yes');

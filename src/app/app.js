@@ -392,6 +392,7 @@
       coffee: { q: '', spot: '' },
       signups: {},
       tooluse: {},
+      fo: { daily: false, cid: '' },
       journey: {},
       bank: [],
       ivsrc: { profile: 1, pipeline: 1, skills: 1, bank: 0 },
@@ -507,6 +508,13 @@
         };
       }
       s.tooluse = o;
+    }
+    {
+      const f = s.fo && typeof s.fo === 'object' && !Array.isArray(s.fo) ? s.fo : {};
+      s.fo = {
+        daily: f.daily === true,
+        cid: typeof f.cid === 'string' && /^[A-Za-z0-9_.:-]{1,200}$/.test(f.cid) ? f.cid : '',
+      };
     }
     if (!s.coffee || typeof s.coffee !== 'object') s.coffee = { q: '', spot: '' };
     for (const k of ['jobs', 'contacts', 'skills', 'wins', 'log', 'bank', 'iv', 'mentors'])
@@ -1546,6 +1554,18 @@
       case 'foplay':
         copy(foPlaybook());
         break;
+      case 'fosend':
+        foAct('send');
+        break;
+      case 'fogo':
+        foAct('go');
+        break;
+      case 'foget':
+        foAct('get');
+        break;
+      case 'focall':
+        foAct('call');
+        break;
       case 'foimport': {
         const e = foImport(($('#fo-up') || {}).value);
         if (e) toast(e);
@@ -1801,6 +1821,16 @@
     if (DEMO && t.type === 'file') {
       t.value = '';
       toast(DEMO_OFF);
+      return;
+    }
+    if (t.id === 'fo-daily') {
+      if (DEMO) {
+        t.checked = false;
+        toast(DEMO_OFF);
+        return;
+      }
+      S.fo.daily = t.checked;
+      save();
       return;
     }
     if (t.dataset && t.dataset.mail) {

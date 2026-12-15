@@ -1,0 +1,13 @@
+# Generated output and vendored bytes: the build writes these.
+index.html
+next-gig.html
+sw.js
+vendor/
+src/vendor/
+# Holds a {{vendor-libraries}} build marker, and fonts.css holds {{font:}} markers in url().
+src/app/vendor-inline.js
+src/styles/fonts.css
+# The page shell is mostly {{inline:}} markers.
+src/index.html
+# Translation dictionary: kept one entry per line by the script that writes it.
+src/content/es.json

@@ -1,7 +1,7 @@
 // Next Gig offline copy (ADR 0017). Built by scripts/build.mjs for the GitHub Pages build only.
 // It caches the app's own files and nothing else: no member data, no other sites.
 // A new version waits until the member presses Reload in the page.
-{{sw-config}}
+/*{{sw-config}}*/
 const READER_CACHE = 'next-gig-readers';
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 

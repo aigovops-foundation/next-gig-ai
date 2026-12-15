@@ -55,7 +55,7 @@ const counts = await page.evaluate(({ P, URLP, KEEP }) => {
   return { strings: n };
 }, { P, URLP, KEEP });
 const appDir = join(ROOT, 'src/app');
-counts.views = [...new Set(readdirSync(appDir).filter((f) => f.endsWith('.js')).flatMap((f) => [...readFileSync(join(appDir, f), 'utf8').matchAll(/^V\.([a-z]+)=/gm)].map((m) => m[1])))];
+counts.views = [...new Set(readdirSync(appDir).filter((f) => f.endsWith('.js')).flatMap((f) => [...readFileSync(join(appDir, f), 'utf8').matchAll(/^\s*V\.([a-z]+)\s*=/gm)].map((m) => m[1])))];
 check(counts.strings > 50, `planted payloads in ${counts.strings} stored text fields`, `only ${counts.strings} fields were planted`);
 await page.reload();
 await page.waitForTimeout(400);

@@ -19,6 +19,10 @@ This is the guarantee, and `tests/privacy.mjs` checks it on every pull request:
   storage and nowhere else.
 - **Nothing leaves without a click.** Opening and using the app sends none of your entries
   anywhere. Text goes to Claude or Wajo only when you press a button that says so (see below).
+- **The browser enforces it.** The page carries a Content-Security-Policy with `connect-src 'none'`:
+  the browser itself refuses any fetch, upload, beacon or socket from the page, and runs only the
+  app's own scripts (checked by hash), so injected code can't send your data either. On claude.ai,
+  Claude and connector calls go through claude.ai's own frame, not a network request from the page.
 - **No mixing.** The sample walkthrough runs in memory with made-up data. Your own data is set
   aside untouched while it runs, nothing in it is saved, and Exit removes it.
 - **Shared computers.** Device storage belongs to the browser profile, so anyone using the same

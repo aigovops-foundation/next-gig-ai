@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Coding agents (Claude Code, Devin, Codex, Copilot, Cursor and others): the app ships as one static
-file, `index.html`. Edit `src/`, run `node scripts/build.mjs`, and commit both source and generated
-output. Resolve conflicts in `src/` and regenerate rather than hand-merging `index.html`.
+Coding agents (Claude Code, Devin, Codex, Copilot, Cursor and others): the app ships as static
+files built from `src/` (ADR 0004, ADR 0017). Edit `src/`, run `node scripts/build.mjs`, and commit both source and generated
+output (`index.html`, `next-gig.html`, `sw.js`, `vendor/`). Resolve conflicts in `src/` and regenerate rather than hand-merging generated files.
 
 Fast facts:
 - Checks (Node 20+): `node scripts/build.mjs --check` and `node scripts/check-app.mjs`. CI also runs `tests/smoke.mjs`, `tests/privacy.mjs` and `tests/datafile.mjs` (Playwright) and

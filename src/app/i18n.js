@@ -9,8 +9,9 @@ const LANG_KEY='aigovops-nextgig-lang';
 const ES_DICT={{content:es}};
 const I18N_ATTRS=['placeholder','aria-label','title'];
 // Never translated: code, anything a member types (form fields, editable text), an option
-// whose text is also its value, and anything marked data-noi18n or translate="no".
-const I18N_OUT='[data-noi18n],[translate="no"],[contenteditable]';
+// whose text is also its value, anything marked data-noi18n or translate="no", and the draft
+// boxes (.out): their Copy buttons copy the English draft, so the preview must show the same.
+const I18N_OUT='[data-noi18n],[translate="no"],[contenteditable],.out';
 const I18N_NOTEXT='script,style,textarea,option:not([value])';
 const MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MON_ES=['ene','feb','mar','abr','may','jun','jul','ago','sept','oct','nov','dic'];
@@ -55,6 +56,10 @@ function paintLang(){document.documentElement.lang=LANG;const b=document.getElem
   const note=document.getElementById('i18nnote');if(note)note.hidden=LANG!=='es'}
 function setLang(l){LANG=l==='es'?'es':'en';try{LANG==='es'?localStorage.setItem(LANG_KEY,'es'):localStorage.removeItem(LANG_KEY)}catch(_){}
   I18N_OBS.disconnect();trNode(document.body);paintLang();i18nWatch()}
+// The guided interview shows its choices in Spanish; a typed answer that is exactly one of
+// those Spanish labels picks that choice, which is still saved in English.
+function esPick(v,opts){if(LANG!=='es')return -1;v=String(v||'').replace(/\s+/g,' ').trim().toLowerCase();if(!v)return -1;
+  return opts.findIndex(o=>{const t=esText(String(o));return t!=null&&t.trim().toLowerCase()===v})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#langtog');if(b)setLang(LANG==='es'?'en':'es')});
 paintLang();
 if(LANG==='es'){trNode(document.body);i18nWatch()}

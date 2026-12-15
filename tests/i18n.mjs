@@ -100,6 +100,28 @@ await test('numbers inside sentences are kept', async (page) => {
   (await page.textContent('#numcheck')) === '3 de 23 pasos hechos.' ? ok('“3 of 23 steps done.” becomes “3 de 23 pasos hechos.”') : bad('number sentence: ' + await page.textContent('#numcheck'));
 });
 
+await test('drafts you copy stay as they are shown', async (page) => {
+  await page.goto(BASE + '#coffee');
+  await page.waitForSelector('main > *');
+  await page.click('#langtog');
+  const cf = await page.textContent('#cfout');
+  /^Hi there/.test(cf.trim()) ? ok('the coffee ask preview stays English, like the text Copy puts on the clipboard') : bad('coffee preview was translated: ' + cf.slice(0, 60));
+  await openView(page, 'network');
+  const tpl = await page.textContent('#tplout');
+  /^Hi there/.test(tpl.trim()) ? ok('the outreach template preview stays English') : bad('template preview was translated: ' + tpl.slice(0, 60));
+});
+
+await test('a typed Spanish choice in the guided interview is understood', async (page) => {
+  await page.goto(BASE + '#guide');
+  await page.waitForSelector('main > *');
+  await page.click('[data-a="gstart"][data-v="0"]');
+  await page.click('#langtog');
+  await page.locator('[data-a="ggo"]', { hasText: 'Pipeline' }).click();
+  for (const t of ['Contoso Health', 'AI Governance Lead', 'Entrevista', 'in 3 days']) { await page.fill('#g-ans', t); await page.press('#g-ans', 'Enter'); await page.waitForTimeout(80); }
+  const stage = await page.evaluate(() => (JSON.parse(localStorage.getItem('aigovops-nextgig-v1') || '{}').jobs || []).find((j) => j.company === 'Contoso Health')?.stage);
+  stage === 'Interview' ? ok('typing “Entrevista” picks the Interview stage, saved in English') : bad('typed Spanish stage gave: ' + stage);
+});
+
 await test('every view renders in Spanish', async (page) => {
   await page.goto(BASE + '#start');
   await page.waitForSelector('main > *');

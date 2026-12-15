@@ -2,3 +2,4 @@ node_modules/
 mobile/www/
 mobile/ios/
 mobile/android/
+tests/out/

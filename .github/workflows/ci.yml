@@ -63,6 +63,8 @@ jobs:
       - run: node fo.mjs
       - run: node i18n.mjs
       - run: node i18n.mjs --webkit
+      - run: node personas.mjs
+      - run: node personas.mjs --webkit
 
   mobile:
     name: mobile wrapper copies the same app files

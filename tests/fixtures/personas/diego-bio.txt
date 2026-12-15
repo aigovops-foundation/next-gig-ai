@@ -1,0 +1,2 @@
+Diego Ramirez is a machine learning engineer in Austin who builds dependable ML systems
+and teaches teams how to evaluate models before they ship. (Synthetic bio for tests.)

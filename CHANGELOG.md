@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Picking several resume files at once now shows each one for review in turn, with a note that more are waiting; before, only the last file was reviewed and the others were dropped (#105).
+- Tests: three fictional personas go from first visit to hired (`tests/personas.mjs`): by voice inside Claude, in bulk with Wajo's update line and three library files at once, and by typing in the downloaded file with no AI. `--video` records each step with captions, and `personas-demo.mjs` builds a step-by-step demo page. Runs in Chromium and iPhone WebKit (`--webkit`). Claude, Wajo and speech are stand-ins; nothing is sent anywhere.
 - Fo in one tap, inside Claude: **Send the plan to my Fo**, **Tell Fo "go"**, **Get Fo's latest update** (opens Fo's newest update line in Pipeline for review) and **Talk it through with Fo** (a one-time voice-call link). An optional box asks Fo for a read-only daily inbox check from stage 5 on. Outside Claude, Copy works as before (ADR 0019, `tests/fo.mjs`).
 - Agent automation plan (proposed): Devin, Claude and Fo lanes, agents started by GitHub events and three capped schedules, a `bulk-intake` issue form and an agent Receipt in the PR template (`docs/agents/full-automation-plan.md`, ADR 0019). The app itself is unchanged.
 - Easier to review: `src/app/app.js` is split into 16 section files inlined by the build, and the source is formatted with Prettier, checked in CI (#64). The app itself is unchanged.

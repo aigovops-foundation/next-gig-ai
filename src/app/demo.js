@@ -153,6 +153,7 @@ function enterDemo() {
   LIB = [{ id: uid(), name: 'Jordan resume (sample)', text: DEMO_CV, ok: true, d: today() }];
   BUD = { ph: [], li: [], at: 0 };
   PARSE = null;
+  PQ = [];
   FOUND = null;
   DEMO = { i: 0 };
   return true;
@@ -161,6 +162,7 @@ function exitDemo() {
   if (!DEMO) return;
   gStop();
   PARSE = null;
+  PQ = [];
   FOUND = null;
   S = REAL;
   LIB = REAL_LIB;

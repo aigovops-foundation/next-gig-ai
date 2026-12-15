@@ -2,10 +2,11 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Easier to review: `src/app/app.js` is split into 16 section files inlined by the build, and the source is formatted with Prettier, checked in CI (#64). The app itself is unchanged.
 - **Español**: a Spanish edition, switched from the header and kept in this browser. Claude translated it, and a note asks Spanish speakers to send fixes through Send feedback. What you type and save is never translated (#68, ADR 0018).
 - Phone comfort and screen readers: small buttons are 44 px tall, checkboxes 24 px with 44 px rows, bottom bar labels 14 px; Delete, Close, Remove and Keep nothing here now ask in a real dialog (announced as an alert dialog, focus on Cancel, Escape does nothing); error messages are announced at once and stay longer (#67).
 - Two-tap confirm buttons (Remove from this browser, Close the data file, Keep only in my data file, Delete a job) go back to normal after 4 seconds if not confirmed, like Delete all my data (#59).
-- Lighter on phones: the GitHub Pages build opens at about 195 KB gzipped instead of 1.18 MB. The PDF and Word readers load from `vendor/` (pinned by SRI hashes) only when you import a resume, and a small service worker keeps the app working offline, asking before it updates. `next-gig.html` is the whole app in one file for the claude.ai artifact, the download and the phone wrapper (#66, ADR 0017).
+- Lighter on phones: the GitHub Pages build opens at about 250 KB gzipped (with the Spanish edition) instead of 1.2 MB. The PDF and Word readers load from `vendor/` (pinned by SRI hashes) only when you import a resume, and a small service worker keeps the app working offline, asking before it updates. `next-gig.html` is the whole app in one file for the claude.ai artifact, the download and the phone wrapper (#66, ADR 0017).
 - The browser now enforces "nothing is sent anywhere": a Content-Security-Policy with `connect-src 'none'` and hash-pinned scripts, computed by `scripts/build.mjs` (#65, ADR 0016).
 - When the safety check blocks a resume (for example an old .doc), the dialog offers to paste the resume text instead, which goes to the same review (#61).
 - Update from email skips Gmail Promotions, Social and Forums, no longer matches a bare "offer", and ignores newsletters, webinars and sales mail (#57).

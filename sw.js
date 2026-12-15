@@ -1,9 +1,9 @@
 // Next Gig offline copy (ADR 0017). Built by scripts/build.mjs for the GitHub Pages build only.
 // It caches the app's own files and nothing else: no member data, no other sites.
 // A new version waits until the member presses Reload in the page.
-const CACHE = "next-gig-1eedd931c2569f62";
+const CACHE = "next-gig-eb66bf5ea75d821b";
 const FILES = ["./","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png"];
-const PAGE_SHA256 = "867a9dfe5756972a79b11dee88690f5e9b2ce5879b4e7e7191e116872062f673";
+const PAGE_SHA256 = "1947b418521e2851ef1847aa6833fcf7b7e28a524a1d05a00c05cb6e4a40de9c";
 const READERS = {"pdf.min.mjs":"522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42","pdf.worker.min.mjs":"b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31","mammoth.browser.min.js":"766d130ab1feed41391ca340ac880f04452688d435d696859b9e2f5c8bbbc10e"};
 const READER_CACHE = 'next-gig-readers';
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');

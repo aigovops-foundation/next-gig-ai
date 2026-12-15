@@ -37,14 +37,14 @@ function build(lite) {
   const lock = JSON.parse(text('scripts/vendor-lock.json'));
   const fonts = text('src/styles/fonts.css').replace(/\{\{font:([\w.-]+)\}\}/g, (_, name) =>
     vendorBase64(name, Object.hasOwn(lock.fonts, name) ? lock.fonts[name] : null));
-  let app = inline(text('src/app/app.js'), '{{content:career-guidance}}', text('src/content/career-guidance.js') + '\n');
+  let app = inline(text('src/app/app.js'), '/*{{content:career-guidance}}*/', text('src/content/career-guidance.js'));
   // Spanish edition (#68): the dictionary is parsed here, so a broken es.json fails the build.
   const es = JSON.stringify(JSON.parse(text('src/content/es.json')));
-  const moduleText = (name) => name === 'i18n' ? inline(text('src/app/i18n.js'), '{{content:es}}', es) : text(`src/app/${name}.js`);
+  const moduleText = (name) => name === 'i18n' ? inline(text('src/app/i18n.js'), '/*{{content:es}}*/ {}', es) : text(`src/app/${name}.js`);
   // #64: app.js is the core (state, storage, helpers, routing and events); each section lives in
   // src/app/<name>.js and is inlined where its marker stands, in order, into one script.
-  for (const name of MODULES) app = inline(app, `{{module:${name}}}`, moduleText(name).replace(/\n$/, ''));
-  const left = app.match(/\{\{module:[\w-]+\}\}/);
+  for (const name of MODULES) app = inline(app, `/*{{module:${name}}}*/`, moduleText(name).replace(/\n$/, ''));
+  const left = app.match(/\/\*\{\{module:[\w-]+\}\}\*\//);
   if (left) throw new Error(`${left[0]} has no entry in MODULES in scripts/build.mjs`);
   let vendor;
   if (lite) {
@@ -80,7 +80,7 @@ function serviceWorker(indexHtml) {
   // its own SHA-256, so an update that doesn't change a reader keeps it for offline use.
   const page = createHash('sha256').update(indexHtml).digest('hex');
   const readers = Object.fromEntries(libraries.map((n) => [n, createHash('sha256').update(read(`src/vendor/${n}`)).digest('hex')]));
-  return Buffer.from(inline(text('src/app/sw.js'), '{{sw-config}}', [
+  return Buffer.from(inline(text('src/app/sw.js'), '/*{{sw-config}}*/', [
     `const CACHE = ${JSON.stringify('next-gig-' + h.digest('hex').slice(0, 16))};`,
     `const FILES = ${JSON.stringify(files)};`,
     `const PAGE_SHA256 = ${JSON.stringify(page)};`,

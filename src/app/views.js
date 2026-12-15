@@ -100,7 +100,7 @@ V.pipeline = () =>
         .join('') || '<p class="small">Empty</p>'
     }</section>`;
   }).join('')}</div>
-<details class="panel" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Job scam checklist</summary><ul style="margin:8px 0 0;padding-left:20px"><li>A real employer never asks you to pay, for equipment, training or anything else.</li><li>Don't give ID, bank or tax details until you have a verified written offer.</li><li>Check the recruiter's email domain matches the company's website. Free-mail recruiters are flagged on cards.</li><li>Be wary of interviews only by text or chat, and offers with no interview.</li><li>Look up the role on the company's own careers page before you apply.</li></ul></details>
+<section class="panel" style="margin-top:14px"><h3 style="margin-top:0">Is this recruiter real?</h3><ul style="margin:0 0 8px;padding-left:20px">${SCAM_RULES.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><a class="btn mini" href="#scams">Spot a job scam: signs, examples and a message to send first</a></section>
 <p class="note">Referred candidates reach interview about 40% of the time, cold applicants about 3% (Ashby). Count conversations, not just applications.</p>`;
 
 const TPL = [

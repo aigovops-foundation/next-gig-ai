@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- New **Spot a job scam** page (More, `#scams`): the red flags, the job scams going around now (from FTC and FBI IC3 alerts), four made-up sample scam messages with their red flags marked, an **Ask before you answer** message in English and Spanish that asks a recruiter for the company, role, pay, location and their own identity before you share anything, polite checks that trip up automated scam chats, and what to do if you were scammed. It replaces the short scam checklist on Pipeline, which now links to it. Spanish included.
 - Fo in one tap, inside Claude: **Send the plan to my Fo**, **Tell Fo "go"**, **Get Fo's latest update** (opens Fo's newest update line in Pipeline for review) and **Talk it through with Fo** (a one-time voice-call link). An optional box asks Fo for a read-only daily inbox check from stage 5 on. Outside Claude, Copy works as before (ADR 0019, `tests/fo.mjs`).
 - Agent automation plan (proposed): Devin, Claude and Fo lanes, agents started by GitHub events and three capped schedules, a `bulk-intake` issue form and an agent Receipt in the PR template (`docs/agents/full-automation-plan.md`, ADR 0019). The app itself is unchanged.
 - Easier to review: `src/app/app.js` is split into 16 section files inlined by the build, and the source is formatted with Prettier, checked in CI (#64). The app itself is unchanged.

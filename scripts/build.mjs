@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root));
 const text = (path) => read(path).toString('utf8').replace(/\r\n?/g, '\n');
-const MODULES = ['demo', 'views', 'offline', 'filescan', 'parse', 'connectors', 'voice', 'buddies', 'autopilot', 'hired', 'coffee', 'forms', 'datafile', 'guide', 'built', 'i18n'];
+const MODULES = ['demo', 'views', 'offline', 'filescan', 'parse', 'connectors', 'voice', 'buddies', 'autopilot', 'hired', 'coffee', 'forms', 'datafile', 'guide', 'built', 'scams', 'i18n'];
 const libraries = ['pdf.min.mjs', 'pdf.worker.min.mjs', 'mammoth.browser.min.js'];
 
 function inline(template, marker, value) {

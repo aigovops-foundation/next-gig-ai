@@ -28,6 +28,7 @@
       'skills',
       'pod',
       'tools',
+      'scams',
       'data',
       'built',
     ];
@@ -51,6 +52,7 @@
     ['tools', 'Tools'],
     ['setup', 'Pick your tools'],
     ['data', 'Your data'],
+    ['scams', 'Spot a job scam'],
     ['built', 'How I built this'],
   ];
   const pad = (n) => String(n).padStart(2, '0');
@@ -1023,6 +1025,9 @@
           toast('Logged. Next touch in two weeks.');
         }
         break;
+      case 'copyscamask':
+        copy(SCAM_ASK[b.dataset.k === 'es' ? 'es' : 'en']);
+        break;
       case 'copytpl':
         copy($('#tplout').textContent);
         break;
@@ -1815,6 +1820,7 @@
   });
   /*{{module:guide}}*/
   /*{{module:built}}*/
+  /*{{module:scams}}*/
   /*{{module:i18n}}*/
   document.addEventListener('change', (e) => {
     const t = e.target;

@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Agent automation plan (proposed): Devin, Claude and Fo lanes, agents started by GitHub events and three capped schedules, a `bulk-intake` issue form and an agent Receipt in the PR template (`docs/agents/full-automation-plan.md`, ADR 0019). The app itself is unchanged.
 - Easier to review: `src/app/app.js` is split into 16 section files inlined by the build, and the source is formatted with Prettier, checked in CI (#64). The app itself is unchanged.
 - **Español**: a Spanish edition, switched from the header and kept in this browser. Claude translated it, and a note asks Spanish speakers to send fixes through Send feedback. What you type and save is never translated (#68, ADR 0018).
 - Phone comfort and screen readers: small buttons are 44 px tall, checkboxes 24 px with 44 px rows, bottom bar labels 14 px; Delete, Close, Remove and Keep nothing here now ask in a real dialog (announced as an alert dialog, focus on Cancel, Escape does nothing); error messages are announced at once and stay longer (#67).

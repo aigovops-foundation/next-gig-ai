@@ -3,6 +3,7 @@
 - Status: Proposed
 - Date: 2026-12-11
 - Deciders: Bob Rapp (maintainer)
+- Superseded in part by: ADR 0019 (agents may start on GitHub events and three capped schedules)
 
 ## Context
 

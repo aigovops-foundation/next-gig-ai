@@ -203,6 +203,65 @@ for (const [file, want] of [['sample.pdf', 'Jordan Sample - AI Governance Lead']
   });
 }
 
+await test('a blocked resume can be pasted as text instead (#61)', async (page) => {
+  await page.goto(BASE + '#load');
+  await page.waitForSelector('input.rfile');
+  /\.doc\b/.test(await page.locator('input.rfile').first().getAttribute('accept')) ? ok('the resume picker lets an old .doc be chosen, so the paste option can be reached') : bad('the resume picker hides .doc files');
+  const ole = Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(600)]);
+  await page.locator('input.rfile').first().setInputFiles({ name: 'old-resume.doc', mimeType: 'application/msword', buffer: ole });
+  await page.waitForSelector('#sb-paste', { timeout: 10000 }).catch(() => {});
+  if (!(await page.locator('#sb-paste').count())) { bad('no paste option when an old .doc is blocked'); return; }
+  ok('an old .doc is blocked and the dialog offers to paste the text');
+  await page.fill('#sb-paste', 'Jordan Sample\nAI Governance Lead\njordan@example.com\nLed model risk reviews for a health system and wrote the AI use policy adopted by the board in 2025.');
+  await page.click('#sb-use');
+  await page.waitForSelector('[data-a="applyparse"]', { timeout: 20000 }).catch(() => {});
+  (await page.locator('[data-a="applyparse"]').count()) ? ok('pasted text goes to the same review as an upload') : bad('pasted text did not reach the review');
+});
+
+await test('email tracking ignores newsletters and promotions (#57)', async (page) => {
+  await page.goto(BASE);
+  const cases = [
+    ['Special offer: 40% off all courses this week', ''],
+    ['Limited-time offer on premium job alerts. Unsubscribe anytime', ''],
+    ['Top 10 interview tips for 2027 | Weekly newsletter', ''],
+    ['Webinar: how to ace your next interview', ''],
+    ['Thank you for applying to Example Health', 'Applied'],
+    ['Interview availability for the AI Governance Lead role', 'Interview'],
+    ['Your offer letter from Example Health', 'Offer'],
+    ['Update on your application: we are not moving forward', 'Closed'],
+    ['Phone screen with our recruiter', 'Screen'],
+    ['Interview invitation: Account Manager', 'Interview', 'Please share your availability. Unsubscribe from recruiting emails.'],
+    ['Interview invitation: Deals Desk Analyst', 'Interview'],
+    ['Thank you for applying: Deals Desk Analyst', 'Applied', 'We received your application. Manage email preferences or unsubscribe.'],
+    ['Your weekly digest', '', 'Top 5 interview tips and a special offer. Unsubscribe.'],
+    ['Offer of employment: Senior Analyst', 'Offer'],
+  ];
+  const wrong = [];
+  for (const [subject, want, snip] of cases) { const got = await page.evaluate(([a, b]) => mailStage(a, b), [subject, snip || '']); if (got !== want) wrong.push(`${subject} -> ${got || '(none)'}`); }
+  wrong.length ? bad('misread: ' + wrong.join('; ')) : ok(`${cases.length} subject lines classified as expected`);
+});
+
+await test('buddy lists say when they expire (#58)', async (page) => {
+  await page.goto(BASE);
+  const put = (days) => page.evaluate((d) => localStorage.setItem('aigovops-nextgig-buddies-v1', JSON.stringify({ ph: [{ n: 'Sam Example', h: '', c: 'Example Co', t: '', u: '' }], li: [], at: Date.now() - d * 864e5 })), days);
+  await put(28);
+  await page.goto(BASE + '#buddies');
+  await page.reload();
+  await page.waitForSelector('main > *');
+  /delete themselves on/.test(await mainText(page)) && /Your buddy lists delete themselves on/.test(await mainText(page)) ? ok('in the last three days, Buddy search warns before the lists go') : bad('no warning near expiry');
+  await put(31);
+  await page.reload();
+  await page.waitForSelector('main > *');
+  /Your buddy lists were deleted/.test(await mainText(page)) ? ok('after 30 days, Buddy search says the lists were deleted') : bad('lists vanished without a word');
+  await page.goto(BASE + '#today');
+  await page.reload();
+  await page.goto(BASE + '#buddies');
+  await page.waitForSelector('main > *');
+  /Your buddy lists were deleted/.test(await mainText(page)) ? ok('the deleted notice is still there on a later visit to Buddy search') : bad('the deleted notice was lost after a reload elsewhere');
+  const left = await page.evaluate(() => localStorage.getItem('aigovops-nextgig-buddies-v1-expired') || '');
+  left === '1' ? ok('the expiry marker holds no contact data') : bad(`unexpected marker: ${left}`);
+});
+
 await test('destructive buttons confirm in a dialog (#59, #67)', async (page) => {
   await page.goto(BASE + '#pipeline');
   await page.click('[data-a="addjob"]');
@@ -247,6 +306,15 @@ await test('phone tap targets and alerts (#67)', async (page) => {
   await page.evaluate(() => toast('Could not reach your account.'));
   const t = await page.evaluate(() => [document.getElementById('toast').getAttribute('role'), document.getElementById('toast').getAttribute('aria-live')]);
   t[0] === 'alert' && t[1] === 'assertive' ? ok('an error message is announced as an alert') : bad('error toast is ' + t.join('/'));
+  await page.evaluate(() => { location.hash = 'data'; });
+  await page.waitForSelector('#impt');
+  await page.fill('#impt', 'not a backup');
+  await page.click('[data-a="importtxt"]');
+  (await page.evaluate(() => document.getElementById('toast').getAttribute('role'))) === 'alert' ? ok('a rejected backup is announced as an alert') : bad('a rejected backup was only a polite status');
+  for (const m of ['That update could not be read. Ask Fo to repeat it.', 'No text found in scan.pdf. If it is a scanned image, upload a text version.']) {
+    await page.evaluate((x) => toast(x), m);
+    (await page.evaluate(() => document.getElementById('toast').getAttribute('role'))) === 'alert' ? ok('alert: ' + m.slice(0, 32)) : bad('not an alert: ' + m);
+  }
   await page.evaluate(() => toast('Saved.'));
   (await page.evaluate(() => document.getElementById('toast').getAttribute('role'))) === 'status' ? ok('an ordinary message stays polite') : bad('ordinary toast became an alert');
 });

@@ -49,7 +49,7 @@ h1,h2,h3,h4{font-family:'Red Hat Display',system-ui,sans-serif;line-height:1.08;
 .stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin:22px 0 6px}
 .stats div{font:800 40px/1 'Red Hat Display',sans-serif}.stats span{display:block;font:500 14px 'Red Hat Text',sans-serif;color:#c9d4f2;margin-top:4px}
 .stats .acc{color:#ff6fa0}
-nav.scroll{display:flex;gap:8px;padding:14px 0;white-space:nowrap}
+nav.scroll{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
 nav a{color:inherit;border:1px solid var(--line);border-radius:999px;padding:9px 16px;text-decoration:none;font-weight:700}
 nav a:hover,nav a:focus-visible{border-color:var(--acc);outline:none}
 @media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}

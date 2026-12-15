@@ -765,7 +765,6 @@ await browser.close();
 
 // ---------- outputs ----------
 if (VIDEO) {
-  const font = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';
   const srtTime = (s) => {
     const ms = Math.max(0, Math.round(s * 1000));
     const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60;
@@ -784,14 +783,16 @@ if (VIDEO) {
     writeFileSync(srt, cues.map((c, i) => `${i + 1}\n${srtTime(c.a)} --> ${srtTime(Math.max(c.b, c.a + 0.4))}\n${c.text}\n`).join('\n'));
     const title = join(OUT, 'raw', P.id + '.txt');
     writeFileSync(title, `${P.name} · ${P.lane}`);
-    const vf = `pad=${SIZE.width}:${SIZE.height + 120}:0:44:color=0x0b1f4b,drawtext=fontfile=${font}:textfile=${title}:fontcolor=white:fontsize=17:x=12:y=13,subtitles=${srt}:force_style='FontName=DejaVu Sans,FontSize=9,PrimaryColour=&H00FFFFFF,BorderStyle=3,OutlineColour=&H004B1F0B,MarginV=8,Alignment=2'`;
+    // Filter options use ':' as a separator, so caption files are named relative to OUT (a Windows
+    // drive letter would break an absolute path), and the font comes from fontconfig by name.
+    const vf = `pad=${SIZE.width}:${SIZE.height + 120}:0:44:color=0x0b1f4b,drawtext=font=Sans:textfile=raw/${P.id}.txt:fontcolor=white:fontsize=17:x=12:y=13,subtitles=raw/${P.id}.srt:force_style='FontName=DejaVu Sans,FontSize=9,PrimaryColour=&H00FFFFFF,BorderStyle=3,OutlineColour=&H004B1F0B,MarginV=8,Alignment=2'`;
     const full = join(OUT, P.video);
     const voiced = P.steps.filter((s) => s.narr);
     const audioIn = voiced.flatMap((s) => ['-i', s.narr.f]);
     const mix = voiced.length
       ? ['-filter_complex', voiced.map((s, i) => `[${i + 1}:a]adelay=${Math.round(s.start * 1000)}:all=1[a${i}]`).join(';') + ';' + voiced.map((s, i) => `[a${i}]`).join('') + `amix=inputs=${voiced.length}:normalize=0[aout]`, '-map', '0:v', '-map', '[aout]', '-c:a', 'aac', '-b:a', '96k']
       : [];
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', webm, ...audioIn, '-vf', vf, ...mix, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', full]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', webm, ...audioIn, '-vf', vf, ...mix, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', full], { cwd: OUT });
     for (const s of P.steps) {
       s.clip = `${P.id}-${String(s.n).padStart(2, '0')}.mp4`;
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(Math.max(0, s.start - 0.2)), '-to', String(s.end + 0.3), '-i', full, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...(s.narr ? ['-c:a', 'aac', '-b:a', '96k'] : ['-an']), join(OUT, s.clip)]);

@@ -18,7 +18,7 @@ const server = createServer((req, res) => {
   if (p === '' || p.endsWith('/')) p += 'index.html';
   const f = join(ROOT, p);
   if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { res.statusCode = 404; return res.end(); }
-  res.setHeader('content-type', extname(f) === '.html' ? 'text/html' : 'application/octet-stream');
+  res.setHeader('content-type', extname(f) === '.html' ? 'text/html' : /^\.m?js$/.test(extname(f)) ? 'text/javascript' : 'application/octet-stream');
   res.end(readFileSync(f));
 }).listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));

@@ -332,7 +332,7 @@ await test('buddy lists say when they expire (#58)', async (page) => {
   left === '1' ? ok('the expiry marker holds no contact data') : bad(`unexpected marker: ${left}`);
 });
 
-await test('a two-click confirm resets if not confirmed (#59)', async (page) => {
+await test('destructive buttons confirm in a dialog (#59, #67)', async (page) => {
   await page.goto(BASE + '#pipeline');
   await page.click('[data-a="addjob"]');
   await page.fill('#f-company', 'Keep Me Co');
@@ -341,14 +341,52 @@ await test('a two-click confirm resets if not confirmed (#59)', async (page) => 
   await page.evaluate(() => { location.hash = 'data'; });
   const btn = page.locator('button[data-a="wipelocal"]');
   await btn.waitFor();
-  const before = await btn.textContent();
   await btn.click();
-  const armed = await btn.textContent();
-  await page.waitForTimeout(4400);
-  const after = await btn.textContent();
-  await btn.click();
-  const stillThere = /Keep Me Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || ''));
-  armed !== before && after === before && stillThere ? ok('Remove from this browser goes back to normal after 4 seconds, and one later tap only arms it again') : bad(`armed=${armed} after=${after} kept=${stillThere}`);
+  const d = await page.evaluate(() => { const c = document.getElementById('cdlg'); return { open: c.open, role: c.getAttribute('role'), title: document.getElementById('cdlgt')?.textContent || '', focus: document.activeElement?.id }; });
+  d.open && d.role === 'alertdialog' && /Remove your data/.test(d.title) ? ok('Remove from this browser asks in an alert dialog that names what happens') : bad('no confirm dialog: ' + JSON.stringify(d));
+  d.focus === 'cdlg-no' ? ok('focus starts on Cancel, so Enter does nothing harmful') : bad('focus started on ' + d.focus);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  const kept = /Keep Me Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || ''));
+  kept && !(await page.evaluate(() => document.getElementById('cdlg').open)) ? ok('Escape closes it and removes nothing') : bad('Escape removed data or left the dialog open');
+  await page.evaluate(() => { location.hash = 'pipeline'; });
+  await page.locator('[data-a="editjob"], [data-edit], .job button').first().click().catch(() => {});
+  if (await page.locator('#fdel').count()) {
+    await page.click('#fdel');
+    const nested = await page.evaluate(() => document.getElementById('cdlg').open && document.getElementById('dlg').open);
+    nested ? ok('deleting a job asks in a dialog over the edit form') : bad('deleting a job did not ask');
+    await page.click('#cdlg-ok');
+    await page.waitForTimeout(200);
+    !/Keep Me Co/.test(await page.evaluate(() => localStorage.getItem('aigovops-nextgig-v1') || '')) ? ok('pressing Delete in the dialog deletes the job') : bad('the job was not deleted');
+  }
+});
+
+await test('phone tap targets and alerts (#67)', async (page) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto(BASE + '#start');
+  await page.waitForSelector('main > *');
+  const small = await page.evaluate(() => [...document.querySelectorAll('button, [role=button], input[type=checkbox], input[type=radio], select, .bnav a')]
+    .filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width && r.height && s.visibility !== 'hidden' && !e.closest('dialog:not([open])') && (r.width < 24 || r.height < 24); })
+    .map((e) => (e.getAttribute('aria-label') || e.textContent || e.name || e.tagName).trim().slice(0, 30)));
+  !small.length ? ok('no button, checkbox or nav tab on Get started is under 24 px at 360 px wide') : bad(`${small.length} targets under 24 px: ${small.slice(0, 6).join(' | ')}`);
+  const mini = await page.evaluate(() => { const b = document.querySelector('button.mini'); return b ? b.getBoundingClientRect().height : 44; });
+  mini >= 44 ? ok('small buttons are 44 px tall') : bad(`small buttons are ${mini} px tall`);
+  const nav = await page.evaluate(() => { const a = document.querySelector('.bnav a, .bnav button'); return a ? parseFloat(getComputedStyle(a).fontSize) : 14; });
+  nav >= 14 ? ok('bottom bar labels are at least 14 px') : bad(`bottom bar labels are ${nav} px`);
+  await page.evaluate(() => toast('Could not reach your account.'));
+  const t = await page.evaluate(() => [document.getElementById('toast').getAttribute('role'), document.getElementById('toast').getAttribute('aria-live')]);
+  t[0] === 'alert' && t[1] === 'assertive' ? ok('an error message is announced as an alert') : bad('error toast is ' + t.join('/'));
+  await page.evaluate(() => { location.hash = 'data'; });
+  await page.waitForSelector('#impt');
+  await page.fill('#impt', 'not a backup');
+  await page.click('[data-a="importtxt"]');
+  (await page.evaluate(() => document.getElementById('toast').getAttribute('role'))) === 'alert' ? ok('a rejected backup is announced as an alert') : bad('a rejected backup was only a polite status');
+  for (const m of ['That update could not be read. Ask Fo to repeat it.', 'No text found in scan.pdf. If it is a scanned image, upload a text version.']) {
+    await page.evaluate((x) => toast(x), m);
+    (await page.evaluate(() => document.getElementById('toast').getAttribute('role'))) === 'alert' ? ok('alert: ' + m.slice(0, 32)) : bad('not an alert: ' + m);
+  }
+  await page.evaluate(() => toast('Saved.'));
+  (await page.evaluate(() => document.getElementById('toast').getAttribute('role'))) === 'status' ? ok('an ordinary message stays polite') : bad('ordinary toast became an alert');
 });
 
 await test('Delete all my data', async (page) => {
@@ -359,7 +397,7 @@ await test('Delete all my data', async (page) => {
   await page.click('#frm button[type="submit"]');
   await page.evaluate(() => { location.hash = 'data'; });
   await page.click('[data-a="clear"]');
-  await page.click('[data-a="clear"]');
+  await page.click('#cdlg-ok');
   await page.getByText('Deleted. Fresh start.', { exact: true }).waitFor();
   const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => /nextgig/i.test(k) && /Delete Me Inc/.test(localStorage.getItem(k) || '')));
   left.length ? bad(`data still stored under ${left.join(', ')}`) : ok('Delete all my data removes the saved job');

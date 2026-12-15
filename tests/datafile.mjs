@@ -168,7 +168,7 @@ await test('open file-only', async (page) => {
   check(!JSON.stringify(await stored(page)).includes(MARK), 'file-only: nothing is written to browser storage, even after edits', 'file data was written to browser storage');
   check(/Unsaved changes/.test(await mainText(page)), 'unsaved changes are flagged', 'no unsaved-changes notice');
   await page.click('button[data-a="vfclose"]');
-  await Promise.all([page.waitForEvent('load'), page.click('button[data-a="vfclose"]')]);
+  await Promise.all([page.waitForEvent('load'), page.click('#cdlg-ok')]);
   await page.waitForTimeout(300);
   check(!(await pipelineText(page)).includes(MARK) && !JSON.stringify(await stored(page)).includes(MARK), 'Close and forget leaves nothing on the page or in storage', 'data left behind after Close and forget');
   const leak = page.outbound.filter((r) => (r.url + r.body).includes(MARK) || r.method !== 'GET');
@@ -328,7 +328,7 @@ await test('stored copy', async (page) => {
   check(!err, 'the file opens over an existing browser copy', `open failed: ${err}`);
   await page.evaluate(() => { window.__tail = 1; });
   await page.click('button[data-a="vfclose"]');
-  await Promise.all([page.waitForEvent('load'), page.click('button[data-a="vfclose"]')]);
+  await Promise.all([page.waitForEvent('load'), page.click('#cdlg-ok')]);
   await page.waitForTimeout(300);
   check(!(await page.evaluate(() => window.__tail)), 'Close and forget reloads the page, so nothing held in the tab survives', 'the tab kept its memory after Close and forget');
   const t = await pipelineText(page);
@@ -349,7 +349,7 @@ await test('keep then forget', async (page) => {
   await page.waitForTimeout(200);
   check(/Unsaved changes/.test(await mainText(page)), 'an edit after keeping a copy marks the file out of date', 'the file was not marked out of date');
   await page.click('button[data-a="vfonly"]');
-  await page.click('button[data-a="vfonly"]');
+  await page.click('#cdlg-ok');
   await page.waitForTimeout(300);
   check(JSON.stringify(await stored(page)).includes('Newer Edit Co'), '"Keep nothing here" refuses while the file is out of date', 'the browser copy was removed while the file was out of date');
 });
@@ -640,7 +640,7 @@ await test('mail tracking', async (page) => {
   await page.waitForSelector('[data-mail]', { timeout: 5000 }).catch(() => {});
   await go(page, 'data');
   const del = page.locator('button[data-a="clear"]');
-  if (await del.count()) { await del.first().click(); await del.first().click(); await page.waitForTimeout(300); }
+  if (await del.count()) { await del.first().click(); await page.click('#cdlg-ok'); await page.waitForTimeout(300); }
   await go(page, 'pipeline');
   check(await page.locator('[data-mail]').count() === 0, 'deleting your data also forgets the email search results', 'email results survived a delete');
 });

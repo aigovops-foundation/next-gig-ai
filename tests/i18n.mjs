@@ -39,10 +39,10 @@ await test('switch to Spanish and back', async (page) => {
   await page.goto(BASE + '#start');
   await page.waitForSelector('main > *');
   const en = await page.evaluate(() => document.body.innerHTML);
-  if (!/Get started/.test(await bodyText(page))) throw new Error('English start page did not render');
+  if (!/Start in 10 minutes/.test(await bodyText(page))) throw new Error('English start page did not render');
   await page.click('#langtog');
   const es = await bodyText(page);
-  /Empezar/.test(es) && /Hoy/.test(es) && !/\bGet started\b/.test(es) ? ok('the menu and page turn Spanish') : bad('menu or page still in English after switching');
+  /Empieza en 10 minutos/.test(es) && /Hoy/.test(es) && !/Start in 10 minutes/.test(es) ? ok('the menu and page turn Spanish') : bad('menu or page still in English after switching');
   (await lang(page)) === 'es' ? ok('<html lang> becomes es') : bad('html lang is not es');
   (await page.isVisible('#i18nnote')) && /Traducción hecha con IA/.test(await page.textContent('#i18nnote'))
     ? ok('the AI-translated note shows, with a feedback button') : bad('AI-translated note missing');

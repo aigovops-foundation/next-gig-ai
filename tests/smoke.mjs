@@ -369,7 +369,7 @@ await test('phone tap targets and alerts (#67)', async (page) => {
     .filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width && r.height && s.visibility !== 'hidden' && !e.closest('dialog:not([open])') && (r.width < 24 || r.height < 24); })
     .map((e) => (e.getAttribute('aria-label') || e.textContent || e.name || e.tagName).trim().slice(0, 30)));
   !small.length ? ok('no button, checkbox or nav tab on Get started is under 24 px at 360 px wide') : bad(`${small.length} targets under 24 px: ${small.slice(0, 6).join(' | ')}`);
-  const mini = await page.evaluate(() => { const b = document.querySelector('button.mini'); return b ? b.getBoundingClientRect().height : 44; });
+  const mini = await page.evaluate(() => { const b = [...document.querySelectorAll('button.mini')].find((x) => x.getClientRects().length); return b ? b.getBoundingClientRect().height : 44; });
   mini >= 44 ? ok('small buttons are 44 px tall') : bad(`small buttons are ${mini} px tall`);
   const nav = await page.evaluate(() => { const a = document.querySelector('.bnav a, .bnav button'); return a ? parseFloat(getComputedStyle(a).fontSize) : 14; });
   nav >= 14 ? ok('bottom bar labels are at least 14 px') : bad(`bottom bar labels are ${nav} px`);

@@ -46,6 +46,9 @@ you share, and if someone hosts their own copy of the app, ask them how they run
 | As a downloaded file, or from GitHub Pages | Your browser's local storage on that device (`aigovops-nextgig-v1`, `aigovops-nextgig-lib-v1`) |
 | From your own data file, with "keep a copy" off | Only in the page's memory while it is open. Nothing is written to the browser or your account, and closing the page leaves nothing behind. Your data file is your copy |
 
+Two preferences are kept in the browser apart from your data, and hold nothing personal: the colour
+theme (`ng-theme`) and the language (`aigovops-nextgig-lang`, set only when you pick Español).
+
 ### My data file
 
 **My data file** (in Your data) saves everything you have entered as one file: profile, pipeline,

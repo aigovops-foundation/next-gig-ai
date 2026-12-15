@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- The browser now enforces "nothing is sent anywhere": a Content-Security-Policy with `connect-src 'none'` and hash-pinned scripts, computed by `scripts/build.mjs` (#65, ADR 0016).
 - When the safety check blocks a resume (for example an old .doc), the dialog offers to paste the resume text instead, which goes to the same review (#61).
 - Update from email skips Gmail Promotions, Social and Forums, no longer matches a bare "offer", and ignores newsletters, webinars and sales mail (#57).
 - Buddy search warns in the last three days before its lists delete themselves (30 days after loading), says so once they are gone, and PRIVACY.md documents the 30 days (#58).

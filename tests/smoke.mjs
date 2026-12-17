@@ -103,6 +103,20 @@ await test('How I built this (#built) shows the story alongside the five-day bui
     : bad(`#built check failed (story=${hasStory}, existing=${hasExisting}, disclaimer=${hasDisclaimer}, feedback=${hasFeedback})`);
 });
 
+await test('Automate with Fo (#autogig) walks all seven stages and copies a brief', async (page) => {
+  await page.goto(BASE + '#autogig');
+  await page.waitForSelector('main h2');
+  const t = await mainText(page);
+  const stages = ['Find the gig', 'Position yourself', 'Apply', 'Track and follow up', 'Network and community', 'Interview to offer', 'Land and juggle'];
+  const hasStages = stages.every((s) => t.includes(s));
+  const hasGate = /The review page is the gate/.test(t) && /What Wajo Pro adds/.test(t) && /no outcome is guaranteed/i.test(t);
+  const briefs = await page.locator('main button[data-a="agcopy"]').count();
+  const footer = await page.evaluate(() => !!document.querySelector('footer a[href="#autogig"]'));
+  hasStages && hasGate && briefs >= 30 && footer
+    ? ok(`#autogig shows all seven stages, the review-page gate, the Pro note and ${briefs} copyable briefs`)
+    : bad(`#autogig check failed (stages=${hasStages}, gate=${hasGate}, briefs=${briefs}, footer=${footer})`);
+});
+
 await test('guided sign-up leads with audited account fields and keeps onboarding', async (page) => {
   await page.goto(BASE + '#tools');
   const expected = [

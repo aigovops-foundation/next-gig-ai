@@ -29,6 +29,7 @@
       'pod',
       'tools',
       'data',
+      'autogig',
       'built',
     ];
   const VIEWS = [
@@ -51,6 +52,7 @@
     ['tools', 'Tools'],
     ['setup', 'Pick your tools'],
     ['data', 'Your data'],
+    ['autogig', 'Automate with Fo'],
     ['built', 'How I built this'],
   ];
   const pad = (n) => String(n).padStart(2, '0');
@@ -1554,6 +1556,14 @@
       case 'foplay':
         copy(foPlaybook());
         break;
+      case 'agcopy':
+        copy(AG_BRIEFS[+b.dataset.i] || '');
+        break;
+      case 'agjump': {
+        const sec = $('#ag-' + +b.dataset.i);
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        break;
+      }
       case 'fosend':
         foAct('send');
         break;
@@ -1815,6 +1825,7 @@
   });
   /*{{module:guide}}*/
   /*{{module:built}}*/
+  /*{{module:autogig}}*/
   /*{{module:i18n}}*/
   document.addEventListener('change', (e) => {
     const t = e.target;

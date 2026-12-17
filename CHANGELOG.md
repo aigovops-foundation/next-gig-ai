@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- **Automate with Fo** (`#autogig`, in More and the footer): the whole job hunt with Wajo's Fo in seven stages (find, position, apply, track, network, interview to offer, land), 33 plays each with what Fo does, what stays yours, a brief to copy for Fo and a tip, plus the safety rules and an honest note on Wajo Pro (coming soon). Adapted from Wajo's "The Next Gig Program" guide with personal details removed. Copy only; nothing is sent.
 - **How I built this** (`#built`) now includes the full "Never search alone: how Next Gig got built, and who keeps it running" story alongside the five-day build log, stats, and Cory Christmas thank-you.
 - Picking several resume files at once now shows each one for review in turn, with a note that more are waiting; before, only the last file was reviewed and the others were dropped (#105).
 - Tests: three fictional personas go from first visit to hired (`tests/personas.mjs`): by voice inside Claude, in bulk with Wajo's update line and three library files at once, and by typing in the downloaded file with no AI. `--video` records each step with captions, and `personas-demo.mjs` builds a step-by-step demo page. Runs in Chromium and iPhone WebKit (`--webkit`). Claude, Wajo and speech are stand-ins; nothing is sent anywhere.

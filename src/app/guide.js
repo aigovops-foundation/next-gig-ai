@@ -451,7 +451,7 @@ const GSTEPS = [
     t: 'Sign-ups',
     href: 'tools',
     qs: () => {
-      const yes = TOOLS.filter((t) => (tuOf(t.n) || {}).use === 'yes');
+      const yes = TOOLS.filter((t) => !t.na && (tuOf(t.n) || {}).use === 'yes');
       return yes.length
         ? [
             {
@@ -803,7 +803,8 @@ function gNextStep(silent) {
 async function gSpeak(t) {
   if (!GD || !GD.voice) return;
   micStop();
-  await say(t);
+  // A question that was skipped or replaced while it was read must not open the microphone.
+  if (!(await say(t))) return;
   if (GD && GD.voice && view === 'guide' && !dlg.open && !DEMO) gListen();
 }
 function gListen() {

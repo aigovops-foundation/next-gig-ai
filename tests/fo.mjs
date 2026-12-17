@@ -8,6 +8,7 @@
 //  4. Get Fo's latest update finds the last NEXTGIG-UPDATE line and opens it for review in Pipeline,
 //     saving nothing until the member applies it.
 //  5. Talk it through shows only an https call link.
+//  6. A no-account listing (EarnIn careers) shows its note and link and stays out of sign-up requests.
 // Run: cd tests && npm ci && npx playwright install chromium && node fo.mjs
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -49,12 +50,12 @@ function fakeClaude() {
       if (tool === 'get_fo_reply') return { payload: { status: 'complete', response: 'done' } };
       if (tool === 'get_fo_conversation' && window.__onlyPlan) return { payload: { turns: [
         { role: 'user', text: 'Next Gig end-to-end plan\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Usercorp","role":"","stage":"Saved","note":""}]}\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"","role":"","stage":"","note":""}]}' },
-        { role: 'fo', text: 'Stage 1 done. Reply go.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"","role":"","stage":"","note":""}]}' } ] } };
+        { role: 'assistant', text: 'Stage 1 done. Reply go.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"","role":"","stage":"","note":""}]}' } ] } };
       if (tool === 'get_fo_conversation') return { payload: { turns: [
-        { role: 'fo', text: 'Old.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Oldco","role":"PM","stage":"Saved","note":"old"}]}' },
+        { role: 'assistant', text: 'Old.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Oldco","role":"PM","stage":"Saved","note":"old"}]}' },
         { role: 'user', text: 'go' },
-        { role: 'fo', text: 'Shortlist ready {see below}.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Contoso Labs","role":"AI Product Lead","stage":"Saved","note":"fits governance work"}]}\\nThanks {for} waiting.' } ] } };
-      if (tool === 'start_fo_call') return { payload: window.__badCall ? { url: 'javascript:alert(1)' } : { url: 'https://wajo.example/call/abc123' } };
+        { role: 'assistant', text: 'Shortlist ready {see below}.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Contoso Labs","role":"AI Product Lead","stage":"Saved","note":"fits governance work"}]}\\nThanks {for} waiting.' } ] } };
+      if (tool === 'start_fo_call') return { payload: window.__badCall ? { joinUrl: 'javascript:alert(1)', expiresAt: '2026-12-17T17:00:47Z' } : { joinUrl: 'https://wajo.example/call/abc123', expiresAt: '2026-12-17T17:00:47Z' } };
       throw { code: 'unavailable' };
     } };
     window.claude = { use: async (n) => (n === 'user' ? user : n === 'db' ? { collection, doc } : n === 'mcp' ? mcp : null) };
@@ -143,6 +144,26 @@ console.log('Fo one-tap (ADR 0019)');
   await page.click('[data-a="focall"]');
   await page.waitForTimeout(400);
   check((await page.locator('#dlg[open] a[href^="javascript"]').count()) === 0, 'a non-https call link is refused', 'non-https call link shown');
+  await ctx.close();
+}
+
+{
+  // A listing with no account to create (EarnIn careers) shows its note and link, and is never
+  // put in a sign-up request for Fo.
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto(BASE + '#setup');
+  await page.waitForSelector('[data-tuse="EarnIn careers"]');
+  const row = page.locator('fieldset.tu', { has: page.locator('[data-tuse="EarnIn careers"]') });
+  const rowText = await row.innerText();
+  check(/No account needed/.test(rowText) && /Greenhouse/.test(rowText), 'EarnIn row shows its no-account note', 'EarnIn note missing: ' + rowText);
+  check((await row.locator('a[href="https://www.earnin.com/careers"]').count()) === 1, 'EarnIn row links to its careers page', 'EarnIn link missing');
+  await page.check('[data-tuse="EarnIn careers"][value="yes"]');
+  await page.waitForTimeout(200);
+  const req = await page.evaluate(() => foRequest());
+  check(req === '', 'EarnIn alone makes no sign-up request for Fo', 'sign-up request names EarnIn: ' + req);
+  const plan = await page.evaluate(() => foPlaybook());
+  check(!/EarnIn/.test(plan.slice(plan.indexOf('SERVICES:'))), 'the Fo plan does not ask Fo to sign up for EarnIn', 'Fo plan lists EarnIn under services');
   await ctx.close();
 }
 

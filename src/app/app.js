@@ -1556,12 +1556,18 @@
       case 'foplay':
         copy(foPlaybook());
         break;
-      case 'agcopy':
-        copy(AG_BRIEFS[+b.dataset.i] || '');
+      case 'agcopy': {
+        const brief = AG_BRIEFS[+b.dataset.i];
+        if (brief) copy(brief);
+        else toast('That brief could not be found. Select the text and copy it.');
         break;
+      }
       case 'agjump': {
-        const sec = $('#ag-' + +b.dataset.i);
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const h = $('#ag-' + +b.dataset.i + ' h3');
+        if (h) {
+          h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          h.focus({ preventScroll: true });
+        }
         break;
       }
       case 'fosend':

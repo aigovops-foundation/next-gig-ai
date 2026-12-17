@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EhMtaFNindjN+afy4tEcp5J2sF8n4tC4mn0EcJoK8I4=' 'sha256-GPivipPd3romBBuqMEEPVoiekvfCn5eKQj+X3y7tbUM=' 'sha256-r33+/XSINVaa7+MiwIOhezFrVGjleZy0P8OvEjzbMSc=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EhMtaFNindjN+afy4tEcp5J2sF8n4tC4mn0EcJoK8I4=' 'sha256-1PEL4oseasHzURCLXgiqCOAGoe+EAF15u2N2vsJiH0Y=' 'sha256-r33+/XSINVaa7+MiwIOhezFrVGjleZy0P8OvEjzbMSc=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1f4b">
 <link rel="manifest" href="manifest.webmanifest">
@@ -7410,12 +7410,18 @@ function askPersist() {
       case 'foplay':
         copy(foPlaybook());
         break;
-      case 'agcopy':
-        copy(AG_BRIEFS[+b.dataset.i] || '');
+      case 'agcopy': {
+        const brief = AG_BRIEFS[+b.dataset.i];
+        if (brief) copy(brief);
+        else toast('That brief could not be found. Select the text and copy it.');
         break;
+      }
       case 'agjump': {
-        const sec = $('#ag-' + +b.dataset.i);
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const h = $('#ag-' + +b.dataset.i + ' h3');
+        if (h) {
+          h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          h.focus({ preventScroll: true });
+        }
         break;
       }
       case 'fosend':
@@ -9193,7 +9199,10 @@ const AG_STAGES = [
     ],
   ],
 ];
-const AG_BRIEFS = AG_STAGES.flatMap((s) => s[2].map((p) => p[3]));
+const AG_PRO =
+  'Own my job pipeline: watch my target career pages, log every posting to my tracker, prep applications to the review page, and ask me before any send. Stay draft-only for the first week.';
+// The order here is the order the Copy buttons are drawn in: every stage's plays, then Pro.
+const AG_BRIEFS = AG_STAGES.flatMap((s) => s[2].map((p) => p[3])).concat(AG_PRO);
 const AG_RULES = [
   [
     'Fo looks things up and drafts; you commit.',
@@ -9227,8 +9236,8 @@ V.autogig = () => {
 <section class="panel" style="margin-bottom:16px;border:2px solid var(--acc)"><h3 style="margin-top:0">Start in three steps</h3><ol style="margin:0;padding-left:20px"><li><b>Get Fo.</b> Join <a href="${esc(WAJO)}" target="_blank" rel="noopener">Wajo</a>${WAJO_OFFER ? '' : ' (wajo.ai)'} and connect your email, calendar and a spreadsheet for your tracker.${WAJO_OFFER ? `<br><span class="small">${esc(WAJO_NOTE)} Or use the plain link: <a href="https://wajo.ai" target="_blank" rel="noopener">wajo.ai</a>.</span>` : ''}</li><li><b>Hand Fo the whole plan.</b> In <a href="#setup">Pick your tools</a>, use <i>Copy the end-to-end plan for Fo</i>. Fo works through the stages and pauses after each one until you reply “go”. From the claude.ai link with Wajo connected, you can send it, say “go”, read Fo’s update and start a voice call with Fo from there.</li><li><b>Add the plays you want.</b> Pick plays below and paste their briefs to Fo. Fill in the [brackets] first. Fo’s updates come back into <a href="#pipeline">Pipeline</a>, where you check each change.</li></ol></section>
 <h3>The rules that make it safe</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:16px">${AG_RULES.map(([h, d]) => `<section class="panel"><b>${esc(h)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></section>`).join('')}</div>
 <nav class="panel" aria-label="Stages on this page" style="margin-bottom:16px"><b>The seven stages:</b> ${AG_STAGES.map(([t], i) => `<button type="button" class="mini ghost" data-a="agjump" data-i="${i}">${i + 1}. ${esc(t)}</button>`).join(' ')}</nav>
-${AG_STAGES.map(([t, d, plays], i) => `<section id="ag-${i}" style="margin-bottom:18px"><h3 style="font-size:20px;margin:6px 0 4px"><span class="small">${String(i + 1).padStart(2, '0')}</span> ${esc(t)}</h3><p class="small" style="margin:0 0 10px">${esc(d)}</p>${plays.map(([pt, fo, you, b, tip]) => `<article class="panel" style="margin-bottom:10px"><h4 style="margin:0 0 6px">${esc(pt)}</h4><p style="margin:0 0 4px"><b>Fo does:</b> ${esc(fo)}</p><p style="margin:0 0 4px"><b>You do:</b> ${esc(you)}</p>${brief(b)}<p class="small" style="margin:8px 0 0"><b>Tip:</b> ${esc(tip)}</p></article>`).join('')}</section>`).join('')}
-<section class="panel" style="margin-bottom:16px"><h3 style="margin-top:0">What Wajo Pro adds</h3><p>Wajo lists Pro as coming soon. As Wajo describes it, Pro adds custom-built agents and heavier workloads. Everything above runs on today’s Wajo.</p><ul style="margin:0;padding-left:20px"><li><b>A custom pipeline agent.</b> One agent that owns your job pipeline: it watches target career pages, logs every posting, preps applications to the review page and asks before any send. Run it draft-only for a week, then loosen permissions once its record is clean.</li><li><b>Heavier workloads.</b> More portals at once and always-on watches, with the same one-yes-per-send rule.</li><li><b>Fo from your other AI tools.</b> Fo works inside other AI tools over MCP, so the same tracker updates wherever you start a task. Next Gig already uses this from its claude.ai link.</li></ul>${brief('Own my job pipeline: watch my target career pages, log every posting to my tracker, prep applications to the review page, and ask me before any send. Stay draft-only for the first week.')}</section>
+${AG_STAGES.map(([t, d, plays], i) => `<section id="ag-${i}" style="margin-bottom:18px"><h3 tabindex="-1" style="font-size:20px;margin:6px 0 4px"><span class="small">${String(i + 1).padStart(2, '0')}</span> ${esc(t)}</h3><p class="small" style="margin:0 0 10px">${esc(d)}</p>${plays.map(([pt, fo, you, b, tip]) => `<article class="panel" style="margin-bottom:10px"><h4 style="margin:0 0 6px">${esc(pt)}</h4><p style="margin:0 0 4px"><b>Fo does:</b> ${esc(fo)}</p><p style="margin:0 0 4px"><b>You do:</b> ${esc(you)}</p>${brief(b)}<p class="small" style="margin:8px 0 0"><b>Tip:</b> ${esc(tip)}</p></article>`).join('')}</section>`).join('')}
+<section class="panel" style="margin-bottom:16px"><h3 style="margin-top:0">What Wajo Pro adds</h3><p>Wajo lists Pro as coming soon. As Wajo describes it, Pro adds custom-built agents and heavier workloads. Everything above runs on today’s Wajo.</p><ul style="margin:0;padding-left:20px"><li><b>A custom pipeline agent.</b> One agent that owns your job pipeline: it watches target career pages, logs every posting, preps applications to the review page and asks before any send. Run it draft-only for a week, then loosen permissions once its record is clean.</li><li><b>Heavier workloads.</b> More portals at once and always-on watches, with the same one-yes-per-send rule.</li><li><b>Fo from your other AI tools.</b> Fo works inside other AI tools over MCP, so the same tracker updates wherever you start a task. Next Gig already uses this from its claude.ai link.</li></ul>${brief(AG_PRO)}</section>
 <section class="panel"><h3 style="margin-top:0">Good to know</h3><ul style="margin:0;padding-left:20px"><li>Copy puts a brief on your clipboard only. Next Gig sends nothing to Wajo unless you press one of the Fo buttons in <a href="#setup">Pick your tools</a>, and runs nothing on a timer. Any schedule or watch above runs in your own Wajo account, under Wajo’s terms, until you tell Fo to stop.</li><li>Fo cannot post to LinkedIn or X for you, and some steps always need you: your identity, a signature, an interview.</li><li>The plays are adapted from Wajo’s own guide, <a href="${AG_SRC}" target="_blank" rel="noopener">The Next Gig Program: 50 ways Wajo Pro runs a job hunt</a>. Next Gig offers steps that improve your odds; no outcome is guaranteed.</li><li>Something here did not work for you? <button type="button" class="mini ghost" data-a="fb" data-n="Automate with Fo">Send feedback</button>.</li></ul></section>`;
 };
   /* ---------- Spanish edition (#68, ADR 0018) ----------

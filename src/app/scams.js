@@ -243,6 +243,8 @@ const SCAM_SOURCES = [
   ['Report fraud to the FTC', 'https://reportfraud.ftc.gov'],
   ['FBI Internet Crime Complaint Center (IC3)', 'https://www.ic3.gov'],
   ['IdentityTheft.gov', 'https://www.identitytheft.gov'],
+  ['In Spanish: report fraud to the FTC (ReporteFraude.ftc.gov)', 'https://reportefraude.ftc.gov'],
+  ['In Spanish: identity theft recovery (RobodeIdentidad.gov)', 'https://www.robodeidentidad.gov'],
 ];
 const scamList = (a) =>
   `<ul style="margin:8px 0 0;padding-left:20px">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;

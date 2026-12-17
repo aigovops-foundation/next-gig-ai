@@ -51,7 +51,10 @@ const report = { generated: new Date().toISOString(), browser: IPHONE ? 'WebKit 
 
 // ---------- stand-ins (run in the page before the app) ----------
 // Speech: the browser's SpeechRecognition and speechSynthesis, driven by window.__speak(text).
+// The app's recorded questions (ADR 0020) "play" at once and are logged in window.__clips.
 const SPEECH = `(() => {
+  window.__clips = [];
+  HTMLMediaElement.prototype.play = function () { window.__clips.push(this.src); setTimeout(() => this.dispatchEvent(new Event('ended')), 20); return Promise.resolve(); };
   window.__tts = []; window.__heard = []; window.__listening = false; window.__copied = [];
   try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__copied.push(String(t)); }, readText: async () => window.__copied.slice(-1)[0] || '' }, configurable: true }); } catch (e) {}
   class FakeRecognition {
@@ -353,7 +356,8 @@ await persona(
       await act(() => page.click('[data-a="gstart"][data-v="1"]'));
       await page.waitForFunction(() => window.__listening, null, { timeout: 5000 });
       const spoken = await page.evaluate(() => window.__tts.join(' | '));
-      api.check(/data file/i.test(spoken), 'the guide reads its first question aloud (Claude text-to-speech)');
+      const clips = await page.evaluate(() => window.__clips.length);
+      api.check(clips > 0 || /data file/i.test(spoken), 'the guide reads its first question aloud (in the recorded voice)');
       api.check(/Stop listening/.test(await page.locator('main').innerText()), 'the microphone is on and the button says Stop listening');
       await converse(api, [[/data file/i, 'not now']], { voice: true, until: /Where am I/ });
       api.check(/Where am I/.test(await guideStep(page)), 'saying “not now” moves on to Where am I');
@@ -549,7 +553,7 @@ await persona(
       const s = await state(page);
       api.check(spoke > 0, `he answered ${spoke} empty questions by voice`);
       api.check(/Forward deployed engineer/i.test(s.profile?.target || ''), 'his target role came from what he said' + (/Forward deployed/i.test(s.profile?.target || '') ? '' : ` (target is “${s.profile?.target}”)`));
-      api.check(await page.evaluate(() => window.__tts.length >= 10), 'each question was read aloud by the browser voice');
+      api.check(await page.evaluate(() => window.__tts.length + window.__clips.length >= 10), 'each question was read aloud (recorded voice, or the browser voice)');
     });
 
     await api.step('Bulk documents into the interview library', 'Adds a posting, a project write-up and a bio in one go', async () => {

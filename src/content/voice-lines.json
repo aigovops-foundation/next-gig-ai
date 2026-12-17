@@ -1,0 +1,166 @@
+{
+  "voice": {
+    "provider": "ElevenLabs",
+    "voice_id": "LBOJbcBrsiZW1iaIi2LI",
+    "name": "Jaclyn - Warm, calm, and Friendly",
+    "model_id": "eleven_v4"
+  },
+  "lines": [
+    {
+      "id": "guide-01",
+      "text": "Hi, I’m the Next Gig guide. I’ll walk you through every part of the app, one question at a time: your data file, where you are, your story, your profile, your tools, sign-ups, your pipeline, interview prep, interviews and feedback. Say or type “skip” to move on, “back” to go back, or “stop” to pause. Would you like to talk or type?"
+    },
+    {
+      "id": "guide-02",
+      "text": "Your locked data file is open, so everything you add here goes into it. Remember to save it when we finish."
+    },
+    {
+      "id": "guide-03",
+      "text": "First, where your answers are kept. You can keep everything in one locked data file that only you hold, protected by a passphrase. I will never ask you to say your passphrase out loud: you type it into the box that opens. Shall we make one?"
+    },
+    {
+      "id": "guide-04",
+      "text": "Before the search, how are you? On a scale of 1 to 5, where 1 is rough and 5 is great, how are you feeling today?"
+    },
+    {
+      "id": "guide-05",
+      "text": "And your energy, from 1 to 5?"
+    },
+    {
+      "id": "guide-06",
+      "text": "Roughly how many months of runway do you have? Say skip if you’d rather not say."
+    },
+    {
+      "id": "guide-07",
+      "text": "In one sentence, what do you want next?"
+    },
+    {
+      "id": "guide-08",
+      "text": "Your profile already has the basics. You can change any of it in Me."
+    },
+    {
+      "id": "guide-09",
+      "text": "You haven’t picked any tools yet, so there’s nothing to sign up for. You can pick them any time in Pick your tools."
+    },
+    {
+      "id": "guide-10",
+      "text": "What’s the role?"
+    },
+    {
+      "id": "guide-11",
+      "text": "Where are you with it?"
+    },
+    {
+      "id": "guide-12",
+      "text": "When should you follow up? Say a date, “in 3 days”, “Friday”, or skip."
+    },
+    {
+      "id": "guide-13",
+      "text": "Added. Another role?"
+    },
+    {
+      "id": "guide-14",
+      "text": "Let’s get you ready for interviews. Which role should we prepare for?"
+    },
+    {
+      "id": "guide-15",
+      "text": "Shall I write 8 likely questions with draft answers now? Opened from claude.ai this asks Claude through your account and sends your profile, pipeline and the documents you ticked. Your Where am I answers are never sent. In the downloaded file it copies a prompt for you instead."
+    },
+    {
+      "id": "guide-16",
+      "text": "Once you have roles in your pipeline, I can help you log interviews. Next?"
+    },
+    {
+      "id": "guide-17",
+      "text": "Do you have an interview coming up?"
+    },
+    {
+      "id": "guide-18",
+      "text": "When is it?"
+    },
+    {
+      "id": "guide-19",
+      "text": "Who will you meet, if you know? Names and roles help the prep."
+    },
+    {
+      "id": "guide-20",
+      "text": "Want to debrief an interview while it’s fresh?"
+    },
+    {
+      "id": "guide-21",
+      "text": "What went well, and what would you change next time?"
+    },
+    {
+      "id": "guide-22",
+      "text": "Last thing: is there anything about Next Gig itself you’d change? I can open a feedback note for you to read and send, or not."
+    },
+    {
+      "id": "guide-23",
+      "text": "Name one person you could ask for ten minutes of advice over a coffee. Say skip if no one comes to mind."
+    },
+    {
+      "id": "guide-24",
+      "text": "What do they do?"
+    },
+    {
+      "id": "guide-25",
+      "text": "Do you have a resume or a LinkedIn Save-to-PDF? Attach it here as PDF, Word (.docx) or text. I check every file for anything unsafe before I read a word of it."
+    },
+    {
+      "id": "guide-26",
+      "text": "Which job tools do you want to use? Tick them, or say their names, then press Send. You can change this any time in Pick your tools."
+    },
+    {
+      "id": "guide-27",
+      "text": "For each tool you picked, where are you with signing up? Set each one, or tell me which ones you’ve signed up for. Guided sign-up on the Tools page opens each site and has your answers ready to copy."
+    },
+    {
+      "id": "guide-28",
+      "text": "Anything else the prep agent may read, like a project write-up, a bio or the job posting? Attach as many as you like (each is checked first), then press Done."
+    },
+    {
+      "id": "guide-29",
+      "text": "What role do you want next? For example, AI product manager or forward deployed engineer."
+    },
+    {
+      "id": "profile-name",
+      "text": "What is your first name?"
+    },
+    {
+      "id": "profile-former",
+      "text": "What was your most recent job title?"
+    },
+    {
+      "id": "profile-years",
+      "text": "How many years of experience do you have?"
+    },
+    {
+      "id": "profile-domain",
+      "text": "What industries or domains have you worked in?"
+    },
+    {
+      "id": "profile-wins",
+      "text": "Tell me three results you are proud of, with numbers if you have them."
+    },
+    {
+      "id": "profile-ai",
+      "text": "What AI, machine learning or data skills do you have?"
+    },
+    {
+      "id": "profile-certs",
+      "text": "Which certifications do you hold?"
+    },
+    {
+      "id": "profile-target",
+      "text": "What role do you want next?"
+    },
+    {
+      "id": "profile-want",
+      "text": "What do you want most from your next job?"
+    },
+    {
+      "id": "profile-email",
+      "text": "What email do you use for job tools? You can also type it."
+    }
+  ]
+}

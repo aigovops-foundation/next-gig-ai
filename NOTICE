@@ -14,10 +14,14 @@ index.html also draws icon shapes from Lucide (ISC License, Copyright (c) Lucide
 Contributors; icons derived from Feather are MIT, Copyright (c) 2013-present Cole Bemis); see
 THIRD_PARTY_LICENSES.md.
 
+The spoken questions in src/voice/ and voice/ were generated with ElevenLabs text-to-speech (the
+"Jaclyn" voice from the ElevenLabs Voice Library) from the app's own text, and are used under
+ElevenLabs' terms for the account that generated them; see docs/decisions/0020-recorded-voice.md.
+
 The optional floot-app/ template and mobile/ wrapper are original code under Apache-2.0. The
 packages they install (for example React, Capacitor, lucide-react) keep their own licenses.
 
 Claude is a trademark of Anthropic, PBC. LinkedIn is a trademark of LinkedIn Corporation. Gmail and
-Google Drive are trademarks of Google LLC. Wajo is a trademark of its owner. Every job board, tool
+Google Drive are trademarks of Google LLC. Wajo is a trademark of its owner. ElevenLabs is a trademark of Eleven Labs, Inc. Every job board, tool
 and community the app links to is named for the reader's convenience only. Naming one indicates no
 affiliation, endorsement, sponsorship or partnership, except where the app discloses a referral.

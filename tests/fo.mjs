@@ -50,12 +50,12 @@ function fakeClaude() {
       if (tool === 'get_fo_reply') return { payload: { status: 'complete', response: 'done' } };
       if (tool === 'get_fo_conversation' && window.__onlyPlan) return { payload: { turns: [
         { role: 'user', text: 'Next Gig end-to-end plan\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Usercorp","role":"","stage":"Saved","note":""}]}\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"","role":"","stage":"","note":""}]}' },
-        { role: 'fo', text: 'Stage 1 done. Reply go.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"","role":"","stage":"","note":""}]}' } ] } };
+        { role: 'assistant', text: 'Stage 1 done. Reply go.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"","role":"","stage":"","note":""}]}' } ] } };
       if (tool === 'get_fo_conversation') return { payload: { turns: [
-        { role: 'fo', text: 'Old.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Oldco","role":"PM","stage":"Saved","note":"old"}]}' },
+        { role: 'assistant', text: 'Old.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Oldco","role":"PM","stage":"Saved","note":"old"}]}' },
         { role: 'user', text: 'go' },
-        { role: 'fo', text: 'Shortlist ready {see below}.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Contoso Labs","role":"AI Product Lead","stage":"Saved","note":"fits governance work"}]}\\nThanks {for} waiting.' } ] } };
-      if (tool === 'start_fo_call') return { payload: window.__badCall ? { url: 'javascript:alert(1)' } : { url: 'https://wajo.example/call/abc123' } };
+        { role: 'assistant', text: 'Shortlist ready {see below}.\\nNEXTGIG-UPDATE v1 {"jobs":[{"company":"Contoso Labs","role":"AI Product Lead","stage":"Saved","note":"fits governance work"}]}\\nThanks {for} waiting.' } ] } };
+      if (tool === 'start_fo_call') return { payload: window.__badCall ? { joinUrl: 'javascript:alert(1)', expiresAt: '2026-12-17T17:00:47Z' } : { joinUrl: 'https://wajo.example/call/abc123', expiresAt: '2026-12-17T17:00:47Z' } };
       throw { code: 'unavailable' };
     } };
     window.claude = { use: async (n) => (n === 'user' ? user : n === 'db' ? { collection, doc } : n === 'mcp' ? mcp : null) };

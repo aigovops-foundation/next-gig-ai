@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EhMtaFNindjN+afy4tEcp5J2sF8n4tC4mn0EcJoK8I4=' 'sha256-w9HvR+D5zyg50SMwBSq0UPvsQ+Ezo99uo34/eNdUA/U=' 'sha256-gCs1G18pWuqqOSCcKRglVCbayD6wch6y/nthNKA7EU4=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src blob:; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EhMtaFNindjN+afy4tEcp5J2sF8n4tC4mn0EcJoK8I4=' 'sha256-pDRBsyAX17ttfgilL0Nk25cA3JAmrkcEC14eNViGHKI=' 'sha256-gCs1G18pWuqqOSCcKRglVCbayD6wch6y/nthNKA7EU4=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data:; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src blob:; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1f4b">
 <link rel="manifest" href="manifest.webmanifest">
@@ -5446,7 +5446,7 @@ async function foAct(kind) {
       }
     } else if (kind === 'call') {
       const r = asObj(await call('wajo', 'start_fo_call', {}));
-      const u = String((r && (r.url || r.link || r.callUrl)) || longestStr(r) || '');
+      const u = String((r && (r.joinUrl || r.url || r.link || r.callUrl)) || longestStr(r) || '');
       if (!/^https:\/\/[^\s"'<>]+$/.test(u)) {
         toast('Fo could not start a call just now. Try again in a minute.');
         return;

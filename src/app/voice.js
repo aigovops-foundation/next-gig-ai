@@ -7,19 +7,49 @@ const voiceNote = () =>
   (DICT
     ? 'Your speech is turned into text by Claude’s dictation, through your Claude account.'
     : 'Your speech is turned into text by your browser’s or device’s speech service. Depending on the browser, the audio may go to its maker to be processed (Chrome uses Google’s service, Safari uses Apple’s).') +
-  ' Questions are read aloud by Claude’s text-to-speech inside Claude, or by your device’s own voice. Prefer not to speak? Type your answer in the box instead.';
+  ' Questions are read aloud in a recorded voice that comes with the app (made once with ElevenLabs; nothing you say or type goes to ElevenLabs). Anything else is read by Claude’s text-to-speech inside Claude, or by your device’s own voice. Prefer not to speak? Type your answer in the box instead.';
 cap('dictation').then((d) => {
   DICT = d;
   const n = document.getElementById('vnote');
   if (n) n.textContent = voiceNote();
 });
+// ADR 0020: the app's fixed questions, recorded once with ElevenLabs and shipped with the app, keyed
+// by their exact English text. The build fills this in; the page only plays the files.
+const VCLIPS = /*{{voice-clips}}*/ {};
+let VAUD = null,
+  SAYN = 0; // bumped by every say() and stopSay(), so a stopped or replaced line reports false
+function playClip(t) {
+  const k = String(t).replace(/\s+/g, ' ').trim();
+  if (LANG !== 'en' || !Object.hasOwn(VCLIPS, k)) return null;
+  stopSay();
+  return new Promise((r) => {
+    try {
+      const a = new Audio(VCLIPS[k]);
+      VAUD = a;
+      a.onended = () => r(true);
+      a.onpause = () => r(a.ended); // paused before the end: stopped, not finished
+      a.onerror = () => r(false);
+      a.play().catch(() => r(false));
+    } catch (e) {
+      r(false);
+    }
+  });
+}
+// Resolves true when the line was read to the end, false when it was stopped or replaced, so
+// callers (the guide) don't open the microphone for a question that is no longer showing.
 async function say(t) {
+  const clip = playClip(t);
+  const n = ++SAYN;
+  // A recorded line if there is one; if it can't play (blocked, offline), fall through to a voice.
+  if (clip && (await clip)) return n === SAYN;
+  if (n !== SAYN) return false;
   const tt = await cap('tts');
+  if (n !== SAYN) return false;
   if (tt) {
     try {
       await tt.speak(String(t).slice(0, 1900));
     } catch (e) {}
-    return;
+    return n === SAYN;
   }
   if ('speechSynthesis' in window) {
     await new Promise((r) => {
@@ -34,8 +64,16 @@ async function say(t) {
       }
     });
   }
+  return n === SAYN;
 }
 function stopSay() {
+  SAYN++;
+  if (VAUD) {
+    try {
+      VAUD.pause();
+    } catch (e) {}
+    VAUD = null;
+  }
   cap('tts').then((tt) => {
     try {
       tt && tt.stop();

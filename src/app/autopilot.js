@@ -265,7 +265,7 @@ async function foAct(kind) {
       }
     } else if (kind === 'call') {
       const r = asObj(await call('wajo', 'start_fo_call', {}));
-      const u = String((r && (r.url || r.link || r.callUrl)) || longestStr(r) || '');
+      const u = String((r && (r.joinUrl || r.url || r.link || r.callUrl)) || longestStr(r) || '');
       if (!/^https:\/\/[^\s"'<>]+$/.test(u)) {
         toast('Fo could not start a call just now. Try again in a minute.');
         return;

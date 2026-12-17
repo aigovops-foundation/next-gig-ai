@@ -131,8 +131,10 @@ analytics or other third parties.
   turned into text by Claude's dictation when you use the app inside Claude, or otherwise by your
   browser's or device's speech service. Depending on the browser, that service may send the audio
   to the browser's maker (for example Google for Chrome, Apple for Safari). The app keeps only the
-  text, and you can always type instead. Questions read aloud use Claude's or your device's
-  text-to-speech.
+  text, and you can always type instead. The app's fixed questions are read in a recorded voice
+  that ships with the app (recorded once with ElevenLabs from the app's own text; the page never
+  contacts ElevenLabs, and nothing you say or type goes there). Other text read aloud uses Claude's
+  or your device's text-to-speech.
 - **Links** to job boards, tools and communities open those sites, which have their own policies.
 - **Reading your resume** happens on your device: the PDF and Word readers are built into the
   page.

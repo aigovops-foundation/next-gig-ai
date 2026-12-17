@@ -122,6 +122,20 @@ await test('a typed Spanish choice in the guided interview is understood', async
   stage === 'Interview' ? ok('typing “Entrevista” picks the Interview stage, saved in English') : bad('typed Spanish stage gave: ' + stage);
 });
 
+await test('How I built this (#built) story translates to Spanish', async (page) => {
+  await page.goto(BASE + '#built');
+  await page.waitForSelector('main article');
+  await page.click('#langtog');
+  const article = await page.textContent('main article');
+  const hasTitle = /Nunca busques en soledad: cómo se construyó Next Gig/.test(article);
+  const hasBody = /Tres agentes de IA construyeron este kit/.test(article);
+  const hasInline = /artefacto de Claude/.test(article) && /cuéntaselo a la fundación/.test(article);
+  const noEnglish = !/Never search alone: how Next Gig got built/.test(article) && !/The press paragraph, ready to lift/.test(article);
+  hasTitle && hasBody && hasInline && noEnglish
+    ? ok('#built story title, body, and inline links translate to Spanish')
+    : bad(`#built Spanish check failed (title=${hasTitle}, body=${hasBody}, inline=${hasInline}, noEnglish=${noEnglish})`);
+});
+
 await test('every view renders in Spanish', async (page) => {
   await page.goto(BASE + '#start');
   await page.waitForSelector('main > *');

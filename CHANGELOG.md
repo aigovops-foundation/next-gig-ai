@@ -3,6 +3,7 @@
 ## 0.1.0 (unreleased, incubating)
 
 - A warmer voice: the guided interview's fixed questions and the ten Just talk questions are read in a recorded ElevenLabs voice that ships with the app, instead of the device's own voice. The page only plays the files; it never contacts ElevenLabs. Other text, and Spanish, still use Claude's or the device's voice (ADR 0020, `tests/voice.mjs`).
+- Pick your tools lists **EarnIn careers** (earnin.com/careers) under Search, apply and track. It needs no account, so it shows an Open site link and a note on what its Greenhouse application form asks, and it is never put in a sign-up request for Fo.
 - **How I built this** (`#built`) now includes the full "Never search alone: how Next Gig got built, and who keeps it running" story alongside the five-day build log, stats, and Cory Christmas thank-you.
 - Picking several resume files at once now shows each one for review in turn, with a note that more are waiting; before, only the last file was reviewed and the others were dropped (#105).
 - Tests: three fictional personas go from first visit to hired (`tests/personas.mjs`): by voice inside Claude, in bulk with Wajo's update line and three library files at once, and by typing in the downloaded file with no AI. `--video` records each step with captions, and `personas-demo.mjs` builds a step-by-step demo page. Runs in Chromium and iPhone WebKit (`--webkit`). Claude, Wajo and speech are stand-ins; nothing is sent anywhere.

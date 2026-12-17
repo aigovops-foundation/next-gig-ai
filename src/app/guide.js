@@ -451,7 +451,7 @@ const GSTEPS = [
     t: 'Sign-ups',
     href: 'tools',
     qs: () => {
-      const yes = TOOLS.filter((t) => (tuOf(t.n) || {}).use === 'yes');
+      const yes = TOOLS.filter((t) => !t.na && (tuOf(t.n) || {}).use === 'yes');
       return yes.length
         ? [
             {

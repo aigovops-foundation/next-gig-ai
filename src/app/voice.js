@@ -16,7 +16,8 @@ cap('dictation').then((d) => {
 // ADR 0020: the app's fixed questions, recorded once with ElevenLabs and shipped with the app, keyed
 // by their exact English text. The build fills this in; the page only plays the files.
 const VCLIPS = /*{{voice-clips}}*/ {};
-let VAUD = null;
+let VAUD = null,
+  SAYN = 0; // bumped by every say() and stopSay(), so a stopped or replaced line reports false
 function playClip(t) {
   const k = String(t).replace(/\s+/g, ' ').trim();
   if (LANG !== 'en' || !Object.hasOwn(VCLIPS, k)) return null;
@@ -25,7 +26,8 @@ function playClip(t) {
     try {
       const a = new Audio(VCLIPS[k]);
       VAUD = a;
-      a.onended = a.onpause = () => r(true);
+      a.onended = () => r(true);
+      a.onpause = () => r(a.ended); // paused before the end: stopped, not finished
       a.onerror = () => r(false);
       a.play().catch(() => r(false));
     } catch (e) {
@@ -33,16 +35,21 @@ function playClip(t) {
     }
   });
 }
+// Resolves true when the line was read to the end, false when it was stopped or replaced, so
+// callers (the guide) don't open the microphone for a question that is no longer showing.
 async function say(t) {
-  // A recorded line if there is one; if it can't play (blocked, offline), fall through to a voice.
   const clip = playClip(t);
-  if (clip && (await clip)) return;
+  const n = ++SAYN;
+  // A recorded line if there is one; if it can't play (blocked, offline), fall through to a voice.
+  if (clip && (await clip)) return n === SAYN;
+  if (n !== SAYN) return false;
   const tt = await cap('tts');
+  if (n !== SAYN) return false;
   if (tt) {
     try {
       await tt.speak(String(t).slice(0, 1900));
     } catch (e) {}
-    return;
+    return n === SAYN;
   }
   if ('speechSynthesis' in window) {
     await new Promise((r) => {
@@ -57,8 +64,10 @@ async function say(t) {
       }
     });
   }
+  return n === SAYN;
 }
 function stopSay() {
+  SAYN++;
   if (VAUD) {
     try {
       VAUD.pause();

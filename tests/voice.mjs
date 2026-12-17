@@ -100,6 +100,36 @@ for (const file of ['index.html', 'next-gig.html']) {
     });
     silenced ? ok(`${file}: closing voice mode stops the recording`) : bad(`${file}: recording kept going after close`);
 
+    // Guided interview by voice: skipping a question while its recording plays must not open the
+    // microphone during the next question; it opens once that question has been read to the end.
+    await page.close();
+    page = await ctx.newPage();
+    watch(page);
+    await page.addInitScript(() => {
+      window.__listening = false;
+      class FakeRecognition { start() { window.__listening = true; } stop() { window.__listening = false; setTimeout(() => this.onend && this.onend(), 0); } abort() { this.stop(); } }
+      window.SpeechRecognition = window.webkitSpeechRecognition = FakeRecognition;
+      window.__audios = [];
+      // Long recordings: playing never ends by itself; pause() fires "pause" later, as browsers do.
+      HTMLMediaElement.prototype.play = function () { window.__played.push(this.src); window.__audios.push(this); return Promise.resolve(); };
+      HTMLMediaElement.prototype.pause = function () { setTimeout(() => this.dispatchEvent(new Event('pause')), 30); };
+    });
+    await page.goto(BASE + file + '#guide');
+    await page.locator('[data-a="gstart"][data-v="1"]').click();
+    await page.waitForFunction(() => window.__played.length === 1);
+    await page.fill('#g-ans', 'skip');
+    await page.press('#g-ans', 'Enter');
+    await page.waitForFunction(() => window.__played.length === 2);
+    await page.waitForTimeout(300);
+    (await page.evaluate(() => window.__listening))
+      ? bad(`${file}: skipping a question opened the microphone while the next one was read`)
+      : ok(`${file}: skipping a question keeps the microphone off while the next one is read`);
+    await page.evaluate(() => window.__audios.at(-1).dispatchEvent(new Event('ended')));
+    await page.waitForFunction(() => window.__listening, null, { timeout: 5000 }).then(
+      () => ok(`${file}: the microphone opens once the question has been read`),
+      () => bad(`${file}: the microphone did not open after the question was read`),
+    );
+
     // Spanish (a fresh visit): the recordings are English, so a voice reads the question instead.
     await page.evaluate(() => localStorage.setItem('aigovops-nextgig-lang', 'es'));
     await page.close();

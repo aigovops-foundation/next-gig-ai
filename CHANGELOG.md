@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- **Automate with Fo** (`#autogig`, in More and the footer): the whole job hunt with Wajo's Fo in seven stages (find, position, apply, track, network, interview to offer, land), 33 plays each with what Fo does, what stays yours, a brief to copy for Fo and a tip, plus the safety rules and an honest note on Wajo Pro (coming soon). Adapted from Wajo's "The Next Gig Program" guide with personal details removed. Copy only; nothing is sent.
 - A warmer voice: the guided interview's fixed questions and the ten Just talk questions are read in a recorded ElevenLabs voice that ships with the app, instead of the device's own voice. The page only plays the files; it never contacts ElevenLabs. Other text, and Spanish, still use Claude's or the device's voice (ADR 0020, `tests/voice.mjs`).
 - Talk it through with Fo reads the call link from Wajo's `joinUrl` field, checked against a live Wajo reply on Dec 17; the Fo test uses Wajo's real reply shapes (`turns` with `role: assistant`, `joinUrl`).
 - Pick your tools lists **EarnIn careers** (earnin.com/careers) under Search, apply and track. It needs no account, so it shows an Open site link and a note on what its Greenhouse application form asks, and it is never put in a sign-up request for Fo.

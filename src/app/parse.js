@@ -100,7 +100,11 @@ const b64buf = (b) => {
 
 /* ---------- smart parse ---------- */
 let PARSE = null,
+  PQ = [], // #105: files picked together wait here and are reviewed one at a time
   parseBusy = '';
+function parseNext() {
+  PARSE = PQ.shift() || null;
+}
 function heur(t) {
   const em = (t.match(/[\w.+-]+@[\w-]+\.[\w.]+/) || [''])[0],
     li = (t.match(/linkedin\.com\/in\/[\w-]+/i) || [''])[0],
@@ -223,8 +227,15 @@ ${text.slice(0, 40000).split(mk).join('')}
       .slice(0, 12)
       .map((h) => ({ title: S1(h && h.title), company: S1(h && h.company), years: S1(h && h.years) })),
   };
-  PARSE = { from, r, text: text.slice(0, 60000) };
+  const found = { from, r, text: text.slice(0, 60000) };
   parseBusy = '';
+  if (PARSE) {
+    PQ.push(found);
+    render();
+    toast('The next file is waiting. Check this one first.');
+    return;
+  }
+  PARSE = found;
   render();
   const el = document.getElementById('review');
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -252,7 +263,7 @@ function reviewHtml() {
     p = S.profile;
   const val = (k) =>
     k === 'wins' ? (Array.isArray(r.wins) ? r.wins.join('\n') : String(r.wins || '')) : String(r[k] || '');
-  return `<section class="panel" id="review" style="border-color:var(--acc);margin-bottom:16px"><h3>Here is what I found in ${esc(PARSE.from)}</h3><p class="small" style="margin-top:0">Untick anything wrong, edit freely, then apply. Nothing changes until you do.</p>
+  return `<section class="panel" id="review" style="border-color:var(--acc);margin-bottom:16px"><h3>Here is what I found in ${esc(PARSE.from)}</h3><p class="small" style="margin-top:0">Untick anything wrong, edit freely, then apply. Nothing changes until you do.</p>${PQ.length ? `<p class="small" role="status"><b>${PQ.length > 1 ? 'More files are waiting after this one.' : 'One more file is waiting after this one.'}</b></p>` : ''}
 ${
   PMAP.filter(([k]) => val(k))
     .map(

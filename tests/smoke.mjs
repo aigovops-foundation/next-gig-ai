@@ -83,6 +83,26 @@ await test('every view renders', async (page) => {
   empty.length ? bad(`views with no content: ${empty.join(', ')}`) : ok(`${views.length} views render`);
 });
 
+await test('How I built this (#built) shows the story alongside the five-day build log', async (page) => {
+  await page.goto(BASE + '#built');
+  await page.waitForSelector('main h2');
+  const t = await mainText(page);
+  const footer = await page.evaluate(() => document.querySelector('footer').innerText);
+  const hasStory = /Never search alone: how Next Gig got built, and who keeps it running/.test(t)
+    && /The press paragraph, ready to lift/.test(t)
+    && /The invitation/.test(t);
+  const hasExisting = /Five days, in order/.test(t) && /Cory Christmas/.test(t);
+  const hasDisclaimer = /claude\.ai\/artifact\/CDGJ3qaNFpi51WZoGndX3w/.test(footer)
+    && /no outcome is guaranteed/i.test(footer);
+  await page.locator('main button[data-a="fb"]', { hasText: 'tell the foundation' }).click();
+  await page.waitForSelector('#dlg[open]');
+  const dlgText = await page.textContent('#dlg');
+  const hasFeedback = /Send feedback/i.test(dlgText || '');
+  hasStory && hasExisting && hasDisclaimer && hasFeedback
+    ? ok('#built shows the full story alongside the five-day build log, keeps the footer disclaimer, and opens feedback')
+    : bad(`#built check failed (story=${hasStory}, existing=${hasExisting}, disclaimer=${hasDisclaimer}, feedback=${hasFeedback})`);
+});
+
 await test('guided sign-up leads with audited account fields and keeps onboarding', async (page) => {
   await page.goto(BASE + '#tools');
   const expected = [

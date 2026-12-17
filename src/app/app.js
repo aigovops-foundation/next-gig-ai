@@ -1419,7 +1419,7 @@
         importFound(+b.dataset.i);
         break;
       case 'dropparse':
-        PARSE = null;
+        parseNext();
         render();
         break;
       case 'settarget':
@@ -1473,7 +1473,7 @@
             LIB.unshift(it);
             libSave(it);
           }
-          PARSE = null;
+          parseNext();
           commit();
           toast('Saved ' + n + ' items. Fix anything in Me.');
           if (

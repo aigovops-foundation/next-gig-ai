@@ -340,7 +340,7 @@ const GSTEPS = [
     id: 'story',
     t: 'Load my story',
     href: 'start',
-    note: 'Opened from its claude.ai link, the file’s text is sent to Claude to sort it into fields; in the downloaded file it is read on this device only. You review every field before anything is saved.',
+    note: 'This manual import does not go to Fo. In the Claude artifact, the file’s text goes to Claude to sort into fields; in the downloaded file it stays on this device. Review every field before anything is saved.',
     qs: () => [
       {
         k: 'cv',
@@ -980,10 +980,13 @@ async function gFiles(t) {
     }
   }
 }
+const FO_GUIDE_INTRO =
+  'One question at a time, by voice or typing, through every part of Next Gig: your data file, where you are, your story, profile and plan. On Wajo, the interview is a real phone call Fo places.';
 V.guide = () => {
   if (!GD) {
     const at = S.guide && GSTEPS.findIndex((s) => s.id === S.guide.at);
-    return `<h2>Guided interview</h2><p class="lede">I’ll walk you through every part of Next Gig, end to end, one question at a time. Talk or type, attach your resume or other files when I ask, and skip anything. Every file is checked for anything unsafe before it is read.</p>
+    return `<h2>A call with Fo</h2><p class="lede">${FO_GUIDE_INTRO}</p>
+<p><a class="btn pri" href="https://wajo.ai" target="_blank" rel="noopener">Talk to Fo</a></p>
 <section class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">What we’ll cover</h3><ol>${GSTEPS.slice(
       1,
       -1,
@@ -1038,7 +1041,7 @@ V.guide = () => {
   const saved = GD.saved.length
     ? `<details class="panel" style="margin-top:12px" ${st.id === 'done' ? 'open' : ''}><summary><b>Saved so far (${GD.saved.length})</b></summary><ul>${GD.saved.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>`
     : '';
-  return `<div class="row sp" style="align-items:center"><h2 style="margin:0">Guided interview</h2><span class="small">Step ${GD.i} of ${GSTEPS.length - 1}: ${esc(st.t)}${st.href ? ` · <a href="#${esc(st.href)}">open this page</a>` : ''}</span></div>${steps}${chat}${review}<section class="panel" aria-label="Your answer">${q ? `<p class="gq" aria-live="polite">${esc(q.shown || '')}</p>` : ''}${st.note ? `<p class="note" style="margin-top:0">${esc(st.note)}</p>` : ''}${ctl}<p class="note" id="vnote">${esc(voiceNote())}</p></section>${st.id === 'story' || st.id === 'prep' ? scanPanel() : ''}${saved}`;
+  return `<div class="row sp" style="align-items:center"><h2 style="margin:0">A call with Fo</h2><span class="small">Step ${GD.i} of ${GSTEPS.length - 1}: ${esc(st.t)}${st.href ? ` · <a href="#${esc(st.href)}">open this page</a>` : ''}</span></div>${steps}${chat}${review}<section class="panel" aria-label="Your answer">${q ? `<p class="gq" aria-live="polite">${esc(q.shown || '')}</p>` : ''}${st.note ? `<p class="note" style="margin-top:0">${esc(st.note)}</p>` : ''}${ctl}<p class="note" id="vnote">${esc(voiceNote())}</p></section>${st.id === 'story' || st.id === 'prep' ? scanPanel() : ''}${saved}`;
 };
 document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('[data-a]');

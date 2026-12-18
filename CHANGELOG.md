@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Next Gig names Fo as the assistant across onboarding, interview prep, the daily brief and the walkthrough. Each step names the work Fo does and the decision you keep (#113).
+
 - New **Spot a job scam** page (More, `#scams`): the red flags, the job scams going around now (from FTC and FBI IC3 alerts), four made-up sample scam messages with their red flags marked, an **Ask before you answer** message in English and Spanish that asks a recruiter for the company, role, pay, location and their own identity before you share anything, polite checks that trip up automated scam chats, and what to do if you were scammed. It replaces the short scam checklist on Pipeline, which now links to it. Spanish included.
 - The frozen hosted template (`floot-app/`, frozen Dec 10) and the never-built phone wrapper (`mobile/`, with `scripts/check-mobile.mjs` and its CI job) are removed from `main`. Phones use Add to Home Screen or the offline `next-gig.html`. Both folders stay available on the branch `archive/floot-app-and-mobile-2026-12` (aigovops-foundation/aigovops#121).
 - **Automate with Fo** (`#autogig`, in More and the footer): the whole job hunt with Wajo's Fo in seven stages (find, position, apply, track, network, interview to offer, land), 33 plays each with what Fo does, what stays yours, a brief to copy for Fo and a tip, plus the safety rules and an honest note on Wajo Pro (coming soon). Adapted from Wajo's "The Next Gig Program" guide with personal details removed. Copy only; nothing is sent.

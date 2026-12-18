@@ -35,7 +35,7 @@
     ];
   const VIEWS = [
     ['start', 'Get started'],
-    ['guide', 'Guided interview'],
+    ['guide', 'A call with Fo'],
     ['reflect', 'Where am I'],
     ['load', 'Load my story'],
     ['journey', 'Step by step'],
@@ -979,7 +979,8 @@
         const d = document.getElementById('frmore');
         if (d) {
           d.open = true;
-          d.scrollIntoView({ block: 'start' });
+          const destination = b.dataset.n && document.getElementById(b.dataset.n);
+          (destination || d).scrollIntoView({ block: 'start' });
         }
         break;
       }

@@ -756,8 +756,11 @@ dialog h2 {
   .morerow {
     display: none !important;
   }
-  .brand p {
+  .brand p:not(.fo-byline) {
     display: none;
+  }
+  .brand .fo-byline {
+    font-size: 13px;
   }
   .top {
     padding-bottom: 16px;

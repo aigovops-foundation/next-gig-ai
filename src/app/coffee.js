@@ -259,14 +259,14 @@ V.start = () => {
           d1,
           'Your story, loaded by Fo',
           3,
-          `<p class="small" style="margin:4px 0 8px">Tell Fo where your resume lives, or drop it in. Fo reads it, fills your fact sheet, and you check every field before it is kept.</p><label class="btn mini pri" style="cursor:pointer">Let Fo load my story<input type="file" class="rfile" accept=".pdf,.docx,.doc,.txt,.md,.rtf,application/pdf" style="position:absolute;opacity:0;width:1px;height:1px"></label> <p class="note" style="margin:6px 0">This upload fills your Next Gig profile, not Fo's fact sheet. When connected through Claude, resume text is sent to Claude to sort into fields. Otherwise it is read on this device only.</p><a class="btn mini ghost" href="#start" data-a="frmore">Other ways: paste text, LinkedIn, voice</a>`,
+          `<p class="small" style="margin:4px 0 8px">Tell Fo where your resume lives in Wajo, or drop it in here. Next Gig fills your profile, and you check every field before it is kept.</p><label class="btn mini pri" style="cursor:pointer">Let Fo load my story<input type="file" class="rfile" accept=".pdf,.docx,.doc,.txt,.md,.rtf,application/pdf" style="position:absolute;opacity:0;width:1px;height:1px"></label> <p class="note" style="margin:6px 0">This upload fills your Next Gig profile, not Fo's fact sheet. When connected through Claude, resume text is sent to Claude to sort into fields. Otherwise it is read on this device only.</p><a class="btn mini ghost" href="#start" data-a="frmore">Other ways: paste text, LinkedIn, voice</a>`,
         ) +
         st(
           2,
           d2,
           'Where you are headed',
           2,
-          `<p class="small" style="margin:4px 0 8px">Pick the role you want next. You can change it any time. Not sure which? Fo reads your fact sheet and narrows the list with you.</p><div class="row">${pick}</div><p class="small" style="margin:6px 0 0"><a href="#roles">See all AI roles</a></p>`,
+          `<p class="small" style="margin:4px 0 8px">Pick the role you want next. You can change it any time. Not sure which? In Wajo, Fo can read your fact sheet and narrow the list with you.</p><div class="row">${pick}</div><p class="small" style="margin:6px 0 0"><a href="#roles">See all AI roles</a></p>`,
         ) +
         st(
           3,

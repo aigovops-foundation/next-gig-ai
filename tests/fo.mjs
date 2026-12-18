@@ -71,6 +71,35 @@ console.log('Fo one-tap (ADR 0019)');
 {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
+  await page.goto(BASE + '#start');
+  await page.waitForSelector('#frmore');
+  const start = await page.locator('main').textContent();
+  check(start.includes('Your story, loaded by Fo') && start.includes('Let Fo load my story') && start.includes('A call with Fo'), 'start introduces Fo', 'Fo start copy missing');
+  check(!start.includes('Opened from its claude.ai link'), 'old resume note is gone', 'old resume note remains');
+  const phases = page.locator('.phase');
+  check((await phases.count()) === 16 && (await phases.filter({ has: page.locator('b', { hasText: 'Fo:' }) }).count()) === 16, 'every journey step has a Fo line', 'a journey step lacks a Fo line');
+  check(start.includes('Connect Fo') && !start.includes('Sign up for your tools'), 'journey connects Fo', 'old tools step remains');
+  await page.click('#langtog');
+  check((await page.locator('main').textContent()).includes('Tu historia, cargada por Fo'), 'Fo start copy translates to Spanish', 'Fo start copy not translated');
+  await page.goto(BASE + '#guide');
+  await page.waitForSelector('main h2');
+  check((await page.locator('main').textContent()).includes('Una llamada con Fo'), 'Fo guide heading translates', 'Fo guide heading not translated');
+  await page.click('#langtog');
+  check((await page.locator('main').textContent()).includes('real phone call Fo places'), 'guide explains the Wajo call', 'Wajo call explanation missing');
+  await page.goto(BASE + '#reflect');
+  await page.waitForSelector('main h2');
+  check((await page.locator('main').textContent()).includes('Fo does not receive it'), 'private check-in stays separate from Fo', 'check-in privacy boundary missing');
+  await page.goto(BASE + '#data');
+  await page.waitForSelector('main h2');
+  check((await page.locator('main').textContent()).includes('does not sync them automatically'), 'data page explains tracker boundary', 'tracker boundary missing');
+  await page.goto(BASE + '#autogig');
+  await page.waitForSelector('main h2');
+  check((await page.locator('main').textContent()).includes('Enforced, not promised'), 'safety rules have the Fo introduction', 'safety introduction missing');
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
   await page.goto(BASE + '#setup');
   await page.waitForSelector('[data-a="foplay"]');
   check((await page.locator('[data-a="fosend"]').count()) === 0, 'outside Claude, no Fo send buttons', 'Fo send buttons shown outside Claude');

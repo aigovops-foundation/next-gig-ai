@@ -415,6 +415,7 @@ const JOURNEY = [
         t: 'Check where you are',
         d: 'Before the search, ten honest minutes: how you feel, what matters to you, what you enjoy and what is next. Attitude first; the search goes better after it. Private to you.',
         go: 'reflect',
+        fo: 'Your check-in stays private in Next Gig; you decide what, if anything, to share with Fo.',
         ex: {
           Ken: 'Run this step: name the three values his next role must honour before he looks at a single posting.',
           Bob: 'Run this step: list three best days at work and what he was doing on each.',
@@ -425,6 +426,7 @@ const JOURNEY = [
         t: 'Load your story',
         d: 'Drop in your LinkedIn PDF or resume, or find it in Gmail or Drive, or just talk it through. The app fills in your profile; you check it.',
         go: 'load',
+        fo: 'Fo can organize your story from the resume you share; you check the facts.',
         ex: {
           Ken: 'Founder of the AIGovOps Foundation and VP of AI at Envorso. Before that: GM and Principal Data Science Manager at Microsoft, VP of Cloud Platforms and Telematics at Ford, CEO of Autonomic.ai. Co-author of How We Test Software at Microsoft. 30+ years.',
           Bob: 'AI and data leader since virtual-reality work in the 1980s. VP at IBM Watson, industry-vertical data work at Microsoft, shipped the first cancer-detection ML models at GE Healthcare, Senior Data Scientist in GM’s AI Center of Excellence. AIGovOps co-lead.',
@@ -435,6 +437,7 @@ const JOURNEY = [
         t: 'Pick a target role',
         d: 'Choose one or two roles in AI roles, set your target, and add its certifications to your skills plan.',
         go: 'roles',
+        fo: 'Fo can compare your criteria with postings; you pick the target.',
         ex: {
           Ken: 'Run this step: set a target in AI roles, then note why it fits a GM-level data science and platform background.',
           Bob: 'Run this step: set a target in AI roles, then note why it fits IBM Watson, GE Healthcare and GM AI CoE work.',
@@ -442,15 +445,17 @@ const JOURNEY = [
       },
       {
         id: 'j3',
-        t: 'Sign up for your tools',
-        d: 'Work down the sign-up checklist in Tools: one agent (Jack & Jill), one tracker (LinkedIn or Teal), one interview coach (Yoodli or Final Round AI).',
-        go: 'tools',
+        t: 'Connect Fo',
+        d: 'One connected assistant replaces the stack: the agent, the tracker, the coach and the watch. Connect your email, calendar and tracker sheet; Fo runs the plays from there.',
+        go: 'setup',
+        fo: 'Fo can work from your connected tools; you choose what to connect.',
       },
       {
         id: 'j4',
         t: 'Start or join a pod',
         d: 'Four to six people, one weekly stand-up. Pods organize themselves: you invite people you know, pick a time and run it. Nobody assigns or manages pods. Add your members and your first commitment.',
         go: 'pod',
+        fo: 'Fo can draft an invitation; you choose who to ask and approve the send.',
         ex: {
           Ken: 'Run this step: invite four or five people from his own network, agree a weekly time, and add them here.',
           Bob: 'Run this step: bring one thing shipped that week to his pod’s stand-up.',
@@ -459,8 +464,9 @@ const JOURNEY = [
       {
         id: 'j5',
         t: 'Load your interview library',
-        d: 'Add your resume, LinkedIn export, talk bios and writing to Interview prep, and tick what the agent may use.',
+        d: 'Add your resume, LinkedIn export, talk bios and writing to Interview prep, and tick what it may use.',
         go: 'interview',
+        fo: 'Fo can prepare from materials you share; you choose the sources.',
         ex: {
           Ken: 'Library to load: resume, speaker bio, How We Test Software at Microsoft, The Lean AI Handbook drafts.',
           Bob: 'Library to load: resume, speaker bio, IBM Watson and GE Healthcare project write-ups, AIGovOps talk abstracts.',
@@ -474,20 +480,23 @@ const JOURNEY = [
       {
         id: 'j6',
         t: 'Build a target list',
-        d: 'Name 20 to 30 companies. Let Jack & Jill and Jobright source roles; save the good ones to Pipeline.',
+        d: 'Name 20 to 30 companies. Ask Fo to find roles and save the good ones to Pipeline.',
         go: 'pipeline',
+        fo: 'Fo can watch boards and career pages; you set the criteria.',
       },
       {
         id: 'j7',
         t: 'Network first',
         d: 'Five conversations a week. Use the outreach templates and ask for referrals, not jobs.',
         go: 'network',
+        fo: 'Fo can draft outreach; you choose the people and approve each send.',
       },
       {
         id: 'j15',
         t: 'Ask for ten minutes of wisdom',
         d: 'Each week, ask one local person for ten minutes and one piece of advice. Coffee or tea is on you, plus a big thank you.',
         go: 'coffee',
+        fo: 'Fo can draft the ask and arrange coffee; you approve the invitation.',
         ex: {
           Ken: 'Pay it forward: offer ten minutes back to anyone who asks him.',
           Bob: 'Pay it forward: offer ten minutes back, and a coffee, to anyone who asks him.',
@@ -496,14 +505,16 @@ const JOURNEY = [
       {
         id: 'j8',
         t: 'Apply with tailored materials',
-        d: 'Use your Profile headline and About; autofill with Simplify or Teal; review every application before it goes.',
+        d: 'Use your Profile headline and About; ask Fo to tailor your materials and review every application before it goes.',
         go: 'profile',
+        fo: 'Fo can tailor your resume and fill the portal; you approve the application.',
       },
       {
         id: 'j9',
         t: 'Keep follow-ups moving',
         d: 'Today lists what is due. Give every role and contact a next date.',
         go: 'today',
+        fo: 'Fo can draft one follow-up and update your tracker; you approve the send.',
       },
     ],
   },
@@ -512,21 +523,24 @@ const JOURNEY = [
     steps: [
       {
         id: 'j10',
-        t: 'Sit down with the interview agent',
+        t: 'Prepare for your interviews',
         d: 'One session for all your active roles. Questions and draft answers come only from documents you approved.',
         go: 'interview',
+        fo: 'Fo can draft interview questions and answers from what you share; you check them.',
       },
       {
         id: 'j11',
         t: 'Rehearse out loud',
         d: 'Practice in Yoodli or Final Round AI, then do a mock with a pod partner.',
         go: 'tools',
+        fo: 'Fo can help you prepare questions; you decide how to rehearse.',
       },
       {
         id: 'j12',
         t: 'Debrief within 24 hours',
         d: 'Add notes to the role in Pipeline and update your answer bank.',
         go: 'pipeline',
+        fo: 'Fo can organize the notes you share; you decide what to keep.',
       },
     ],
   },
@@ -538,12 +552,14 @@ const JOURNEY = [
         t: 'Negotiate with your pod',
         d: 'Check Levels.fyi and posted ranges, set your floor, and counter at least once.',
         go: 'plan',
+        fo: 'Fo can research ranges and draft a reply; you decide the terms and approve the send.',
       },
       {
         id: 'j14',
         t: 'Accept, announce, give back',
         d: 'Post the win, thank your referrers, and stay in the pod 30 days as a referrer.',
         go: 'pod',
+        fo: 'Fo can draft your thanks and offer reply; you decide what to send and sign.',
       },
     ],
   },

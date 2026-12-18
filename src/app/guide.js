@@ -983,7 +983,7 @@ async function gFiles(t) {
 V.guide = () => {
   if (!GD) {
     const at = S.guide && GSTEPS.findIndex((s) => s.id === S.guide.at);
-    return `<h2>Guided interview</h2><p class="lede">I’ll walk you through every part of Next Gig, end to end, one question at a time. Talk or type, attach your resume or other files when I ask, and skip anything. Every file is checked for anything unsafe before it is read.</p>
+    return `<h2>A call with Fo</h2><p class="lede">One question at a time, by voice or typing, through every part of Next Gig: your data file, where you are, your story, profile and plan. On Wajo, the interview is a real phone call Fo places.</p><p>Use the Next Gig guide below on this device, or <a href="#setup">connect to Fo on Wajo</a> for a call. Every file you attach here is checked for anything unsafe before it is read.</p>
 <section class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">What we’ll cover</h3><ol>${GSTEPS.slice(
       1,
       -1,

@@ -49,6 +49,7 @@ V.today = () => {
   const nextStep = PLAN.flatMap((x) => x.items).find((i) => !S.plan[i[0]]);
   const win = S.wins[0];
   return `<h2>${p.name ? 'Keep going, ' + esc(p.name) + '.' : 'Welcome. Start with your profile and playbook.'}</h2>
+<p>Fo's morning brief: what moved, what is due, what needs you. Today shows the entries you keep in Next Gig.</p>
 <p class="lede">Week of ${fmt(weekStart())}. ${p.target ? 'Target: <b>' + esc(p.target) + '</b>. ' : ''}Every role you chase rides this line from Saved to Offer.</p>
 ${S.sample ? '<p class="sample">You are looking at sample entries. Clear them in Your data when you are ready to start.</p>' : ''}
 ${autoHtml()}<div class="panel" style="margin-bottom:16px"><div class="route" role="list" aria-label="Pipeline by stage">${route}</div></div>
@@ -835,7 +836,7 @@ V.journey = () => {
     },
   ).join('')}</div></div>
 ${nx ? `<div class="panel row sp" style="margin-bottom:16px;border-color:var(--acc)"><span><b>Next step:</b> ${esc(nx.t)}</span><a class="btn pri mini" href="#${nx.go}">Open ${esc((VIEWS.find((v) => v[0] === nx.go) || ['', ''])[1])}</a></div>` : `<p class="panel">All ${dn} steps done. Congratulations, and keep your pod going for the next person.</p>`}
-${JOURNEY.map((p) => `<section id="j-${p.ph.toLowerCase()}" style="margin-bottom:18px"><h3 style="font-size:20px;margin:6px 0 10px">${p.ph}</h3><div class="panel">${p.steps.map((x) => `<div class="phase"><label class="chk ${S.journey[x.id] ? 'on' : ''}"><input type="checkbox" data-jr="${esc(x.id)}" ${S.journey[x.id] ? 'checked' : ''}><span><b>${esc(x.t)}</b></span></label><p style="margin:2px 0 8px 32px;font-size:15px">${esc(x.d)} <a href="#${x.go}">Open ${esc((VIEWS.find((v) => v[0] === x.go) || ['', ''])[1])}</a></p>${x.ex ? `<div class="two" style="margin-left:32px;gap:8px 16px">${['Ken', 'Bob'].map((k) => `<p class="small" style="margin:0"><b style="color:var(--ink)">${k}:</b> ${esc(x.ex[k])}</p>`).join('')}</div>` : ''}</div>`).join('')}</div></section>`).join('')}
+${JOURNEY.map((p) => `<section id="j-${p.ph.toLowerCase()}" style="margin-bottom:18px"><h3 style="font-size:20px;margin:6px 0 10px">${p.ph}</h3><div class="panel">${p.steps.map((x) => `<div class="phase"><label class="chk ${S.journey[x.id] ? 'on' : ''}"><input type="checkbox" data-jr="${esc(x.id)}" ${S.journey[x.id] ? 'checked' : ''}><span><b>${esc(x.t)}</b></span></label><p style="margin:2px 0 8px 32px;font-size:15px">${esc(x.d)} <a href="#${x.go}">Open ${esc((VIEWS.find((v) => v[0] === x.go) || ['', ''])[1])}</a></p>${x.ex ? `<div class="two" style="margin-left:32px;gap:8px 16px">${['Ken', 'Bob'].map((k) => `<p class="small" style="margin:0"><b style="color:var(--ink)">${k}:</b> ${esc(x.ex[k])}</p>`).join('')}</div>` : ''}<p class="small" style="margin:4px 0 0 32px"><b>Fo:</b> ${esc(x.fo)}</p></div>`).join('')}</div></section>`).join('')}
 <p class="note">Ken's and Bob's backgrounds come from their public speaker bios. Their own job-hunt choices go in their private logins, not here.</p>`;
 };
 
@@ -906,8 +907,8 @@ let ivBusy = false,
 V.interview = () => {
   const act = S.jobs.filter((j) => j.stage !== 'Closed');
   const sl = srcs();
-  return `<h2>Interview prep agent</h2><p class="lede">One sit-down for all your interviews. You choose what it may read; it drafts the likely questions and answers only from those documents, and tells you what is missing. You edit every answer before you keep it.</p>
-<div class="g2"><section class="panel"><h3>Your library</h3><p class="small" style="margin-top:0">Tick what the agent may use. ${sl.length} sources in use.</p>
+  return `<h2>Interview prep</h2><p class="lede">One sit-down for all your interviews. You choose what it may read; it drafts the likely questions and answers only from those documents, and tells you what is missing. You edit every answer before you keep it.</p>
+<div class="g2"><section class="panel"><h3>Your library</h3><p class="small" style="margin-top:0">Tick what interview prep may use. ${sl.length} sources in use.</p>
 <div class="row" style="gap:4px 16px;margin-bottom:8px">${[
     ['profile', 'My profile'],
     ['pipeline', 'My pipeline'],

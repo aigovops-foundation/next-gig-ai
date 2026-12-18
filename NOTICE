@@ -7,8 +7,7 @@ CC BY 4.0 (LICENSE-DOCS).
 Third-party components keep their own licenses. index.html inlines PDF.js 6.5.438 (Apache-2.0,
 Copyright 2024 Mozilla Foundation) and mammoth.js 1.13.1 (BSD-2-Clause, Copyright (c) 2013 Michael
 Williamson); see THIRD_PARTY_LICENSES.md. It also inlines the Red Hat Display and Red Hat Text
-fonts (SIL Open Font License 1.1, Copyright 2021 The Red Hat Project Authors). The optional
-floot-app/ template loads fonts from Google Fonts under the same licence.
+fonts (SIL Open Font License 1.1, Copyright 2021 The Red Hat Project Authors).
 
 index.html also draws icon shapes from Lucide (ISC License, Copyright (c) Lucide Icons and
 Contributors; icons derived from Feather are MIT, Copyright (c) 2013-present Cole Bemis); see
@@ -17,9 +16,6 @@ THIRD_PARTY_LICENSES.md.
 The spoken questions in src/voice/ and voice/ were generated with ElevenLabs text-to-speech (the
 "Jaclyn" voice from the ElevenLabs Voice Library) from the app's own text, and are used under
 ElevenLabs' terms for the account that generated them; see docs/decisions/0020-recorded-voice.md.
-
-The optional floot-app/ template and mobile/ wrapper are original code under Apache-2.0. The
-packages they install (for example React, Capacitor, lucide-react) keep their own licenses.
 
 Claude is a trademark of Anthropic, PBC. LinkedIn is a trademark of LinkedIn Corporation. Gmail and
 Google Drive are trademarks of Google LLC. Wajo is a trademark of its owner. ElevenLabs is a trademark of Eleven Labs, Inc. Every job board, tool

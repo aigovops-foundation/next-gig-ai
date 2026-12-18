@@ -58,7 +58,6 @@ community runs itself:
 | Use it in your browser | Open the [GitHub Pages copy](https://aigovops-foundation.github.io/next-gig-ai/) (data stays in this browser) |
 | Host it for your group | Fork this repo and turn on GitHub Pages, or put `index.html` on any static host |
 | Put it on your phone | Open the Pages copy, then Share > Add to Home Screen (iPhone) or menu > Install app (Android). It opens full screen and keeps data on the phone. It is a shortcut to the web page, so it needs a connection to open |
-| Build iOS or Android apps | Optional: see [`mobile/`](mobile/README.md), a Capacitor wrapper of the same file. Build and publish your own copy |
 | Run it offline | Open the site once and it keeps working offline, or download [`next-gig.html`](next-gig.html) (everything in one file) and open it. No install, no build |
 | Use it with Claude | Open the [app on claude.ai](https://claude.ai/artifact/CDGJ3qaNFpi51WZoGndX3w) and sign in with your Claude account (data is kept in your own Claude account) |
 | Change it | Edit `src/`, run `node scripts/build.mjs` and `node scripts/check-app.mjs`, commit both, open a PR (see [AGENTS.md](AGENTS.md)) |
@@ -81,11 +80,10 @@ project owner included, and `tests/privacy.mjs` checks this on every pull reques
 - `scripts/check-app.mjs` — CI check: page basics, inlined libraries match their pinned hashes,
   Subresource Integrity on any external script, no secrets, no claims the app can't keep
 - `manifest.webmanifest`, `icons/` — lets phones install the page as an app
-- `mobile/` — optional Capacitor wrapper for iOS and Android, built from `index.html` (not built or published by the Foundation)
-- `floot-app/` — **frozen on 2026-12-10, missing every feature since (gap list in its README)**: a template others can deploy for a hosted copy with sign-in, built with Floot and the source of the app's look. The Foundation does not run it; whoever deploys it holds that data
+- The frozen hosted template (`floot-app/`) and the never-built phone wrapper (`mobile/`) were removed in Dec 2026; both are kept on the branch [`archive/floot-app-and-mobile-2026-12`](https://github.com/aigovops-foundation/next-gig-ai/tree/archive/floot-app-and-mobile-2026-12)
 - `scripts/vendor-lock.json` — version, license and SHA-256 of each library and font inlined in the page
 - `scripts/check-advisories.mjs` — asks OSV about known vulnerabilities in those library versions (CI, weekly)
-- `tests/` — browser tests with synthetic fixtures (smoke, privacy, data file, safe text, guided interview, file safety); `scripts/check-mobile.mjs` checks the `mobile/` copy step
+- `tests/` — browser tests with synthetic fixtures (smoke, privacy, data file, safe text, guided interview, file safety)
 - `THIRD_PARTY_LICENSES.md` — licenses of PDF.js, mammoth.js and the Lucide icon shapes
 - `SUPPORT.md` — where to get help (it's self-serve)
 - `PRIVACY.md`, `SECURITY.md` — what the app does with your data, and how to report a problem

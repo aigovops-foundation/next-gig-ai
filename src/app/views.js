@@ -565,7 +565,7 @@ function foPlaybook() {
 }
 function foPlayCard() {
   if (DEMO) return '';
-  return `<section class="panel" role="region" aria-label="Run your whole search with Fo" style="margin-bottom:16px"><h3 style="margin:0">Run your whole search with Fo, with a pause after each step</h3><p class="small" style="margin:6px 0">For Wajo members. This makes one plan for your own Fo chat. Fo works through ${FO_STAGES.length} stages and stops after each one until you reply “go”. It always asks before passwords, terms, codes, payment, any submit and any message it would send.</p><ol class="small" style="padding-left:20px;margin:6px 0">${FO_STAGES.map((x) => `<li><b>${esc(x[0])}</b> <span class="tag">pause</span></li>`).join('')}</ol><label class="chk"><input type="checkbox" id="fo-daily" ${S.fo.daily ? 'checked' : ''}><span>Also ask Fo to check my inbox once a day from stage 5 on, read-only, until I tell Fo “stop the daily check”. Fo runs it in my own Wajo; Next Gig runs nothing on a timer.</span></label><div class="row"><button class="pri" data-a="foplay">Copy the end-to-end plan for Fo</button></div>${
+  return `<section class="panel" role="region" aria-label="Run your whole search with Fo" style="margin-bottom:16px"><h3 style="margin:0">Run your whole search with Fo, with a pause after each step</h3><p class="small" style="margin:6px 0">For Wajo members. This makes one plan for your own Fo chat. Fo works through ${FO_STAGES.length} stages and stops after each one until you reply “go”. It always asks before passwords, terms, codes, payment, any submit and any message it would send.</p><ol class="small" style="padding-left:20px;margin:6px 0">${FO_STAGES.map((x) => `<li><b>${esc(x[0])}</b> <span class="tag">pause</span></li>`).join('')}</ol><label class="chk"><input type="checkbox" id="fo-daily" ${S.fo.daily ? 'checked' : ''}><span>Also ask Fo to check my inbox once a day from stage 5 on, read-only, until I tell Fo “stop the daily check”. Fo runs it in my own Wajo; Next Gig runs nothing on a timer.</span></label><div class="row"><button class="pri" data-a="foplay">Copy the end-to-end plan for Fo</button><a class="btn mini ghost" href="#autogig">See every play, stage by stage</a></div>${
     window.claude && window.claude.use
       ? `<div class="row"><button data-a="fosend">Send the plan to my Fo</button><button data-a="fogo">Tell Fo “go”</button><button data-a="foget">Get Fo’s latest update</button><button data-a="focall">Talk it through with Fo</button></div><p class="note" style="margin:6px 0 0">These buttons go through your own Wajo connector in Claude, only when you press them. Send the plan sends the same text as Copy. Get Fo’s latest update reads your Fo chat for the last update line and opens it in <a href="#pipeline">Pipeline</a> for you to check. Talk it through gives you a one-time voice-call link to Fo.</p>`
       : wbc(
@@ -708,7 +708,7 @@ function fbText(kind, tool, what) {
   );
 }
 const FB_MAX = 7000,
-  FB_MAIL = 'security@aigovops-foundation.com',
+  FB_MAIL = 'bob.rapp@aigovops.community',
   FB_MAILMAX = 1800;
 function fbMail(v) {
   return (

@@ -30,6 +30,7 @@
       'tools',
       'scams',
       'data',
+      'autogig',
       'built',
     ];
   const VIEWS = [
@@ -53,6 +54,7 @@
     ['setup', 'Pick your tools'],
     ['data', 'Your data'],
     ['scams', 'Spot a job scam'],
+    ['autogig', 'Automate with Fo'],
     ['built', 'How I built this'],
   ];
   const pad = (n) => String(n).padStart(2, '0');
@@ -1559,6 +1561,20 @@
       case 'foplay':
         copy(foPlaybook());
         break;
+      case 'agcopy': {
+        const brief = AG_BRIEFS[+b.dataset.i];
+        if (brief) copy(brief);
+        else toast('That brief could not be found. Select the text and copy it.');
+        break;
+      }
+      case 'agjump': {
+        const h = $('#ag-' + +b.dataset.i + ' h3');
+        if (h) {
+          h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          h.focus({ preventScroll: true });
+        }
+        break;
+      }
       case 'fosend':
         foAct('send');
         break;
@@ -1821,6 +1837,7 @@
   /*{{module:guide}}*/
   /*{{module:built}}*/
   /*{{module:scams}}*/
+  /*{{module:autogig}}*/
   /*{{module:i18n}}*/
   document.addEventListener('change', (e) => {
     const t = e.target;

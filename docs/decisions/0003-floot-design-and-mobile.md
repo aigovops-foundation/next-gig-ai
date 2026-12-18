@@ -35,5 +35,8 @@ iOS and Android apps.
 - Update (2026-12-12, #56): `floot-app/` is frozen at its Dec 10 state. A typecheck is not possible
   in this repository because Floot's seeded UI kit, auth and database helpers are not included. Its
   README lists the features it lacks.
+- Update (2026-12-17, aigovops-foundation/aigovops#121): `floot-app/` and `mobile/` are removed
+  from `main`. Neither was built, tested or published, and phones are served by Add to Home Screen
+  and the offline `next-gig.html`. Both stay available on the branch `archive/floot-app-and-mobile-2026-12`.
 - Data in a phone wrapper lives in the app's web storage and is lost if the app is deleted, so
   the docs point people to the backup button.

@@ -235,7 +235,7 @@ const AG_STAGES = [
         'Drafts the counter, citing the posting’s own band and market sources.',
         'You approve the words and the numbers together. Nothing commits without your explicit yes.',
         'My target is [amount] and my walk-away is [amount]. Draft a counter email citing the posting’s listed band and sourced market ranges. Do not send it.',
-        'The agent looks things up; you commit. Keep it that way and you will never send something you did not mean.',
+        'Fo looks things up; you commit. Keep it that way and you will never send something you did not mean.',
       ],
     ],
   ],

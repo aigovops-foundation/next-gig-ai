@@ -37,6 +37,6 @@ iOS and Android apps.
   README lists the features it lacks.
 - Update (2026-12-17, aigovops-foundation/aigovops#121): `floot-app/` and `mobile/` are removed
   from `main`. Neither was built, tested or published, and phones are served by Add to Home Screen
-  and the offline `next-gig.html`. Both stay available at the tag `archive/floot-app-and-mobile-2026-12`.
+  and the offline `next-gig.html`. Both stay available on the branch `archive/floot-app-and-mobile-2026-12`.
 - Data in a phone wrapper lives in the app's web storage and is lost if the app is deleted, so
   the docs point people to the backup button.

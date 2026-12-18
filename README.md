@@ -80,7 +80,7 @@ project owner included, and `tests/privacy.mjs` checks this on every pull reques
 - `scripts/check-app.mjs` — CI check: page basics, inlined libraries match their pinned hashes,
   Subresource Integrity on any external script, no secrets, no claims the app can't keep
 - `manifest.webmanifest`, `icons/` — lets phones install the page as an app
-- The frozen hosted template (`floot-app/`) and the never-built phone wrapper (`mobile/`) were removed in Dec 2026; both are kept at the tag [`archive/floot-app-and-mobile-2026-12`](https://github.com/aigovops-foundation/next-gig-ai/tree/archive/floot-app-and-mobile-2026-12)
+- The frozen hosted template (`floot-app/`) and the never-built phone wrapper (`mobile/`) were removed in Dec 2026; both are kept on the branch [`archive/floot-app-and-mobile-2026-12`](https://github.com/aigovops-foundation/next-gig-ai/tree/archive/floot-app-and-mobile-2026-12)
 - `scripts/vendor-lock.json` — version, license and SHA-256 of each library and font inlined in the page
 - `scripts/check-advisories.mjs` — asks OSV about known vulnerabilities in those library versions (CI, weekly)
 - `tests/` — browser tests with synthetic fixtures (smoke, privacy, data file, safe text, guided interview, file safety)

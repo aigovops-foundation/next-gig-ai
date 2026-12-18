@@ -708,7 +708,7 @@ function fbText(kind, tool, what) {
   );
 }
 const FB_MAX = 7000,
-  FB_MAIL = 'security@aigovops-foundation.com',
+  FB_MAIL = 'bob.rapp@aigovops.community',
   FB_MAILMAX = 1800;
 function fbMail(v) {
   return (

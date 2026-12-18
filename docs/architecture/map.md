@@ -44,6 +44,7 @@ Source snapshot: `201ef41`. Line ranges refer to source, not the generated HTML.
 | [`src/app/datafile.js`](../../src/app/datafile.js) | Encrypted data file: envelope, KDF, open/create/save, keep/forget (ADR 0007, 0014). |
 | [`src/app/guide.js`](../../src/app/guide.js) | Guided interview (ADR 0013). |
 | [`src/app/built.js`](../../src/app/built.js) | How I built this page. |
+| [`src/app/scams.js`](../../src/app/scams.js) | Spot a job scam page (fixed text; copy-only messages). |
 | [`src/app/i18n.js`](../../src/app/i18n.js) | Spanish edition translator; the build inlines `src/content/es.json` (ADR 0018). |
 
 ### View routes and dispatch

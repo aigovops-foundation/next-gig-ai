@@ -61,7 +61,7 @@ const PLAN = [
       ['d2d', "Share the leads that don't fit you."],
       [
         'd2e',
-        'Screen every recruiter for scams: no payments, no ID or bank details before a verified offer (Pipeline has the checklist).',
+        'Screen every recruiter for scams: no payments, no ID or bank details before a verified offer (see Spot a job scam).',
       ],
     ],
   },

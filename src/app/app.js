@@ -28,6 +28,7 @@
       'skills',
       'pod',
       'tools',
+      'scams',
       'data',
       'autogig',
       'built',
@@ -52,6 +53,7 @@
     ['tools', 'Tools'],
     ['setup', 'Pick your tools'],
     ['data', 'Your data'],
+    ['scams', 'Spot a job scam'],
     ['autogig', 'Automate with Fo'],
     ['built', 'How I built this'],
   ];
@@ -1025,6 +1027,9 @@
           toast('Logged. Next touch in two weeks.');
         }
         break;
+      case 'copyscamask':
+        copy(SCAM_ASK[b.dataset.k === 'es' ? 'es' : 'en']);
+        break;
       case 'copytpl':
         copy($('#tplout').textContent);
         break;
@@ -1831,6 +1836,7 @@
   });
   /*{{module:guide}}*/
   /*{{module:built}}*/
+  /*{{module:scams}}*/
   /*{{module:autogig}}*/
   /*{{module:i18n}}*/
   document.addEventListener('change', (e) => {

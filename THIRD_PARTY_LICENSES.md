@@ -51,8 +51,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ## Lucide icons
 
 `index.html` draws a few icon shapes from [Lucide](https://github.com/lucide-icons/lucide) inline
-as SVG paths (phone tab bar and theme switch), and the optional `floot-app/` template depends on
-`lucide-react`. Lucide is under the ISC License; the icons Lucide derives from Feather are also
+as SVG paths (phone tab bar and theme switch). Lucide is under the ISC License; the icons Lucide derives from Feather are also
 under the MIT License. Upstream licence text, as published at
 https://github.com/lucide-icons/lucide/blob/main/LICENSE:
 
@@ -108,8 +107,7 @@ SOFTWARE.
 as served by Google Fonts) as base64 WOFF2 in `@font-face` rules, so opening the page fetches no
 fonts. Their SHA-256 hashes are pinned in the `fonts` section of
 [`scripts/vendor-lock.json`](scripts/vendor-lock.json) and CI checks them. The fonts are used
-unmodified. The optional `floot-app/` template imports Red Hat Display, Red Hat Text and JetBrains
-Mono from Google Fonts at run time under the same licence.
+unmodified.
 
 Upstream: https://github.com/RedHatOfficial/RedHatFont (OFL.txt):
 

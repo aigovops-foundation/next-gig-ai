@@ -5,8 +5,7 @@ files built from `src/` (ADR 0004, ADR 0017). Edit `src/`, run `node scripts/bui
 output (`index.html`, `next-gig.html`, `sw.js`, `vendor/`). Resolve conflicts in `src/` and regenerate rather than hand-merging generated files.
 
 Fast facts:
-- Checks (Node 20+): `node scripts/build.mjs --check` and `node scripts/check-app.mjs`. CI also runs `tests/smoke.mjs`, `tests/privacy.mjs` and `tests/datafile.mjs` (Playwright) and
-  `scripts/check-mobile.mjs`; see CONTRIBUTING.md.
+- Checks (Node 20+): `node scripts/build.mjs --check` and `node scripts/check-app.mjs`. CI also runs `tests/smoke.mjs`, `tests/privacy.mjs` and `tests/datafile.mjs` (Playwright); see CONTRIBUTING.md.
 - `src/app/app.js` is the core; sections are separate files in `src/app/` inlined at `/*{{module:…}}*/` markers.
   Format with Prettier before committing (command in CONTRIBUTING.md); CI checks it.
 - Read the house rules in [CONTRIBUTING.md](CONTRIBUTING.md) before changing the app.
@@ -26,7 +25,7 @@ holds the ticket (often `aigovops`, not this one), then post a Receipt and stop.
 - Start labels: `ready:lite` (copy, docs, one-file fix), `ready` (a change with a test),
   `ready:ultra` (build, CI, storage, privacy, connectors, unknown root cause; always Devin).
   Only a human adds them. Triage sets `worker:claude` or `worker:devin`.
-- Areas: `area:app`, `area:content`, `area:ci`, `area:docs`, `area:floot`, `area:mobile`.
+- Areas: `area:app`, `area:content`, `area:ci`, `area:docs`.
   `needs-adr` means no code until an ADR in `docs/decisions/` is accepted.
 - Cross-review: whoever writes a PR asks the other agent to review it. A bot's review is never a
   maintainer approval.

@@ -42,6 +42,34 @@ const pick = async (page, label) => { await page.locator('[data-a="gpick"]', { h
 const EVIL_PDF = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /OpenAction 2 0 R >>\nendobj\n2 0 obj\n<< /S /JavaScript /JS (app.alert(1)) >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n', 'latin1');
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+await test('Fo is named across onboarding and the walkthrough', async (page) => {
+  await page.goto(BASE + '#start');
+  const header = await page.locator('header').innerText();
+  header.includes('Fo does the legwork; you keep every decision.') ? ok('the header names Fo and keeps decisions with you') : bad('Fo header missing');
+  const start = page.locator('main');
+  const firstSteps = await start.locator('.frstep').allTextContents();
+  firstSteps.length === 3 && firstSteps.every((step) => step.includes('Fo')) && firstSteps.every((step) => !step.includes('Opened from its claude.ai link'))
+    ? ok('the three first steps name Fo and the old note is gone') : bad('first-visit copy does not name Fo throughout');
+  await start.getByRole('link', { name: 'Let Fo load my story' }).click();
+  await start.getByRole('heading', { name: 'Load your story', exact: true }).waitFor();
+  const foPrompt = await start.locator('#frmore').getByRole('link', { name: 'Let Fo load my story' }).getAttribute('href');
+  foPrompt.startsWith('https://wajo.ai/f/') && (await start.innerText()).includes('Or the manual way:')
+    ? ok('the story page leads to Fo and keeps manual options') : bad('story options missing');
+  await page.goto(BASE + '#guide');
+  (await start.getByRole('heading', { name: 'A call with Fo' }).count()) === 1 &&
+    (await start.getByRole('link', { name: 'Talk to Fo' }).count()) === 1 &&
+    (await start.innerText()).includes('On Wajo, the interview is a real phone call Fo places.')
+    ? ok('the guide offers the Fo call') : bad('Fo call copy missing');
+  await page.goto(BASE + '#journey');
+  const steps = await start.locator('.phase').all();
+  const foLines = await Promise.all(steps.map((step) => step.getByText('Fo:', { exact: true }).count()));
+  steps.length === 16 && foLines.every((n) => n === 1) && (await start.getByText('Connect Fo', { exact: true }).count()) === 1
+    ? ok('all 16 existing walkthrough steps carry a Fo note and the tools step is Connect Fo') : bad('walkthrough Fo notes or Connect Fo missing');
+  await page.goto(BASE + '#autogig');
+  (await start.getByText('Enforced, not promised: these rules describe how Fo already behaves.', { exact: true }).count()) === 1
+    ? ok('the rules say they are enforced') : bad('Fo rules intro missing');
+});
+
 await test('guided interview, end to end by typing', async (page) => {
   await page.goto(BASE + '#start');
   await page.click('#frmore summary');

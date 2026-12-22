@@ -130,6 +130,31 @@ await test('Automate with Fo (#autogig) walks all seven stages and copies a brie
     : bad(`#autogig check failed (stages=${hasStages}, gate=${hasGate}, briefs=${briefs}, footer=${footer}, copies=${copiesMatch}, focus=${focused})`);
 });
 
+await test('What does it pay? (#pay) lists pay sources, says what each counts, and is all Spanish in Spanish', async (page) => {
+  await page.goto(BASE + '#pay');
+  await page.waitForSelector('main h2');
+  const t = await mainText(page);
+  const cards = await page.locator('main article').count();
+  const labels = await page.locator('main article dt').count();
+  const hasNew = /Levels\.fyi 2026 pay report/.test(t) && /lean toward large tech companies/.test(t);
+  const inMore = await page.evaluate(() => !!document.querySelector('#more a[href="#pay"]'));
+  const badLinks = await page.$$eval('main a[target="_blank"]', (as) => as.filter((a) => !a.href.startsWith('https://') || a.rel !== 'noopener').length);
+  // Every line on this page is fixed text, so in Spanish none of the English lines may be left.
+  const lines = () => page.$$eval('main', ([m]) => {
+    const w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT), out = [];
+    while (w.nextNode()) { const x = w.currentNode.data.trim(); if (x) out.push(x); }
+    return out;
+  });
+  const en = new Set(await lines());
+  await page.evaluate(() => localStorage.setItem('aigovops-nextgig-lang', 'es'));
+  await page.reload();
+  await page.waitForFunction(() => /Cuánto pagan/.test(document.querySelector('main h2')?.textContent || ''));
+  const left = (await lines()).filter((x) => en.has(x) && !['Australia', 'India'].includes(x));
+  cards === 15 && labels === cards * 4 && hasNew && inMore && !badLinks && !left.length
+    ? ok(`#pay lists ${cards} pay sources with what each counts, and all of it has Spanish`)
+    : bad(`#pay check failed (cards=${cards}, labels=${labels}, new=${hasNew}, more=${inMore}, badLinks=${badLinks}, English left: ${left.join(' | ') || 'none'})`);
+});
+
 await test('guided sign-up leads with audited account fields and keeps onboarding', async (page) => {
   await page.goto(BASE + '#tools');
   const expected = [

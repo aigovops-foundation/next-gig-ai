@@ -402,7 +402,7 @@ const TOOLS = [
     u: 'https://www.levels.fyi',
     p: 'Free',
     st: ['Offer'],
-    d: 'Crowd-sourced pay by company, level and location.',
+    d: 'Crowd-sourced pay by company, level and location. It leans toward big tech, so check an official source too: More, What does it pay?',
   },
 ];
 const SU = ['Not yet', 'Signed up', 'Using'];

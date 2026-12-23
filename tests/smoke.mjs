@@ -146,13 +146,19 @@ await test('What does it pay? (#pay) lists pay sources, says what each counts, a
     return out;
   });
   const en = new Set(await lines());
+  // A new member must land where the minimum can be typed, with nothing picked or saved first.
+  await page.click('main a:has-text("Save your minimum in Tools")');
+  await page.waitForSelector('main details [data-kit="salary"]', { state: 'attached' });
+  await page.click('main summary:has-text("Sign-up answers")');
+  const canSave = page.url().endsWith('#tools') && (await page.isEditable('main [data-kit="salary"]')) && (await page.isVisible('main [data-kit="salary"]'));
+  await page.goto(BASE + '#pay');
   await page.evaluate(() => localStorage.setItem('aigovops-nextgig-lang', 'es'));
   await page.reload();
   await page.waitForFunction(() => /Cuánto pagan/.test(document.querySelector('main h2')?.textContent || ''));
   const left = (await lines()).filter((x) => en.has(x) && !['Australia', 'India'].includes(x));
-  cards === 15 && labels === cards * 4 && hasNew && inMore && !badLinks && !left.length
+  cards === 15 && labels === cards * 4 && hasNew && inMore && canSave && !badLinks && !left.length
     ? ok(`#pay lists ${cards} pay sources with what each counts, and all of it has Spanish`)
-    : bad(`#pay check failed (cards=${cards}, labels=${labels}, new=${hasNew}, more=${inMore}, badLinks=${badLinks}, English left: ${left.join(' | ') || 'none'})`);
+    : bad(`#pay check failed (cards=${cards}, labels=${labels}, new=${hasNew}, more=${inMore}, minimum=${canSave}, badLinks=${badLinks}, English left: ${left.join(' | ') || 'none'})`);
 });
 
 await test('guided sign-up leads with audited account fields and keeps onboarding', async (page) => {

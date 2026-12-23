@@ -199,5 +199,5 @@ V.pay =
 <h3>Your country isn’t listed, or you want to compare countries</h3>${payCards(PAY_WORLD)}
 <h3>Comparing pay between countries</h3><section class="panel" style="margin-bottom:16px">${payList(PAY_ABROAD)}</section>
 <h3>Your right to see a pay range</h3><section class="panel" style="margin-bottom:16px">${payList(PAY_RIGHTS)}</section>
-<h3>Turn it into your number</h3><section class="panel" style="margin-bottom:16px">${payList(PAY_STEPS, 'ol')}<div class="row"><a class="btn mini" href="#setup">Save your minimum in Pick your tools</a></div></section>
+<h3>Turn it into your number</h3><section class="panel" style="margin-bottom:16px">${payList(PAY_STEPS, 'ol')}<div class="row"><a class="btn mini" href="#tools">Save your minimum in Tools, under Sign-up answers</a></div></section>
 <section class="panel"><h3 style="margin-top:0">More sources</h3><ul style="margin:0;padding-left:20px">${PAY_SOURCES.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul><p class="small">${esc(`Checked ${PAY_CHECKED}. Each source updates on its own schedule, so look for its newest figures.`)}</p><p class="small">Next Gig isn’t connected to any of these sources and earns nothing from these links. General guidance, not legal or financial advice.</p></section>`;

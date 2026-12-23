@@ -29,6 +29,7 @@
       'pod',
       'tools',
       'scams',
+      'pay',
       'data',
       'autogig',
       'built',
@@ -54,6 +55,7 @@
     ['setup', 'Pick your tools'],
     ['data', 'Your data'],
     ['scams', 'Spot a job scam'],
+    ['pay', 'What does it pay?'],
     ['autogig', 'Automate with Fo'],
     ['built', 'How I built this'],
   ];
@@ -1837,6 +1839,7 @@
   /*{{module:guide}}*/
   /*{{module:built}}*/
   /*{{module:scams}}*/
+  /*{{module:pay}}*/
   /*{{module:autogig}}*/
   /*{{module:i18n}}*/
   document.addEventListener('change', (e) => {

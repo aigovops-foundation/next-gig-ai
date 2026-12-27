@@ -59,7 +59,7 @@ community runs itself:
 | Host it for your group | Fork this repo and turn on GitHub Pages, or put `index.html` on any static host |
 | Put it on your phone | Open the Pages copy, then Share > Add to Home Screen (iPhone) or menu > Install app (Android). It opens full screen and keeps data on the phone. It is a shortcut to the web page, so it needs a connection to open |
 | Run it offline | Open the site once and it keeps working offline, or download [`next-gig.html`](next-gig.html) (everything in one file) and open it. No install, no build |
-| Use it with Claude | Open the [app on claude.ai](https://claude.ai/artifact/CDGJ3qaNFpi51WZoGndX3w) and sign in with your Claude account (data is kept in your own Claude account) |
+| Use it with Claude | Open the [app on claude.ai](https://claude.ai/artifact/PzsngAF1gBUDjMAAe1yE81) and sign in with your Claude account (data is kept in your own Claude account) |
 | Change it | Edit `src/`, run `node scripts/build.mjs` and `node scripts/check-app.mjs`, commit both, open a PR (see [AGENTS.md](AGENTS.md)) |
 
 ## Your data

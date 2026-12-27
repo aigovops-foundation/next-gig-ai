@@ -92,7 +92,7 @@ await test('How I built this (#built) shows the story alongside the five-day bui
     && /The press paragraph, ready to lift/.test(t)
     && /The invitation/.test(t);
   const hasExisting = /Five days, in order/.test(t) && /Cory Christmas/.test(t);
-  const hasDisclaimer = /claude\.ai\/artifact\/CDGJ3qaNFpi51WZoGndX3w/.test(footer)
+  const hasDisclaimer = /claude\.ai\/artifact\/PzsngAF1gBUDjMAAe1yE81/.test(footer)
     && /no outcome is guaranteed/i.test(footer);
   await page.locator('main button[data-a="fb"]', { hasText: 'tell the foundation' }).click();
   await page.waitForSelector('#dlg[open]');
@@ -465,6 +465,62 @@ await test('phone tap targets and alerts (#67)', async (page) => {
   }
   await page.evaluate(() => toast('Saved.'));
   (await page.evaluate(() => document.getElementById('toast').getAttribute('role'))) === 'status' ? ok('an ordinary message stays polite') : bad('ordinary toast became an alert');
+});
+
+await test('drafts only state what the member entered', async (page) => {
+  await page.goto(BASE + '#profile');
+  await page.waitForSelector('#gen .out');
+  const read = () => page.evaluate(() => [...document.querySelectorAll('#gen .out')].map((e) => e.textContent).join('\n'));
+  const empty = await read();
+  await page.evaluate(() => localStorage.setItem('aigovops-nextgig-v1', JSON.stringify({ v: 1, jobs: [], profile: { former: 'Auditor', target: 'AI governance', years: '9', certs: 'IAPP AIGP (in progress), CRCM', wins: '- Cut review time by 57%' } })));
+  await page.reload();
+  await page.waitForSelector('#gen .out');
+  const full = await read();
+  const invented = /company-wide|along with many others|and earn |many years|experienced leader|I help teams/;
+  !invented.test(empty + full) && /\[Say why in one true line/.test(empty) && /I am an auditor moving into AI governance work, with 9 years/.test(full) && /I hold CRCM/.test(full) && !/hold IAPP/.test(full) && /• Cut review/.test(full)
+    ? ok('profile drafts use only entered facts and mark the gaps') : bad('profile drafts state something the member did not enter: ' + full);
+});
+
+await test('a resume read without Claude keeps the main facts', async (page) => {
+  await page.goto(BASE);
+  const h = await page.evaluate(() => heur(`Sam Testperson\nAustin, TX | sam@example.com\nSUMMARY\nCompliance manager with 9 years in financial services, moving on.\nEXPERIENCE\nCompliance Manager, Samplebank, Austin, TX\nMarch 2021 - October 2026\n- Led a team of 6\n- Cut review time from 21 days to 9 days\nRisk Analyst, Placeholder Union\nJune 2017 - February 2021\nSKILLS\nVendor risk, SQL\nCERTIFICATIONS\nCRCM, 2020`));
+  h.former === 'Compliance Manager' && h.years === '9' && h.domain === 'financial services' && h.wins.length === 2 && h.certs === 'CRCM, 2020' && h.skills.join() === 'Vendor risk,SQL' && h.history.length === 2 && h.history[1].company === 'Placeholder Union'
+    ? ok('title, years, results, skills and history are read on the device') : bad('resume facts missed: ' + JSON.stringify(h));
+  const none = await page.evaluate(() => heur('Sam Testperson\nsam@example.com\nI like gardens.'));
+  !none.former && !none.years && !none.wins.length && !none.history.length ? ok('facts that are not in the file stay empty') : bad('facts were guessed: ' + JSON.stringify(none));
+});
+
+await test('moving to Applied tells the truth about the follow-up date', async (page) => {
+  await page.goto(BASE);
+  const day = (n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, '0')).join('-'); }, n);
+  const job = (id, next, nextNote) => ({ id, company: id, role: 'Lead', stage: 'Saved', next, nextNote });
+  const jobs = [job('none', '', ''), job('apply', await day(0), 'Apply'), job('call', await day(0), 'Call Sam'), job('later', await day(9), 'Apply')];
+  await page.evaluate((jobs) => localStorage.setItem('aigovops-nextgig-v1', JSON.stringify({ v: 1, jobs })), jobs);
+  await page.goto(BASE + '#pipeline');
+  await page.reload();
+  const got = {};
+  for (const j of jobs) {
+    await page.locator(`[data-a="move"][data-id="${j.id}"][data-d="1"]`).click();
+    got[j.id] = [await page.textContent('#toast'), await page.evaluate((id) => JSON.parse(localStorage.getItem('aigovops-nextgig-v1')).jobs.find((x) => x.id === id).next, j.id)];
+  }
+  const five = await day(5);
+  ['none', 'apply'].every((k) => got[k][1] === five && /5 days from now/.test(got[k][0])) && ['call', 'later'].every((k) => got[k][1] === jobs.find((j) => j.id === k).next && /is kept/.test(got[k][0]))
+    ? ok('the message matches the saved follow-up date') : bad('follow-up message and date differ: ' + JSON.stringify(got));
+});
+
+await test('answers can be added to the answer bank without Claude', async (page) => {
+  await page.goto(BASE + '#interview');
+  await page.fill('#bk-ai', 'Here you go:\n```json\n{"questions":[{"q":"Why us?","category":"Company","answer":"Because <b>x</b>.","sources":["CV"],"gaps":""}]}\n```');
+  await page.click('[data-a="bankpaste"]');
+  await page.click('[data-a="keepiv"]');
+  await page.fill('#bk-ai', '**Q1: Tell me about you**\nA: I test things.\nQ2: Why now?\nA: It is time.');
+  await page.click('[data-a="bankpaste"]');
+  const cards = await page.locator('[data-a="keepiv"]').count();
+  await page.fill('#bk-q', 'My own question');
+  await page.fill('#bk-a', 'My own answer');
+  await page.click('[data-a="bankadd"]');
+  const t = await mainText(page);
+  cards === 2 && /Answer bank \(2\)/.test(t) && /Because <b>x<\/b>\./.test(t) ? ok('a pasted reply and a typed answer both reach the answer bank') : bad(`answer bank: ${cards} cards`);
 });
 
 await test('Delete all my data', async (page) => {

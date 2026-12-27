@@ -79,6 +79,8 @@ const DEMO_BLOCK = {
   applyparse: 1,
   voice: 1,
   export: 1,
+  bankadd: 1,
+  bankpaste: 1,
   copyjson: 1,
   copycsv: 1,
   importtxt: 1,

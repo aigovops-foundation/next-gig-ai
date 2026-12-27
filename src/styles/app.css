@@ -756,7 +756,7 @@ dialog h2 {
   .morerow {
     display: none !important;
   }
-  .brand p {
+  .brand p:not(.why) {
     display: none;
   }
   .top {

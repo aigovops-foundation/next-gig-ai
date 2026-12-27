@@ -105,6 +105,74 @@ let PARSE = null,
 function parseNext() {
   PARSE = PQ.shift() || null;
 }
+// Finds a resume's sections by their headings, then reads jobs, results and skills from them.
+// It reports only words that are in the file; what it can't find stays empty for the person to fill in.
+const HEADS = [
+  [
+    'exp',
+    /^(work |professional |relevant |career )?(experience|history|employment)( history)?$|^employment history$/i,
+  ],
+  ['skills', /^((core|key|technical|top|professional) )?(skills|competencies|strengths)( (&|and) \w+)?$/i],
+  ['certs', /^(licen[sc]es? (&|and) )?certifications?( (&|and) \w+)?$/i],
+  ['wins', /^((key|selected) )?(achievements|accomplishments|results)$/i],
+  [
+    '',
+    /^(education|summary|profile|about( me)?|objective|professional summary|projects|volunteer(ing| experience)?|publications|languages|interests|awards|honors(-awards)?|references|contact)$/i,
+  ],
+];
+const TITLE_RE =
+  /\b(manager|engineer|analyst|director|lead|leader|head|officer|developer|designer|architect|consultant|specialist|coordinator|administrator|assistant|associate|scientist|researcher|teacher|nurse|technician|representative|supervisor|president|vp|chief|c[efiost]o|counsel|attorney|accountant|auditor|writer|editor|recruiter|strategist|advisor|adviser|partner|founder|owner|producer|planner|buyer|clerk|operator|driver|intern|instructor|professor|programmer|agent|controller)\b/i;
+const MONTH_RE = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?\\s+|\\d{1,2}/';
+const SPAN_RE = new RegExp(
+  `(?:${MONTH_RE})?((?:19|20)\\d{2})\\s*(?:-|–|—|to)\\s*(?:(?:${MONTH_RE})?((?:19|20)\\d{2})|present|current|now)`,
+  'i',
+);
+function resumeSections(lines) {
+  const out = { exp: [], skills: [], certs: [], wins: [] };
+  let at = '';
+  for (const l of lines) {
+    const m = l.match(/^([A-Za-z &-]{3,40}?)\s*(?::\s*(.*))?$/),
+      hit = m && HEADS.find(([, re]) => re.test(m[1].trim()));
+    if (hit) {
+      at = hit[0];
+      if (at && m[2]) out[at].push(m[2]);
+    } else if (at) out[at].push(l);
+  }
+  return out;
+}
+const BULLET = /^\s*[-•*–▪●◦]\s*/;
+function resumeJobs(exp) {
+  const jobs = [];
+  exp.forEach((l, i) => {
+    const m = !BULLET.test(l) && l.match(SPAN_RE);
+    if (!m) return;
+    const near = [l.replace(SPAN_RE, ' ').replace(/\(\s*[^)]*\)/g, ' ')];
+    for (let k = i - 1; k >= 0 && k >= i - 2; k--) {
+      if (BULLET.test(exp[k]) || SPAN_RE.test(exp[k]) || /[.;]$/.test(exp[k]) || exp[k].length > 110) break;
+      near.unshift(exp[k]);
+    }
+    const parts = near
+      .flatMap((x) => x.split(/\s*[|·•,\t]\s*|\s+[-–—]\s+|\s+at\s+/))
+      .map((x) => x.trim())
+      .filter((x) => /[A-Za-z]{2}/.test(x));
+    const title = parts.find((x) => x.length < 70 && TITLE_RE.test(x)) || '',
+      company = parts.find((x) => x !== title && !/^[A-Z]{2}$/.test(x)) || '';
+    if (title) jobs.push({ title, company, years: m[0], from: +m[1], to: m[2] ? +m[2] : 0 });
+  });
+  return jobs;
+}
+const splitList = (ls) =>
+  ls
+    .flatMap((x) =>
+      x
+        .replace(BULLET, '')
+        .replace(/^[A-Z][A-Za-z &/]{2,30}:\s*/, '')
+        .split(/\s*[,;|·•]\s*/),
+    )
+    .map((x) => x.replace(/\.$/, '').trim())
+    .filter((x) => x.length > 1 && x.length < 60);
+const AI_RE =
+  /\b(AI|ML|LLMs?|GPT|RAG|NLP|machine learning|deep learning|data science|python|pytorch|tensorflow|sql|tableau|power bi|prompt|model (risk|evaluation|governance)|generative|statistics|NIST AI RMF|ISO 42001)\b/i;
 function heur(t) {
   const em = (t.match(/[\w.+-]+@[\w-]+\.[\w.]+/) || [''])[0],
     li = (t.match(/linkedin\.com\/in\/[\w-]+/i) || [''])[0],
@@ -130,6 +198,21 @@ function heur(t) {
     lk = (t.match(/https?:\/\/(?!(?:www\.)?linkedin\.com)[^\s)<>"]+|(?:www\.)?github\.com\/[\w-]+/i) || [
       '',
     ])[0];
+  const sec = resumeSections(lines),
+    jobs = resumeJobs(sec.exp),
+    said = (t.match(/\b(\d{1,2})\+?\s+years\b(?! ago)/i) || [])[1] || '',
+    first = Math.min(...jobs.map((j) => j.from)),
+    last = Math.max(...jobs.map((j) => j.to || +today().slice(0, 4))),
+    years = said || (jobs.length && last > first ? String(last - first) : ''),
+    field = (t.match(
+      /\b\d{1,2}\+?\s+years(?: of experience)? in ([a-z][A-Za-z &-]{2,40}?)(?=[,.;\n]| (?:and|with|moving|now)\b)/,
+    ) || ['', ''])[1],
+    skills = [...new Set(splitList(sec.skills))],
+    isWin = (x) => /\d/.test(x.replace(/\b(19|20)\d{2}\b/g, '')) && !SPAN_RE.test(x) && !/@/.test(x),
+    marked = sec.wins.concat(sec.exp.filter((x) => BULLET.test(x))).filter(isWin),
+    strong = lines.filter(
+      (x) => isWin(x) && /\d+%|\$\d|\d+x\b|\d{2,} (people|engineers|customers|users)/i.test(x),
+    );
   return {
     phone: ph.trim(),
     city,
@@ -138,21 +221,19 @@ function heur(t) {
     fullName: full,
     email: em,
     linkedin: li ? 'https://www.' + li : '',
-    former: '',
-    years: '',
-    domain: '',
-    wins: lines
-      .filter((x) => /\d+%|\$\d|\d+x\b|\d{2,} (people|engineers|customers|users)/i.test(x))
-      .slice(0, 3),
-    ai: '',
-    certs: lines
-      .filter((x) => /certif|AIGP|CIPP|CIPM|PMP|CISSP|AWS Certified|Azure/i.test(x))
+    former: jobs.length ? jobs[0].title : '',
+    years,
+    domain: field.trim(),
+    wins: [...new Set(strong.concat(marked).map((x) => x.replace(BULLET, '')))].slice(0, 3),
+    ai: skills.filter((x) => AI_RE.test(x)).join(', '),
+    certs: (sec.certs.length ? sec.certs.map((x) => x.replace(BULLET, '')) : lines)
+      .filter((x) => sec.certs.length || /certif|AIGP|CIPP|CIPM|PMP|CISSP|AWS Certified|Azure/i.test(x))
       .slice(0, 4)
       .map((x) => x.replace(/^certifications?\s*:\s*/i, ''))
       .join(', '),
-    skills: [],
+    skills: skills.slice(0, 8),
     targets: [],
-    history: [],
+    history: jobs.map(({ title, company, years }) => ({ title, company, years })),
   };
 }
 async function smartParse(text, from) {
@@ -257,13 +338,20 @@ const PMAP = [
   ['ai', 'AI skills'],
   ['certs', 'Certifications'],
 ];
+// Says plainly which main facts were not found, so a thin read is not mistaken for a full one.
+function missHtml(val) {
+  const miss = PMAP.filter(([k]) => ['former', 'years', 'wins'].includes(k) && !val(k) && !S.profile[k]);
+  return miss.length
+    ? `<p class="small" role="status"><b>Not found in this file:</b> ${miss.map(([, l]) => `<span>${esc(l)}</span>`).join(', ')}. <span>Add them in Me after you apply this.</span></p>`
+    : '';
+}
 function reviewHtml() {
   if (!PARSE) return '';
   const r = PARSE.r,
     p = S.profile;
   const val = (k) =>
     k === 'wins' ? (Array.isArray(r.wins) ? r.wins.join('\n') : String(r.wins || '')) : String(r[k] || '');
-  return `<section class="panel" id="review" style="border-color:var(--acc);margin-bottom:16px"><h3>Here is what I found in ${esc(PARSE.from)}</h3><p class="small" style="margin-top:0">Untick anything wrong, edit freely, then apply. Nothing changes until you do.</p>${PQ.length ? `<p class="small" role="status"><b>${PQ.length > 1 ? 'More files are waiting after this one.' : 'One more file is waiting after this one.'}</b></p>` : ''}
+  return `<section class="panel" id="review" style="border-color:var(--acc);margin-bottom:16px"><h3>Here is what I found in ${esc(PARSE.from)}</h3><p class="small" style="margin-top:0">Untick anything wrong, edit freely, then apply. Nothing changes until you do.</p>${missHtml(val)}${PQ.length ? `<p class="small" role="status"><b>${PQ.length > 1 ? 'More files are waiting after this one.' : 'One more file is waiting after this one.'}</b></p>` : ''}
 ${
   PMAP.filter(([k]) => val(k))
     .map(

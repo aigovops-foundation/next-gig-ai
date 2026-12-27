@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- **Drafts say only what you entered.** The Me page no longer writes a layoff story, a certification date or a claim you did not give it. Missing facts show as [bracketed] prompts, and a certification in progress is never presented as held.
+- **Resumes read better without Claude**: job title, years, field, results, skills, certifications and work history are found on the device, and the review says which main facts were not found.
+- **Follow-up message matches the date**: moving a role to Applied keeps a follow-up date you set and says so; a due "Apply" reminder becomes a follow-up in 5 days.
+- **Answer bank works without Claude**: paste your AI assistant's reply, or type a question and answer.
+- A line at the top, on phones too, says what the app is for.
+- New official claude.ai link. The earlier one was deleted, and data saved there does not carry over; a data file or backup does.
 - New **What does it pay?** page (More, `#pay`): the Levels.fyi 2026 pay report as a new item, official pay sources for nine countries, six more for the rest of the world, and for each one what it counts, how fresh it is, how it is gathered and what to watch out for. It also covers comparing pay between countries, where employers must show a pay range, and turning it into your own number. Links and fixed text only; nothing is sent. Spanish included.
 - New **Spot a job scam** page (More, `#scams`): the red flags, the job scams going around now (from FTC and FBI IC3 alerts), four made-up sample scam messages with their red flags marked, an **Ask before you answer** message in English and Spanish that asks a recruiter for the company, role, pay, location and their own identity before you share anything, polite checks that trip up automated scam chats, and what to do if you were scammed. It replaces the short scam checklist on Pipeline, which now links to it. Spanish included.
 - The frozen hosted template (`floot-app/`, frozen Dec 10) and the never-built phone wrapper (`mobile/`, with `scripts/check-mobile.mjs` and its CI job) are removed from `main`. Phones use Add to Home Screen or the offline `next-gig.html`. Both folders stay available on the branch `archive/floot-app-and-mobile-2026-12` (aigovops-foundation/aigovops#121).

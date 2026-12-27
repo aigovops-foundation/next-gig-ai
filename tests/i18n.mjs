@@ -129,7 +129,7 @@ await test('How I built this (#built) story translates to Spanish', async (page)
   const article = await page.textContent('main article');
   const hasTitle = /Nunca busques en soledad: cómo se construyó Next Gig/.test(article);
   const hasBody = /Tres agentes de IA construyeron este kit/.test(article);
-  const hasInline = /artefacto de Claude/.test(article) && /cuéntaselo a la fundación/.test(article);
+  const hasInline = /el sitio de la fundación/.test(article) && /cuéntaselo a la fundación/.test(article);
   const noEnglish = !/Never search alone: how Next Gig got built/.test(article) && !/The press paragraph, ready to lift/.test(article);
   hasTitle && hasBody && hasInline && noEnglish
     ? ok('#built story title, body, and inline links translate to Spanish')

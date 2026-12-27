@@ -6,7 +6,7 @@
       : 'https://wajo.ai',
     WAJO_NOTE =
       'Disclosure: this is Bob Rapp’s referral link. US only. You get $10 credit after verifying a US phone or card, and Bob gets $10 when you make a first purchase of $15 or more. Invites are limited. Offer ends Jan 1, 2027.',
-    APP_URL = 'https://claude.ai/artifact/PzsngAF1gBUDjMAAe1yE81';
+    APP_URL = 'https://www.aigovops-foundation.com/next-gig.html';
   const KEY = 'aigovops-nextgig-v1',
     LIBKEY = 'aigovops-nextgig-lib-v1';
   const STAGES = ['Saved', 'Applied', 'Screen', 'Interview', 'Offer', 'Closed'];
@@ -703,7 +703,7 @@
   function wbc(t) {
     return window.claude && window.claude.use
       ? ''
-      : `<p class="small wbc" style="margin:6px 0"><span class="tag">Works best in Claude</span> ${t}</p>`;
+      : `<p class="small wbc" style="margin:6px 0"><span class="tag">Works best in Claude</span> ${t} <span>The version that runs inside Claude isn’t open to the public yet.</span></p>`;
   }
   const caps = {};
   function cap(n) {

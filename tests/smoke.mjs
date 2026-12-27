@@ -476,6 +476,17 @@ await test('drafts only state what the member entered', async (page) => {
   await page.reload();
   await page.waitForSelector('#gen .out');
   const full = await read();
+  const held = await page.evaluate(() => {
+    const out = {};
+    for (const c of ['PMP, in progress', 'PMP, currently studying', 'CIPP (expected 2027)', 'CRCM, AIGP in progress', 'PMP, in progress, CRCM']) {
+      const i = document.querySelector('#pf-certs');
+      i.value = c;
+      i.dispatchEvent(new Event('input', { bubbles: true }));
+      out[c] = (document.querySelector('#gen').textContent.match(/I hold ([^,]+)/) || [, ''])[1];
+    }
+    return Object.values(out).join('|');
+  });
+  held === '|||CRCM|CRCM' ? ok('a pending certification is never claimed as held') : bad('pending certification claimed: ' + held);
   const invented = /company-wide|along with many others|and earn |many years|experienced leader|I help teams/;
   !invented.test(empty + full) && /\[Say why in one true line/.test(empty) && /I am an auditor moving into AI governance work, with 9 years/.test(full) && /I hold CRCM/.test(full) && !/hold IAPP/.test(full) && /• Cut review/.test(full)
     ? ok('profile drafts use only entered facts and mark the gaps') : bad('profile drafts state something the member did not enter: ' + full);
@@ -494,7 +505,7 @@ await test('moving to Applied tells the truth about the follow-up date', async (
   await page.goto(BASE);
   const day = (n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, '0')).join('-'); }, n);
   const job = (id, next, nextNote) => ({ id, company: id, role: 'Lead', stage: 'Saved', next, nextNote });
-  const jobs = [job('none', '', ''), job('apply', await day(0), 'Apply'), job('call', await day(0), 'Call Sam'), job('later', await day(9), 'Apply')];
+  const jobs = [job('none', '', ''), job('apply', await day(0), 'Apply'), job('call', await day(0), 'Call Sam'), job('blank', await day(0), ''), job('later', await day(9), 'Apply')];
   await page.evaluate((jobs) => localStorage.setItem('aigovops-nextgig-v1', JSON.stringify({ v: 1, jobs })), jobs);
   await page.goto(BASE + '#pipeline');
   await page.reload();
@@ -504,7 +515,7 @@ await test('moving to Applied tells the truth about the follow-up date', async (
     got[j.id] = [await page.textContent('#toast'), await page.evaluate((id) => JSON.parse(localStorage.getItem('aigovops-nextgig-v1')).jobs.find((x) => x.id === id).next, j.id)];
   }
   const five = await day(5);
-  ['none', 'apply'].every((k) => got[k][1] === five && /5 days from now/.test(got[k][0])) && ['call', 'later'].every((k) => got[k][1] === jobs.find((j) => j.id === k).next && /is kept/.test(got[k][0]))
+  ['none', 'apply'].every((k) => got[k][1] === five && /5 days from now/.test(got[k][0])) && ['call', 'blank', 'later'].every((k) => got[k][1] === jobs.find((j) => j.id === k).next && /is kept/.test(got[k][0]))
     ? ok('the message matches the saved follow-up date') : bad('follow-up message and date differ: ' + JSON.stringify(got));
 });
 
@@ -520,6 +531,10 @@ await test('answers can be added to the answer bank without Claude', async (page
   await page.fill('#bk-a', 'My own answer');
   await page.click('[data-a="bankadd"]');
   const t = await mainText(page);
+  const big = (n) => JSON.stringify({ questions: Array.from({ length: 20 }, (_, i) => ({ q: `Set ${n} question ${i}`, answer: 'x' })) });
+  for (const n of [1, 2, 3]) { await page.locator('#bk-ai').fill(big(n)); await page.click('[data-a="bankpaste"]'); }
+  const kept = await page.locator('[data-a="keepiv"]').count();
+  kept === 62 ? ok('pasting more replies never drops earlier drafts') : bad(`drafts were dropped: ${kept} of 62 left`);
   cards === 2 && /Answer bank \(2\)/.test(t) && /Because <b>x<\/b>\./.test(t) ? ok('a pasted reply and a typed answer both reach the answer bank') : bad(`answer bank: ${cards} cards`);
 });
 

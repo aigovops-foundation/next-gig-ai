@@ -180,6 +180,9 @@ const PF = [
 // Lower-cases ordinary words only, so "AI governance" and "VP of Risk" keep their capitals.
 const lowTitle = (x) => String(x).replace(/\b[A-Z][a-z]+\b/g, (w) => w.toLowerCase());
 const anA = (x) => (/^(?!uni|use|eu)[aeiou]/i.test(x) ? 'an ' : 'a ') + x;
+const CERT_PENDING =
+    /\b(in[- ]progress|planned|planning|expected|studying|candidate|pending|pursuing|enrolled|working (on|toward)|scheduled|not yet|expired|lapsed)\b/i,
+  CERT_STATUS = new RegExp('^\\W*(currently |exam |now )?' + CERT_PENDING.source, 'i');
 // Every fact in these drafts comes from the profile. Anything missing is a [bracketed] prompt to fill
 // in, never a made-up claim (why the job ended, when a certification was earned, what they do).
 function gen() {
@@ -192,11 +195,9 @@ function gen() {
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean),
-    // Only a certification already earned can be claimed.
-    cert = (
-      (p.certs || '').split(',').find((c) => !/in progress|planned|expected|studying|candidate/i.test(c)) ||
-      ''
-    ).trim();
+    // Only a certification already earned can be claimed. "PMP, in progress" is one entry with a comma.
+    cs = (p.certs || '').split(',').map((c) => c.trim()),
+    cert = cs.find((c, i) => c && !CERT_PENDING.test(c) && !CERT_STATUS.test(cs[i + 1] || '')) || '';
   const T = p.target || '[your target role]',
     F = p.former || '[your most recent title]',
     t = lowTitle(T),
@@ -944,7 +945,7 @@ ${tailorHtml()}<section class="panel" style="margin-top:16px"><div class="row sp
 };
 function bankAddHtml() {
   return `<details id="bankadd" style="margin-top:12px" ${window.claude && window.claude.use ? '' : 'open'}><summary style="cursor:pointer;margin-bottom:8px"><b>Add answers yourself</b></summary>
-<label>Paste the reply from your AI assistant<textarea id="bk-ai" style="min-height:100px"></textarea></label><p class="small" style="margin-top:0">Each question appears above for you to edit before you keep it. This is read on this device only.</p><button class="mini pri" data-a="bankpaste">Read the reply</button>
+<label>Paste the reply from your AI assistant<textarea id="bk-ai" style="min-height:100px"></textarea></label><p class="small" style="margin-top:0">Each question appears above for you to edit, and is saved with the rest of your data. Nothing is sent to an AI.</p><button class="mini pri" data-a="bankpaste">Read the reply</button>
 <div style="margin-top:16px"><label>Or type a question<input id="bk-q" maxlength="500"></label><label>Your answer<textarea id="bk-a"></textarea></label><button class="mini pri" data-a="bankadd">Add to answer bank</button></div></details>`;
 }
 const cleanQs = (qs) =>

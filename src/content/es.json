@@ -1344,7 +1344,7 @@
   "The built-in agent is not available here (for example in the downloaded file). Copy the prompt into the AI assistant you use, then paste its reply under Answer bank below.": "El agente integrado no está disponible aquí (por ejemplo, en el archivo descargado). Copia el prompt en el asistente de IA que uses y luego pega su respuesta abajo, en Banco de respuestas.",
   "Add answers yourself": "Agrega respuestas tú mismo",
   "Paste the reply from your AI assistant": "Pega la respuesta de tu asistente de IA",
-  "Each question appears above for you to edit before you keep it. This is read on this device only.": "Cada pregunta aparece arriba para que la edites antes de guardarla. Esto se lee solo en este dispositivo.",
+  "Each question appears above for you to edit, and is saved with the rest of your data. Nothing is sent to an AI.": "Cada pregunta aparece arriba para que la edites y se guarda con el resto de tus datos. No se envía nada a una IA.",
   "Read the reply": "Leer la respuesta",
   "Or type a question": "O escribe una pregunta",
   "Your answer": "Tu respuesta",

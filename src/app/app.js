@@ -997,7 +997,7 @@
             job.applied = today();
             log('apply');
             // A date they set stays, unless it was only the reminder to apply, which is now done.
-            if (!job.next || (job.next <= today() && /^\s*(apply\b|$)/i.test(job.nextNote || ''))) {
+            if (!job.next || (job.next <= today() && /^\s*apply\b/i.test(job.nextNote || ''))) {
               job.next = addDays(today(), 5);
               job.nextNote = 'Follow up on the application';
               toast('Applied. Follow-up set for 5 days from now.');
@@ -1720,7 +1720,7 @@
           toast('No questions found in that text. Paste the whole reply, or type a question below.', true);
           break;
         }
-        S.iv = qs.concat(S.iv).slice(0, 50);
+        S.iv = qs.concat(S.iv);
         commit();
         toast(qs.length + ' questions ready');
         const el = $('#ivout');

@@ -66,7 +66,7 @@ const BUILT_STORY = [
   [
     'Claude wrote the first working page',
     [
-      'The kit’s official link is a <a href="https://claude.ai/artifact/PzsngAF1gBUDjMAAe1yE81" target="_blank" rel="noopener">Claude artifact</a>. The playbook, the day-by-day plan, the pod stand-up, the ten-question story profile: drafted in conversation with Claude, until what came out was not a slide deck but a working page a stranger can open and use today. That is the first lesson for anyone building for a community: a frontier model can hold the whole plan in one artifact, and the plan can ship the same week it was written.',
+      'The kit’s official page is on <a href="https://www.aigovops-foundation.com/next-gig.html" target="_blank" rel="noopener">the foundation’s site</a>. The playbook, the day-by-day plan, the pod stand-up, the ten-question story profile: drafted in conversation with Claude, until what came out was not a slide deck but a working page a stranger can open and use today. That is the first lesson for anyone building for a community: a frontier model can hold the whole plan in one artifact, and the plan can ship the same week it was written.',
     ],
   ],
   [

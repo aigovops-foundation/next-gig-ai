@@ -212,7 +212,7 @@ async function foAct(kind) {
     return;
   }
   if (!(await cap('mcp'))) {
-    toast('This works when Next Gig is open from its claude.ai link with Wajo connected.');
+    toast('This works only when Next Gig runs inside Claude with Wajo connected.');
     return;
   }
   if (foBusy) {

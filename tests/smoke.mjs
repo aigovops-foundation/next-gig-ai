@@ -92,7 +92,7 @@ await test('How I built this (#built) shows the story alongside the five-day bui
     && /The press paragraph, ready to lift/.test(t)
     && /The invitation/.test(t);
   const hasExisting = /Five days, in order/.test(t) && /Cory Christmas/.test(t);
-  const hasDisclaimer = /claude\.ai\/artifact\/PzsngAF1gBUDjMAAe1yE81/.test(footer)
+  const hasDisclaimer = /aigovops-foundation\.com\/next-gig\.html/.test(footer)
     && /no outcome is guaranteed/i.test(footer);
   await page.locator('main button[data-a="fb"]', { hasText: 'tell the foundation' }).click();
   await page.waitForSelector('#dlg[open]');

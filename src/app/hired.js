@@ -58,7 +58,7 @@ function drawCard() {
   g.fillText((st.showName && p.name ? p.name + ' · ' : '') + 'Never search alone with AIGovOps', 80, 360);
   g.fillStyle = '#ff6fa0';
   g.font = '700 30px "Red Hat Text", system-ui, sans-serif';
-  g.fillText('claude.ai/artifact/PzsngAF1gBUDjMAAe1yE81', 80, 440);
+  g.fillText('www.aigovops-foundation.com/next-gig.html', 80, 440);
   return c;
 }
 async function saveCard() {

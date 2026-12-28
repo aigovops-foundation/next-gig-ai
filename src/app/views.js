@@ -841,7 +841,7 @@ V.journey = () => {
   const all = JOURNEY.flatMap((p) => p.steps),
     dn = all.filter((x) => S.journey[x.id]).length,
     nx = all.find((x) => !S.journey[x.id]);
-  return `<h2>From prep to hire, step by step</h2><p class="lede">${mode === 'cloud' ? 'You are signed in: everything you enter is private to your login. ' : ''}Fifteen steps in four stages. Each one opens the part of the app that does it. Ken Johnston and Bob Rapp, who lead the AIGovOps Foundation, are walking it first; their starting points are below.</p>
+  return `<h2>Humans helping humans: from prep to hire, step by step</h2><p class="lede">${mode === 'cloud' ? 'You are signed in: everything you enter is private to your login. ' : ''}Humans helping humans: people get you hired, not portals. Referred candidates reach interview 40% of the time; cold applicants 3% (Ashby). Sixteen steps in four stages. Prep first: Where am I, then your story, then one or two target roles, then tools. Then network: coffee chats, a weekly ten-minutes-of-wisdom ask, five conversations a week asking for referrals, not jobs, and a pod of 4 to 6 people whose weekly stand-up brings 2 warm leads and 1 ask. Each step opens the part of the app that does it. Ken Johnston and Bob Rapp, who lead the AIGovOps Foundation, are walking it first; their starting points are below.</p>
 <div class="panel" style="margin-bottom:16px"><div class="route r4" role="list" aria-label="Stages">${JOURNEY.map(
     (p) => {
       const d = p.steps.filter((x) => S.journey[x.id]).length,

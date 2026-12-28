@@ -206,11 +206,19 @@ await test('features that need Claude say so outside Claude (#62)', async (page)
   seen.length === 3 ? ok('Interview, Load my story and Today label their Claude-only features') : bad(`labels missing; found on: ${seen.join(', ') || 'none'}`);
 });
 
-await test('a newcomer gets set up in three steps (ADR 0015)', async (page) => {
+await test('a newcomer gets set up in four steps (ADR 0015)', async (page) => {
   await page.goto(BASE);
   const words = (await mainText(page)).split(/\s+/).filter(Boolean).length;
   words <= 300 ? ok(`the first screen is short (${words} words)`) : bad(`the first screen has ${words} words (limit 300)`);
+  /Where am I/.test(await mainText(page)) && /Check where I am/.test(await mainText(page))
+    ? ok('first visit lists Where am I before Your story')
+    : bad('Where am I is missing from the first-visit panel');
   let taps = 0;
+  await page.locator('section[aria-label="Start in 10 minutes"] a[href="#reflect"]').click(); taps++;
+  await page.waitForSelector('[data-a="rfval"]');
+  await page.locator('[data-a="rfval"]').first().click(); taps++;
+  await page.goto(BASE);
+  await page.waitForSelector('input.rfile');
   await page.locator('input.rfile').first().setInputFiles(join(HERE, 'fixtures', 'sample.pdf')); taps++;
   await page.waitForSelector('[data-a="applyparse"]', { timeout: 20000 });
   await page.click('[data-a="applyparse"]'); taps++;
@@ -222,9 +230,9 @@ await test('a newcomer gets set up in three steps (ADR 0015)', async (page) => {
   await page.fill('#f-next', new Date(Date.now() + 864e5).toISOString().slice(0, 10)); taps++;
   await page.click('#frm button[type="submit"]'); taps++;
   await page.getByText('You are set up').waitFor({ timeout: 5000 }).catch(() => {});
-  /You are set up/.test(await mainText(page)) && taps <= 15 ? ok(`all three steps done in ${taps} taps`) : bad('the three steps did not complete: ' + (await mainText(page)).slice(0, 120));
+  /You are set up/.test(await mainText(page)) && taps <= 15 ? ok(`all four steps done in ${taps} taps`) : bad('the four steps did not complete: ' + (await mainText(page)).slice(0, 120));
   await page.click('main button[data-a="fb"][data-n="Get started"]');
-  (await page.inputValue('#fb-t')) === 'Get started' ? ok('once set up, a feedback link opens the feedback box for Get started') : bad('no feedback invite after the three steps');
+  (await page.inputValue('#fb-t')) === 'Get started' ? ok('once set up, a feedback link opens the feedback box for Get started') : bad('no feedback invite after the four steps');
   await page.click('#fb-x');
 });
 

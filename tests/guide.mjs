@@ -55,6 +55,14 @@ await test('Fo is named across onboarding and the walkthrough', async (page) => 
   const foPrompt = await start.locator('#frmore').getByRole('link', { name: 'Let Fo load my story' }).getAttribute('href');
   foPrompt.startsWith('https://wajo.ai/f/') && (await start.innerText()).includes('Or the manual way:')
     ? ok('the story page leads to Fo and keeps manual options') : bad('story options missing');
+  for (const name of ['LinkedIn PDF', 'Resume files']) {
+    const disclosure = await start.getByLabel(name, { exact: true }).evaluate((picker) => {
+      const note = picker.closest('label').nextElementSibling;
+      return note?.id === picker.getAttribute('aria-describedby') && note.textContent;
+    });
+    /in the Claude artifact, the text goes to Claude/.test(disclosure)
+      ? ok(name + ' discloses Claude processing beside the picker') : bad(name + ' has no adjacent disclosure');
+  }
   await page.goto(BASE + '#guide');
   (await start.getByRole('heading', { name: 'A call with Fo' }).count()) === 1 &&
     (await start.getByRole('link', { name: 'Talk to Fo' }).count()) === 1 &&

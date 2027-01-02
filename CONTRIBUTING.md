@@ -61,7 +61,7 @@ sanitized, file-only sessions write nothing to the browser or account). Use Node
 
 ```sh
 node tests/filescan.mjs
-(cd tests && npm ci && npx playwright install chromium webkit && node smoke.mjs && node smoke.mjs --webkit && node accessibility.mjs && node privacy.mjs && node datafile.mjs && node safe-text.mjs && node guide.mjs && node i18n.mjs && node personas.mjs)
+(cd tests && npm ci && npx playwright install chromium webkit && node smoke.mjs && node smoke.mjs --webkit && node accessibility.mjs && node privacy.mjs && node datafile.mjs && node safe-text.mjs && node guide.mjs && node walkthrough.mjs && node i18n.mjs && node personas.mjs)
 ```
 
 Persona journeys (`tests/personas.mjs`) walk three made-up job seekers from first visit to hired. With ffmpeg installed, `node personas.mjs --video && node personas.mjs --webkit --report && node personas-demo.mjs` writes a captioned clip per step and a demo page to `tests/out/personas/` (not committed). To narrate the clips, put one mp3 per line of `tests/personas-narration.json` in `tests/out/narration/` (for example `maya-01.mp3`) before the video run; each step then lasts at least as long as its line. Rebuild the persona documents with `python3 tests/fixtures/personas/make-fixtures.py`.

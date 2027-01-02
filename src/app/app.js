@@ -820,6 +820,8 @@
   function render() {
     let h = location.hash.slice(1);
     if (h === 'load' || h === 'journey') h = 'start';
+    // Redrawing Get started must not fold More ways to start while someone is using it.
+    const moreWays = $('#frmore')?.open;
     view =
       Object.prototype.hasOwnProperty.call(V, h) && typeof V[h] === 'function'
         ? h
@@ -848,6 +850,7 @@
     $('#sheet').innerHTML = ['start', ...NAVMORE].map((k) => `<a href="#${k}">${lab(k)}</a>`).join('');
     $('#sheet').classList.remove('on');
     main.innerHTML = demoBar() + fileBar() + storeBar() + V[view]();
+    if (moreWays && $('#frmore')) $('#frmore').open = true;
     if (view === 'profile') renderGen();
     if (view === 'guide') gAfter();
     if (view === 'load' || view === 'buddies') {

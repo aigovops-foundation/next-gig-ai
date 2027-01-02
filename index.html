@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EhMtaFNindjN+afy4tEcp5J2sF8n4tC4mn0EcJoK8I4=' 'sha256-B5PCfu0smoYDNrYeYpphP2iqAB6avkyggiOrhOUhXec=' 'sha256-r33+/XSINVaa7+MiwIOhezFrVGjleZy0P8OvEjzbMSc=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EhMtaFNindjN+afy4tEcp5J2sF8n4tC4mn0EcJoK8I4=' 'sha256-/RfvcR+QSVH25ItcEz1g8JrRfxNKYSP0ExLK6bOVbEs=' 'sha256-r33+/XSINVaa7+MiwIOhezFrVGjleZy0P8OvEjzbMSc=' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src data:; connect-src 'none'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1f4b">
 <link rel="manifest" href="manifest.webmanifest">
@@ -6898,6 +6898,8 @@ function askPersist() {
   function render() {
     let h = location.hash.slice(1);
     if (h === 'load' || h === 'journey') h = 'start';
+    // Redrawing Get started must not fold More ways to start while someone is using it.
+    const moreWays = $('#frmore')?.open;
     view =
       Object.prototype.hasOwnProperty.call(V, h) && typeof V[h] === 'function'
         ? h
@@ -6926,6 +6928,7 @@ function askPersist() {
     $('#sheet').innerHTML = ['start', ...NAVMORE].map((k) => `<a href="#${k}">${lab(k)}</a>`).join('');
     $('#sheet').classList.remove('on');
     main.innerHTML = demoBar() + fileBar() + storeBar() + V[view]();
+    if (moreWays && $('#frmore')) $('#frmore').open = true;
     if (view === 'profile') renderGen();
     if (view === 'guide') gAfter();
     if (view === 'load' || view === 'buddies') {

@@ -78,6 +78,19 @@ await test('Fo is named across onboarding and the walkthrough', async (page) => 
     ? ok('the rules say they are enforced') : bad('Fo rules intro missing');
 });
 
+await test('old tool setup progress does not complete Connect Fo', async (page) => {
+  await page.goto(BASE + '#start');
+  await page.evaluate(() => {
+    localStorage.setItem('aigovops-nextgig-v1', JSON.stringify({ journey: { j0: 1, j1: 1, j2: 1, j3: 1 } }));
+  });
+  await page.goto(BASE + '#journey');
+  await page.reload();
+  await page.click('#frmore summary');
+  const connect = page.getByRole('checkbox', { name: 'Connect Fo', exact: true });
+  !(await connect.isChecked()) && (await page.getByText('Next step: Connect Fo', { exact: true }).count()) === 1
+    ? ok('Connect Fo is next even when the old tools step is done') : bad('Connect Fo inherited old tool setup progress');
+});
+
 await test('guided interview, end to end by typing', async (page) => {
   await page.goto(BASE + '#start');
   await page.click('#frmore summary');

@@ -444,7 +444,7 @@ const JOURNEY = [
         },
       },
       {
-        id: 'j3',
+        id: 'connect-fo',
         t: 'Connect Fo',
         d: 'One connected assistant replaces the stack: the agent, the tracker, the coach and the watch. Connect your email, calendar and tracker sheet; Fo runs the plays from there.',
         go: 'autogig',

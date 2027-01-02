@@ -402,7 +402,7 @@ const TOOLS = [
     u: 'https://www.levels.fyi',
     p: 'Free',
     st: ['Offer'],
-    d: 'Crowd-sourced pay by company, level and location.',
+    d: 'Crowd-sourced pay by company, level and location. It leans toward big tech, so check an official source too: More, What does it pay?',
   },
 ];
 const SU = ['Not yet', 'Signed up', 'Using'];
@@ -412,8 +412,8 @@ const JOURNEY = [
     steps: [
       {
         id: 'j0',
-        t: 'Check where you are',
-        d: 'Before the search, ten honest minutes: how you feel, what matters to you, what you enjoy and what is next. Attitude first; the search goes better after it. Private to you.',
+        t: 'Check where you are, before any tactics',
+        d: 'This is the gate. Before your story, your target role or any tool, take ten honest minutes: how you feel, what matters to you, what you enjoy and what is next. Make it concrete: can you name three things you want in a next role, or are you just escaping the last one? Write the three down; they steer every step after this. Repeat the two-minute feelings check weekly. Private to you.',
         go: 'reflect',
         fo: 'Drafts a summary from your answers and keeps it in your data file. You decide what to write; nothing leaves the app.',
         ex: {
@@ -424,7 +424,7 @@ const JOURNEY = [
       {
         id: 'j1',
         t: 'Load your story',
-        d: 'Drop in your LinkedIn PDF or resume, find it in Gmail or Drive, or just talk it through. Check every field before it is kept.',
+        d: 'Drop in your LinkedIn PDF or resume, or find it in Gmail or Drive, or just talk it through. The app fills in your profile; you check it. Your three wants from Where am I tell you which parts of your story to lead with.',
         go: 'load',
         fo: 'Reads your resume and fills your fact sheet; you decide which fields to keep.',
         ex: {
@@ -434,8 +434,8 @@ const JOURNEY = [
       },
       {
         id: 'j2',
-        t: 'Pick a target role',
-        d: 'Choose one or two roles in AI roles, set your target, and add its certifications to your skills plan.',
+        t: 'Pick one or two target roles',
+        d: 'Role fit comes before tools. Choose one or two roles in AI roles: forward deployed engineer, AI governance, AI engineer, data science, AI product manager, AI security, or expert AI trainer. Check each against the three things you want, set your target, and add its certifications to your skills plan.',
         go: 'roles',
         fo: 'Scores your criteria against live postings and brings back the 90%+ fits; you pick the role.',
         ex: {
@@ -452,8 +452,8 @@ const JOURNEY = [
       },
       {
         id: 'j4',
-        t: 'Start or join a pod',
-        d: 'Four to six people, one weekly stand-up. Pods organize themselves: you invite people you know, pick a time and run it. Nobody assigns or manages pods. Add your members and your first commitment.',
+        t: 'Start or join a pod, and start talking to people',
+        d: 'Humans helping humans: people get you hired, not portals. Start or join a pod of 4 to 6 people with a weekly stand-up, where each person brings 2 warm leads and 1 ask. Pods organize themselves: you invite people you know, pick a time and run it. Nobody assigns or manages pods. Then line up coffee chats, and each week ask one person for ten minutes of wisdom. Add your members and your first commitment.',
         go: 'pod',
         fo: 'Drafts your update from the tracker; you decide what to share with your pod.',
         ex: {
@@ -478,16 +478,9 @@ const JOURNEY = [
     ph: 'Process',
     steps: [
       {
-        id: 'j6',
-        t: 'Build a target list',
-        d: 'Name 20 to 30 companies. Tell Fo what a good fit looks like; save the good ones to Pipeline.',
-        go: 'pipeline',
-        fo: 'Watches the boards and career pages daily; you set the bar once.',
-      },
-      {
         id: 'j7',
         t: 'Network first',
-        d: 'Five conversations a week. Use the outreach templates and ask for referrals, not jobs.',
+        d: 'Humans helping humans. Five conversations a week, asking for referrals, not jobs. Use the outreach templates, and ask each person for intros to people doing your target role.',
         go: 'network',
         fo: 'Drafts a referral ask about the role; you decide whether to send it.',
       },
@@ -503,16 +496,23 @@ const JOURNEY = [
         },
       },
       {
+        id: 'j6',
+        t: 'Build a target list',
+        d: 'Name 20 to 30 companies that hire your target role. Find one insider at each and ask for 20 minutes. Let Jack & Jill and Jobright source roles; save the good ones to Pipeline.',
+        go: 'pipeline',
+        fo: 'Watches the boards and career pages daily; you set the bar once.',
+      },
+      {
         id: 'j8',
         t: 'Apply with tailored materials',
-        d: 'Use your Profile headline and About. Review every application Fo fills before it goes.',
+        d: 'Send few, high-fit applications, referred where you can. Use your Profile headline and About; autofill with Simplify or Teal; review every application before it goes.',
         go: 'profile',
         fo: 'Tailors your resume from your fact sheet and fills the portal; you decide whether to submit.',
       },
       {
         id: 'j9',
         t: 'Keep follow-ups moving',
-        d: 'Today lists what is due. Give every role and contact a next date.',
+        d: 'Today lists what is due. Give every role and contact a next date, and thank everyone who made an introduction.',
         go: 'today',
         fo: 'Reads your job mail and tracker and drafts one follow-up; you decide whether to send it.',
       },

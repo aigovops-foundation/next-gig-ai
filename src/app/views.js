@@ -83,7 +83,7 @@ V.roles =
 <div class="roles">${ROLES.map((r, i) => `<article class="panel role"><h3>${esc(r.n)}</h3>${r.pay ? `<p class="tag hot" style="margin:8px 0 0;white-space:normal;border-radius:8px;width:fit-content">${esc(r.pay)}</p>` : ''}<p style="margin:8px 0">${esc(r.what)}${r.hot ? ' ' + esc(r.hot) : ''}</p><dl><dt>Who moves in</dt><dd>${esc(r.from)}</dd>${r.hirers ? `<dt>Top hirers</dt><dd>${esc(r.hirers)}</dd>` : ''}<dt>Skills</dt><dd>${r.skills.map(esc).join(' · ')}</dd>${r.certs.length ? `<dt>Certifications</dt><dd>${r.certs.map(esc).join(' · ')}</dd>` : ''}</dl><div class="row" style="margin-top:12px"><button class="mini ${S.profile.target === r.n ? '' : 'pri'}" data-a="target" data-i="${i}">${S.profile.target === r.n ? 'Your target' : 'Set as target'}</button><button class="mini" data-a="addcerts" data-i="${i}">Add to skills plan</button></div></article>`).join('')}</div>
 <div class="g2" style="margin-top:16px"><section class="panel"><h3>Where cuts are landing</h3><div class="scroll"><table class="stack"><thead><tr><th>Function</th><th>What is replacing the work</th></tr></thead><tbody>${RISK.map((r) => `<tr><td data-l="Function"><b>${esc(r[0])}</b></td><td data-l="Replaced by">${esc(r[1])}</td></tr>`).join('')}</tbody></table></div></section>
 <section class="panel"><h3>Two example paths</h3>${PATHS.map((x) => `<div style="margin-bottom:14px"><b>${esc(x[0])}</b>: ${esc(x[1])}<p class="small" style="margin:4px 0 0">${esc(x[2])}</p></div>`).join('')}<p class="note">Illustrative composites, to be replaced with Ken's and Bob's real stories.</p></section></div>
-<p class="note">Pay and figures as of late 2026, from the sources linked above. Tap a figure to open its source.</p>`;
+<p class="note">Pay and figures as of late 2026, from the sources linked above. Tap a figure to open its source. For other jobs and countries, see <a href="#pay">What does it pay?</a></p>`;
 
 V.pipeline = () =>
   mailPanel() +
@@ -128,7 +128,7 @@ function fillTpl(i, cid) {
     p = S.profile,
     job = S.jobs.find((j) => j.company === c.company && j.stage !== 'Closed') || {};
   const blurb =
-    `${p.name || 'I'} — ${p.former || 'experienced professional'} with ${p.years || 'many'} years in ${p.domain || 'my field'}, now focused on ${p.target || 'AI'} roles. ${(p.wins || '').split('\n').filter(Boolean)[0] || ''}`.trim();
+    `${p.name || 'I'} — ${p.former || '[your most recent title]'} with ${p.years || '[number]'} years in ${p.domain || 'my field'}, now focused on ${p.target || 'AI'} roles. ${(p.wins || '').split('\n').filter(Boolean)[0] || ''}`.trim();
   return TPL[i][1]
     .replace(/\{first\}/g, (c.name || 'there').split(' ')[0])
     .replace(/\{company\}/g, c.company || 'your company')
@@ -178,27 +178,42 @@ const PF = [
   ['certs', 'Certifications'],
   ['want', 'What you want next'],
 ];
+// Lower-cases ordinary words only, so "AI governance" and "VP of Risk" keep their capitals.
+const lowTitle = (x) => String(x).replace(/\b[A-Z][a-z]+\b/g, (w) => w.toLowerCase());
+const anA = (x) => (/^(?!uni|use|eu)[aeiou]/i.test(x) ? 'an ' : 'a ') + x;
+const CERT_PENDING =
+    /\b(in[- ]progress|planned|planning|expected|studying|candidate|pending|pursuing|enrolled|working (on|toward)|scheduled|not yet|expired|lapsed)\b/i,
+  CERT_STATUS = new RegExp('^\\W*(currently |exam |now )?' + CERT_PENDING.source, 'i');
+// Every fact in these drafts comes from the profile. Anything missing is a [bracketed] prompt to fill
+// in, never a made-up claim (why the job ended, when a certification was earned, what they do).
 function gen() {
   const p = S.profile,
     w = (p.wins || '')
       .split('\n')
-      .map((s) => s.trim())
+      .map((s) => s.replace(/^\s*[-•*–]\s*/, '').trim())
       .filter(Boolean),
     ai = (p.ai || '')
       .split(',')
       .map((s) => s.trim())
-      .filter(Boolean);
-  const T = p.target || 'AI professional',
-    F = p.former || 'experienced leader';
+      .filter(Boolean),
+    // Only a certification already earned can be claimed. "PMP, in progress" is one entry with a comma.
+    cs = (p.certs || '').split(',').map((c) => c.trim()),
+    cert = cs.find((c, i) => c && !CERT_PENDING.test(c) && !CERT_STATUS.test(cs[i + 1] || '')) || '';
+  const T = p.target || '[your target role]',
+    F = p.former || '[your most recent title]',
+    t = lowTitle(T),
+    f = lowTitle(F),
+    yrs = p.years ? p.years + (String(p.years) === '1' ? ' year' : ' years') : '[number] years',
+    dom = p.domain || '[your field]';
   return {
     h: [
-      `${T} | ${ai.slice(0, 3).join(' · ') || 'AI in production'} | ${p.years ? p.years + ' years in ' : ''}${p.domain || 'technology'}`,
-      `${F} → ${T}. I help teams put AI into production safely${p.certs ? ' | ' + p.certs.split(',')[0].trim() : ''}`,
-      `${T} | ${w[0] || 'Shipping AI that people use'}`,
+      `${T} | ${ai.slice(0, 3).join(' · ') || '[your top skills]'} | ${yrs} in ${dom}`,
+      `${F} → ${T}${cert ? ' | ' + cert : ''}`,
+      `${T} | ${w[0] || '[your best result, with a number]'}`,
     ],
-    about: `I am a ${F.toLowerCase()} moving into ${T.toLowerCase()} work, with ${p.years || 'many'} years in ${p.domain || 'technology'}.\n\nWhat I have done:\n${w.map((x) => '• ' + x).join('\n') || '• Add three results with numbers'}\n\nWhat I bring to AI work: ${ai.join(', ') || 'add your AI skills'}.${p.certs ? '\nCertifications: ' + p.certs + '.' : ''}\n\nWhat I want next: ${p.want || 'say it in one line'}. I am a member of the ${p.community || 'AIGovOps'} community. If you are building in this space, I would like to talk.`,
-    pitch: `I spent ${p.years || 'many'} years as a ${F.toLowerCase()} in ${p.domain || 'technology'}. ${w[0] ? 'Most recently I ' + w[0].charAt(0).toLowerCase() + w[0].slice(1) + '. ' : ''}Now I am focused on ${T.toLowerCase()} roles, where I can ${p.want || 'help teams use AI well'}.`,
-    story: `My role was eliminated in a company-wide restructuring, along with many others. I used the time to go deeper on ${ai.slice(0, 2).join(' and ') || 'AI'}${p.certs ? ' and earn ' + p.certs.split(',')[0].trim() : ''}, and I am now looking for ${T.toLowerCase()} work.`,
+    about: `I am ${anA(f)} moving into ${t} work, with ${yrs} in ${dom}.\n\nWhat I have done:\n${w.map((x) => '• ' + x).join('\n') || '• [Add three results with numbers]'}\n\nWhat I bring to AI work: ${ai.join(', ') || '[your AI skills]'}.${p.certs ? '\nCertifications: ' + p.certs + '.' : ''}\n\nWhat I want next: ${p.want || '[say it in one line]'}. I am a member of the ${p.community || 'AIGovOps'} community. If you are building in this space, I would like to talk.`,
+    pitch: `I have ${yrs} of experience in ${dom}, most recently as ${anA(f)}. ${w[0] ? 'One result I am proud of: ' + w[0].replace(/\.$/, '') + '. ' : ''}Now I am focused on ${t} roles. What I want next: ${p.want || '[say it in one line]'}.`,
+    story: `My last role has ended. [Say why in one true line, for example a layoff or a restructuring.] ${cert ? 'I hold ' + cert + ', and ' : ''}I am now looking for ${t} work.`,
   };
 }
 V.profile = () => {
@@ -206,7 +221,7 @@ V.profile = () => {
   return `<h2>Profile builder</h2><p class="lede">Fill this once. It drafts your LinkedIn headline and About, a 30-second pitch, and a calm two-sentence layoff story. It also fills the outreach templates.</p>
 <div class="g2"><section class="panel"><div class="two">${PF.map(([k, l]) => `<label>${l}<input id="pf-${k}" data-pf="${k}" value="${esc(p[k])}"></label>`).join('')}</div><label>Three results, one per line, with numbers<textarea id="pf-wins" data-pf="wins">${esc(p.wins)}</textarea></label></section>
 <section class="panel" id="gen"></section></div>
-<p class="note">Drafts, not final copy. Put them in your own words before you post.</p>`;
+<p class="note">Drafts, not final copy. They use only what you entered here. Fill in anything in [brackets], check every line is true, and put it in your own words before you post.</p>`;
 };
 function renderGen() {
   const g = gen(),
@@ -827,7 +842,7 @@ V.journey = () => {
   const all = JOURNEY.flatMap((p) => p.steps),
     dn = all.filter((x) => S.journey[x.id]).length,
     nx = all.find((x) => !S.journey[x.id]);
-  return `<h2>From prep to hire, step by step</h2><p class="lede">${mode === 'cloud' ? 'You are signed in: everything you enter is private to your login. ' : ''}Sixteen steps in four stages. Each one opens the part of the app that does it. Ken Johnston and Bob Rapp, who lead the AIGovOps Foundation, are walking it first; their starting points are below.</p>
+  return `<h2>Humans helping humans: from prep to hire, step by step</h2><p class="lede">${mode === 'cloud' ? 'You are signed in: everything you enter is private to your login. ' : ''}Humans helping humans: people get you hired, not portals. Referred candidates reach interview 40% of the time; cold applicants 3% (Ashby). Sixteen steps in four stages. Prep first: Where am I, then your story, then one or two target roles, then tools. Then network: coffee chats, a weekly ten-minutes-of-wisdom ask, five conversations a week asking for referrals, not jobs, and a pod of 4 to 6 people whose weekly stand-up brings 2 warm leads and 1 ask. Each step opens the part of the app that does it. Ken Johnston and Bob Rapp, who lead the AIGovOps Foundation, are walking it first; their starting points are below.</p>
 <div class="panel" style="margin-bottom:16px"><div class="route r4" role="list" aria-label="Stages">${JOURNEY.map(
     (p) => {
       const d = p.steps.filter((x) => S.journey[x.id]).length,
@@ -925,10 +940,44 @@ V.interview = () => {
 <details><summary class="small" style="cursor:pointer;margin-bottom:8px">Or paste text, such as your resume</summary><label>Title<input id="libt" placeholder="Resume, Dec 2026"></label><label>Text<textarea id="libx"></textarea></label><button class="mini" data-a="libpaste">Add to library</button></details>
 <p class="note">Save a PDF or Word resume as plain text first. ${mode === 'cloud' ? 'Documents are stored privately in your login.' : 'Documents stay in this browser.'}</p></section>
 <section class="panel"><h3>Sit-down session</h3><p class="note">For interview prep with Fo, Start the sit-down uses Claude in the artifact. It sends your active roles, profile and the library files you approved to Claude. Feedback sends that one question and answer, with the same sources.</p><div class="two"><label>Prepare for<select id="iv-role"><option value="">All active roles</option>${act.map((j) => `<option value="${esc(j.id)}">${esc(j.company)}, ${esc(j.role)}</option>`).join('')}</select></label><label>Questions<select id="iv-n"><option>8</option><option selected>12</option><option>20</option></select></label></div>
-<div class="row"><button class="pri" data-a="runiv" ${ivBusy ? 'disabled' : ''}>${ivBusy ? 'Preparing…' : 'Start the sit-down'}</button><button class="mini ghost" data-a="copyiv">Copy prompt for any AI</button>${S.iv.length ? '<button class="mini" data-a="voice" data-k="iv">Answer by voice</button>' : ''}</div>${wbc('Here, Start the sit-down copies the questions prompt for the AI assistant you use.')}<p class="small" id="ivstat">${AGENT === false ? 'The built-in draft is not available here. Copy the prompt for Fo or another assistant, and paste good answers into your bank.' : ''}</p>
+<div class="row"><button class="pri" data-a="runiv" ${ivBusy ? 'disabled' : ''}>${ivBusy ? 'Preparing…' : 'Start the sit-down'}</button><button class="mini ghost" data-a="copyiv">Copy prompt for any AI</button>${S.iv.length ? '<button class="mini" data-a="voice" data-k="iv">Answer by voice</button>' : ''}</div>${wbc('Here, Start the sit-down copies the questions prompt for the AI assistant you use.')}<p class="small" id="ivstat">${AGENT === false ? 'The built-in draft is not available here. Copy the prompt for Fo or another assistant, then paste its reply under Answer bank below.' : ''}</p>
 <div id="ivout">${S.iv.map((x, i) => `<div class="card"><div class="row sp"><b>${esc(x.q)}</b><span class="tag">${esc(x.category || '')}</span></div><textarea id="iv-a-${i}" aria-label="Answer" style="margin-top:8px">${esc(x.answer || '')}</textarea>${(x.sources || []).length ? `<p class="small" style="margin:4px 0">From: ${(x.sources || []).map(esc).join(', ')}</p>` : ''}${x.gaps ? `<p class="small" style="margin:4px 0;color:var(--acc)">Missing: ${esc(x.gaps)}</p>` : ''}${x.fb ? `<div class="out">${esc(x.fb)}</div>` : ''}<div class="row"><button class="mini pri" data-a="keepiv" data-i="${i}">Keep in answer bank</button><button class="mini" data-a="fbiv" data-i="${i}">Get feedback</button></div></div>`).join('')}</div></section></div>
-${tailorHtml()}<section class="panel" style="margin-top:16px"><div class="row sp"><h3>Answer bank (${S.bank.length})</h3>${S.bank.length ? '<button class="mini" data-a="copybank">Copy all</button>' : ''}</div><ul class="list">${S.bank.map((b, i) => `<li><span><b>${esc(b.q)}</b><br><span style="font-size:15px">${esc(b.a)}</span></span><button class="mini ghost" data-a="bankdel" data-i="${i}">Remove</button></li>`).join('') || '<li class="small">Answers you keep land here, ready to rehearse.</li>'}</ul></section>`;
+${tailorHtml()}<section class="panel" style="margin-top:16px"><div class="row sp"><h3>Answer bank (${S.bank.length})</h3>${S.bank.length ? '<button class="mini" data-a="copybank">Copy all</button>' : ''}</div><ul class="list">${S.bank.map((b, i) => `<li><span><b>${esc(b.q)}</b><br><span style="font-size:15px">${esc(b.a)}</span></span><button class="mini ghost" data-a="bankdel" data-i="${i}">Remove</button></li>`).join('') || '<li class="small">Answers you keep land here, ready to rehearse.</li>'}</ul>${bankAddHtml()}</section>`;
 };
+function bankAddHtml() {
+  return `<details id="bankadd" style="margin-top:12px" ${window.claude && window.claude.use ? '' : 'open'}><summary style="cursor:pointer;margin-bottom:8px"><b>Add answers yourself</b></summary>
+<label>Paste the reply from your AI assistant<textarea id="bk-ai" style="min-height:100px"></textarea></label><p class="small" style="margin-top:0">Each question appears above for you to edit, and is saved with the rest of your data. Nothing is sent to an AI.</p><button class="mini pri" data-a="bankpaste">Read the reply</button>
+<div style="margin-top:16px"><label>Or type a question<input id="bk-q" maxlength="500"></label><label>Your answer<textarea id="bk-a"></textarea></label><button class="mini pri" data-a="bankadd">Add to answer bank</button></div></details>`;
+}
+const cleanQs = (qs) =>
+  (Array.isArray(qs) ? qs : [])
+    .slice(0, 25)
+    .map((x) => ({
+      q: String((x && x.q) || ''),
+      category: String((x && x.category) || ''),
+      answer: String((x && x.answer) || ''),
+      sources: x && Array.isArray(x.sources) ? x.sources.map(String) : [],
+      gaps: String((x && x.gaps) || ''),
+    }))
+    .filter((x) => x.q.trim());
+// Reads the JSON the copied prompt asks for, with or without text around it, or plain "Q: ... A: ..." lines.
+function readReply(t) {
+  t = String(t || '').slice(0, 200000);
+  const a = t.indexOf('{'),
+    z = t.lastIndexOf('}');
+  if (a >= 0 && z > a) {
+    try {
+      const qs = cleanQs(JSON.parse(t.slice(a, z + 1)).questions);
+      if (qs.length) return qs;
+    } catch (e) {}
+  }
+  const out = [];
+  for (const part of t.split(/^[\s*#\d.]*(?:Q|Question)\s*\d*\s*[:.)]\**\s*/im).slice(1)) {
+    const m = part.split(/^[\s*]*(?:A|Answer)\s*\d*\s*[:.)]\**\s*/im);
+    if (m.length > 1) out.push({ q: m[0].trim(), answer: m.slice(1).join('\n').trim() });
+  }
+  return cleanQs(out);
+}
 let TAIL = null,
   tailBusy = false;
 async function runTailor() {
@@ -991,14 +1040,7 @@ async function runIV(n0, r0) {
   try {
     let r = await sm.json(ivPrompt(n, rid), { modelTier: 'default' });
     if (typeof r === 'string') r = JSON.parse(r);
-    const qs = (r && r.questions) || [];
-    S.iv = qs.slice(0, 25).map((x) => ({
-      q: String(x.q || ''),
-      category: String(x.category || ''),
-      answer: String(x.answer || ''),
-      sources: Array.isArray(x.sources) ? x.sources.map(String) : [],
-      gaps: String(x.gaps || ''),
-    }));
+    S.iv = cleanQs(r && r.questions);
     save();
     toast(S.iv.length + ' questions ready');
   } catch (e) {

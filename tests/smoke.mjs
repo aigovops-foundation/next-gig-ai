@@ -92,7 +92,7 @@ await test('How I built this (#built) shows the story alongside the five-day bui
     && /The press paragraph, ready to lift/.test(t)
     && /The invitation/.test(t);
   const hasExisting = /Five days, in order/.test(t) && /Cory Christmas/.test(t);
-  const hasDisclaimer = /claude\.ai\/artifact\/CDGJ3qaNFpi51WZoGndX3w/.test(footer)
+  const hasDisclaimer = /claude\.ai\/artifact\/PzsngAF1gBUDjMAAe1yE81/.test(footer)
     && /no outcome is guaranteed/i.test(footer);
   await page.locator('main button[data-a="fb"]', { hasText: 'tell the foundation' }).click();
   await page.waitForSelector('#dlg[open]');
@@ -128,6 +128,37 @@ await test('Automate with Fo (#autogig) walks all seven stages and copies a brie
   hasStages && hasGate && briefs >= 30 && footer && copiesMatch && focused
     ? ok(`#autogig shows all seven stages, the review-page gate, the Pro note and ${briefs} briefs that each copy exactly, and a stage jump moves focus`)
     : bad(`#autogig check failed (stages=${hasStages}, gate=${hasGate}, briefs=${briefs}, footer=${footer}, copies=${copiesMatch}, focus=${focused})`);
+});
+
+await test('What does it pay? (#pay) lists pay sources, says what each counts, and is all Spanish in Spanish', async (page) => {
+  await page.goto(BASE + '#pay');
+  await page.waitForSelector('main h2');
+  const t = await mainText(page);
+  const cards = await page.locator('main article').count();
+  const labels = await page.locator('main article dt').count();
+  const hasNew = /Levels\.fyi 2026 pay report/.test(t) && /lean toward large tech companies/.test(t);
+  const inMore = await page.evaluate(() => !!document.querySelector('#more a[href="#pay"]'));
+  const badLinks = await page.$$eval('main a[target="_blank"]', (as) => as.filter((a) => !a.href.startsWith('https://') || a.rel !== 'noopener').length);
+  // Every line on this page is fixed text, so in Spanish none of the English lines may be left.
+  const lines = () => page.$$eval('main', ([m]) => {
+    const w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT), out = [];
+    while (w.nextNode()) { const x = w.currentNode.data.trim(); if (x) out.push(x); }
+    return out;
+  });
+  const en = new Set(await lines());
+  // A new member must land where the minimum can be typed, with nothing picked or saved first.
+  await page.click('main a:has-text("Save your minimum in Tools")');
+  await page.waitForSelector('main details [data-kit="salary"]', { state: 'attached' });
+  await page.click('main summary:has-text("Sign-up answers")');
+  const canSave = page.url().endsWith('#tools') && (await page.isEditable('main [data-kit="salary"]')) && (await page.isVisible('main [data-kit="salary"]'));
+  await page.goto(BASE + '#pay');
+  await page.evaluate(() => localStorage.setItem('aigovops-nextgig-lang', 'es'));
+  await page.reload();
+  await page.waitForFunction(() => /Cuánto pagan/.test(document.querySelector('main h2')?.textContent || ''));
+  const left = (await lines()).filter((x) => en.has(x) && !['Australia', 'India'].includes(x));
+  cards === 15 && labels === cards * 4 && hasNew && inMore && canSave && !badLinks && !left.length
+    ? ok(`#pay lists ${cards} pay sources with what each counts, and all of it has Spanish`)
+    : bad(`#pay check failed (cards=${cards}, labels=${labels}, new=${hasNew}, more=${inMore}, minimum=${canSave}, badLinks=${badLinks}, English left: ${left.join(' | ') || 'none'})`);
 });
 
 await test('guided sign-up leads with audited account fields and keeps onboarding', async (page) => {
@@ -175,11 +206,19 @@ await test('features that need Claude say so outside Claude (#62)', async (page)
   seen.length === 3 ? ok('Interview, Load my story and Today label their Claude-only features') : bad(`labels missing; found on: ${seen.join(', ') || 'none'}`);
 });
 
-await test('a newcomer gets set up in three steps (ADR 0015)', async (page) => {
+await test('a newcomer gets set up in four steps (ADR 0015)', async (page) => {
   await page.goto(BASE);
   const words = (await mainText(page)).split(/\s+/).filter(Boolean).length;
   words <= 300 ? ok(`the first screen is short (${words} words)`) : bad(`the first screen has ${words} words (limit 300)`);
+  /Where am I/.test(await mainText(page)) && /Check where I am/.test(await mainText(page))
+    ? ok('first visit lists Where am I before Your story')
+    : bad('Where am I is missing from the first-visit panel');
   let taps = 0;
+  await page.locator('section[aria-label="Start in 10 minutes"] a[href="#reflect"]').click(); taps++;
+  await page.waitForSelector('[data-a="rfval"]');
+  await page.locator('[data-a="rfval"]').first().click(); taps++;
+  await page.goto(BASE);
+  await page.waitForSelector('input.rfile');
   await page.locator('input.rfile').first().setInputFiles(join(HERE, 'fixtures', 'sample.pdf')); taps++;
   await page.waitForSelector('[data-a="applyparse"]', { timeout: 20000 });
   await page.click('[data-a="applyparse"]'); taps++;
@@ -191,9 +230,9 @@ await test('a newcomer gets set up in three steps (ADR 0015)', async (page) => {
   await page.fill('#f-next', new Date(Date.now() + 864e5).toISOString().slice(0, 10)); taps++;
   await page.click('#frm button[type="submit"]'); taps++;
   await page.getByText('You are set up').waitFor({ timeout: 5000 }).catch(() => {});
-  /You are set up/.test(await mainText(page)) && taps <= 15 ? ok(`all three steps done in ${taps} taps`) : bad('the three steps did not complete: ' + (await mainText(page)).slice(0, 120));
+  /You are set up/.test(await mainText(page)) && taps <= 15 ? ok(`all four steps done in ${taps} taps`) : bad('the four steps did not complete: ' + (await mainText(page)).slice(0, 120));
   await page.click('main button[data-a="fb"][data-n="Get started"]');
-  (await page.inputValue('#fb-t')) === 'Get started' ? ok('once set up, a feedback link opens the feedback box for Get started') : bad('no feedback invite after the three steps');
+  (await page.inputValue('#fb-t')) === 'Get started' ? ok('once set up, a feedback link opens the feedback box for Get started') : bad('no feedback invite after the four steps');
   await page.click('#fb-x');
 });
 
@@ -434,6 +473,77 @@ await test('phone tap targets and alerts (#67)', async (page) => {
   }
   await page.evaluate(() => toast('Saved.'));
   (await page.evaluate(() => document.getElementById('toast').getAttribute('role'))) === 'status' ? ok('an ordinary message stays polite') : bad('ordinary toast became an alert');
+});
+
+await test('drafts only state what the member entered', async (page) => {
+  await page.goto(BASE + '#profile');
+  await page.waitForSelector('#gen .out');
+  const read = () => page.evaluate(() => [...document.querySelectorAll('#gen .out')].map((e) => e.textContent).join('\n'));
+  const empty = await read();
+  await page.evaluate(() => localStorage.setItem('aigovops-nextgig-v1', JSON.stringify({ v: 1, jobs: [], profile: { former: 'Auditor', target: 'AI governance', years: '9', certs: 'IAPP AIGP (in progress), CRCM', wins: '- Cut review time by 57%' } })));
+  await page.reload();
+  await page.waitForSelector('#gen .out');
+  const full = await read();
+  const held = await page.evaluate(() => {
+    const out = {};
+    for (const c of ['PMP, in progress', 'PMP, currently studying', 'CIPP (expected 2027)', 'CRCM, AIGP in progress', 'PMP, in progress, CRCM']) {
+      const i = document.querySelector('#pf-certs');
+      i.value = c;
+      i.dispatchEvent(new Event('input', { bubbles: true }));
+      out[c] = (document.querySelector('#gen').textContent.match(/I hold ([^,]+)/) || [, ''])[1];
+    }
+    return Object.values(out).join('|');
+  });
+  held === '|||CRCM|CRCM' ? ok('a pending certification is never claimed as held') : bad('pending certification claimed: ' + held);
+  const invented = /company-wide|along with many others|and earn |many years|experienced leader|I help teams/;
+  !invented.test(empty + full) && /\[Say why in one true line/.test(empty) && /I am an auditor moving into AI governance work, with 9 years/.test(full) && /I hold CRCM/.test(full) && !/hold IAPP/.test(full) && /• Cut review/.test(full)
+    ? ok('profile drafts use only entered facts and mark the gaps') : bad('profile drafts state something the member did not enter: ' + full);
+});
+
+await test('a resume read without Claude keeps the main facts', async (page) => {
+  await page.goto(BASE);
+  const h = await page.evaluate(() => heur(`Sam Testperson\nAustin, TX | sam@example.com\nSUMMARY\nCompliance manager with 9 years in financial services, moving on.\nEXPERIENCE\nCompliance Manager, Samplebank, Austin, TX\nMarch 2021 - October 2026\n- Led a team of 6\n- Cut review time from 21 days to 9 days\nRisk Analyst, Placeholder Union\nJune 2017 - February 2021\nSKILLS\nVendor risk, SQL\nCERTIFICATIONS\nCRCM, 2020`));
+  h.former === 'Compliance Manager' && h.years === '9' && h.domain === 'financial services' && h.wins.length === 2 && h.certs === 'CRCM, 2020' && h.skills.join() === 'Vendor risk,SQL' && h.history.length === 2 && h.history[1].company === 'Placeholder Union'
+    ? ok('title, years, results, skills and history are read on the device') : bad('resume facts missed: ' + JSON.stringify(h));
+  const none = await page.evaluate(() => heur('Sam Testperson\nsam@example.com\nI like gardens.'));
+  !none.former && !none.years && !none.wins.length && !none.history.length ? ok('facts that are not in the file stay empty') : bad('facts were guessed: ' + JSON.stringify(none));
+});
+
+await test('moving to Applied tells the truth about the follow-up date', async (page) => {
+  await page.goto(BASE);
+  const day = (n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, '0')).join('-'); }, n);
+  const job = (id, next, nextNote) => ({ id, company: id, role: 'Lead', stage: 'Saved', next, nextNote });
+  const jobs = [job('none', '', ''), job('apply', await day(0), 'Apply'), job('call', await day(0), 'Call Sam'), job('blank', await day(0), ''), job('later', await day(9), 'Apply')];
+  await page.evaluate((jobs) => localStorage.setItem('aigovops-nextgig-v1', JSON.stringify({ v: 1, jobs })), jobs);
+  await page.goto(BASE + '#pipeline');
+  await page.reload();
+  const got = {};
+  for (const j of jobs) {
+    await page.locator(`[data-a="move"][data-id="${j.id}"][data-d="1"]`).click();
+    got[j.id] = [await page.textContent('#toast'), await page.evaluate((id) => JSON.parse(localStorage.getItem('aigovops-nextgig-v1')).jobs.find((x) => x.id === id).next, j.id)];
+  }
+  const five = await day(5);
+  ['none', 'apply'].every((k) => got[k][1] === five && /5 days from now/.test(got[k][0])) && ['call', 'blank', 'later'].every((k) => got[k][1] === jobs.find((j) => j.id === k).next && /is kept/.test(got[k][0]))
+    ? ok('the message matches the saved follow-up date') : bad('follow-up message and date differ: ' + JSON.stringify(got));
+});
+
+await test('answers can be added to the answer bank without Claude', async (page) => {
+  await page.goto(BASE + '#interview');
+  await page.fill('#bk-ai', 'Here you go:\n```json\n{"questions":[{"q":"Why us?","category":"Company","answer":"Because <b>x</b>.","sources":["CV"],"gaps":""}]}\n```');
+  await page.click('[data-a="bankpaste"]');
+  await page.click('[data-a="keepiv"]');
+  await page.fill('#bk-ai', '**Q1: Tell me about you**\nA: I test things.\nQ2: Why now?\nA: It is time.');
+  await page.click('[data-a="bankpaste"]');
+  const cards = await page.locator('[data-a="keepiv"]').count();
+  await page.fill('#bk-q', 'My own question');
+  await page.fill('#bk-a', 'My own answer');
+  await page.click('[data-a="bankadd"]');
+  const t = await mainText(page);
+  const big = (n) => JSON.stringify({ questions: Array.from({ length: 20 }, (_, i) => ({ q: `Set ${n} question ${i}`, answer: 'x' })) });
+  for (const n of [1, 2, 3]) { await page.locator('#bk-ai').fill(big(n)); await page.click('[data-a="bankpaste"]'); }
+  const kept = await page.locator('[data-a="keepiv"]').count();
+  kept === 62 ? ok('pasting more replies never drops earlier drafts') : bad(`drafts were dropped: ${kept} of 62 left`);
+  cards === 2 && /Answer bank \(2\)/.test(t) && /Because <b>x<\/b>\./.test(t) ? ok('a pasted reply and a typed answer both reach the answer bank') : bad(`answer bank: ${cards} cards`);
 });
 
 await test('Delete all my data', async (page) => {

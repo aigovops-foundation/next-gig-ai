@@ -6,7 +6,7 @@
       : 'https://wajo.ai',
     WAJO_NOTE =
       'Disclosure: this is Bob Rapp’s referral link. US only. You get $10 credit after verifying a US phone or card, and Bob gets $10 when you make a first purchase of $15 or more. Invites are limited. Offer ends Jan 1, 2027.',
-    APP_URL = 'https://claude.ai/artifact/CDGJ3qaNFpi51WZoGndX3w';
+    APP_URL = 'https://claude.ai/artifact/PzsngAF1gBUDjMAAe1yE81';
   const KEY = 'aigovops-nextgig-v1',
     LIBKEY = 'aigovops-nextgig-lib-v1';
   const STAGES = ['Saved', 'Applied', 'Screen', 'Interview', 'Offer', 'Closed'];
@@ -29,6 +29,7 @@
       'pod',
       'tools',
       'scams',
+      'pay',
       'data',
       'autogig',
       'built',
@@ -54,6 +55,7 @@
     ['setup', 'Pick your tools'],
     ['data', 'Your data'],
     ['scams', 'Spot a job scam'],
+    ['pay', 'What does it pay?'],
     ['autogig', 'Automate with Fo'],
     ['built', 'How I built this'],
   ];
@@ -995,11 +997,12 @@
           if (job.stage === 'Applied' && !job.applied) {
             job.applied = today();
             log('apply');
-            if (!job.next) {
+            // A date they set stays, unless it was only the reminder to apply, which is now done.
+            if (!job.next || (job.next <= today() && /^\s*apply\b/i.test(job.nextNote || ''))) {
               job.next = addDays(today(), 5);
               job.nextNote = 'Follow up on the application';
-            }
-            toast('Applied. Follow-up set for 5 days from now.');
+              toast('Applied. Follow-up set for 5 days from now.');
+            } else toast('Applied. The follow-up date you set is kept.');
           }
           if (job.stage === 'Offer') toast('An offer! When you accept, tap Mark hired.');
           commit();
@@ -1700,6 +1703,31 @@
         }
         break;
       }
+      case 'bankadd': {
+        const q = $('#bk-q').value.trim(),
+          a = $('#bk-a').value.trim();
+        if (!q || !a) {
+          toast('Write a question and an answer first');
+          break;
+        }
+        S.bank.unshift({ q, a, d: today() });
+        commit();
+        toast('Kept in your answer bank');
+        break;
+      }
+      case 'bankpaste': {
+        const qs = readReply($('#bk-ai').value);
+        if (!qs.length) {
+          toast('No questions found in that text. Paste the whole reply, or type a question below.', true);
+          break;
+        }
+        S.iv = qs.concat(S.iv);
+        commit();
+        toast(qs.length + ' questions ready');
+        const el = $('#ivout');
+        if (el) el.scrollIntoView({ block: 'start' });
+        break;
+      }
       case 'bankdel':
         S.bank.splice(+b.dataset.i, 1);
         commit();
@@ -1838,6 +1866,7 @@
   /*{{module:guide}}*/
   /*{{module:built}}*/
   /*{{module:scams}}*/
+  /*{{module:pay}}*/
   /*{{module:autogig}}*/
   /*{{module:i18n}}*/
   document.addEventListener('change', (e) => {

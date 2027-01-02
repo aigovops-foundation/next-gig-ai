@@ -10,7 +10,7 @@
 Next Gig already has most of what a two-agent team needs. The Foundation runs a work queue with
 start labels, a Devin/Claude worker split, nightly triage and human-only merges
 (`aigovops-foundation/aigovops`, `queue/WORK.md`). Devin has also built a six-role review squad in
-`bobrapp/next-gig-ai-squad-pilot`. What's missing is the wiring between them. Next Gig is not
+`aigovops-foundation/next-gig-ai-squad-pilot`. What's missing is the wiring between them. Next Gig is not
 enrolled in the queue, `main` has no branch protection, and all of the app lives in one 2.8 MB
 file, so any two agents working at once collide.
 
@@ -51,7 +51,7 @@ this plan spends Devin ACUs or touches the live site without his OK.
 Bob ──asks──> Claude thread ──PR──> Devin Review bot ──comments──> Claude fixes ──> Bob merges
                                                             (devin-ai-integration[bot])
 Devin (separate) ── nightly triage of 10 other Foundation repos (not Next Gig)
-Devin (separate) ── squad pilot in bobrapp/next-gig-ai-squad-pilot, waiting on a model credential
+Devin (separate) ── squad pilot in aigovops-foundation/next-gig-ai-squad-pilot, waiting on a model credential
 ```
 
 - Claude threads wrote PRs #15 to #25 (fixes for review issues #5 to #14, plus app v8 and a

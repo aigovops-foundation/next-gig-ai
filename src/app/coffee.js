@@ -228,14 +228,22 @@ V.startAll = () =>
   '<div style="margin-top:32px">' +
   V.journey() +
   '</div>';
-// ADR 0015: a first visit leads with three steps; everything else folds under More ways to start (issue #62).
+// ADR 0015: a first visit leads with a short numbered list; everything else folds under More ways to start (issue #62).
+// Where am I is step 1 and optional: later steps stay open if it is skipped.
 V.start = () => {
   if (DEMO) return V.startAll();
   const p = S.profile,
+    R = S.reflect || {},
+    d0 = !!(
+      (R.checks && R.checks.length) ||
+      (R.values && R.values.length) ||
+      (R.best && String(R.best).trim()) ||
+      (R.next && String(R.next).trim())
+    ),
     d1 = !!(p.former || p.domain || p.wins || (S.kit && (S.kit.fullname || S.kit.phone))),
     d2 = !!p.target,
     d3 = S.jobs.some((j) => j.next),
-    all = d1 && d2 && d3;
+    all = d0 && d1 && d2 && d3;
   const st = (n, done, title, mins, body) =>
     `<li class="frstep" style="margin:0 0 14px"><h3 style="margin:0">${done ? '<span aria-hidden="true">✓ </span>' : ''}${title} <span class="small">${done ? '(done)' : '(about ' + mins + ' min)'}</span></h3>${done ? '' : body}</li>`;
   const pick = ROLES.slice(0, 6)
@@ -249,26 +257,33 @@ V.start = () => {
       ? `<section class="panel" role="region" aria-label="Save your progress" style="margin-bottom:16px"><h3 style="margin:0">Save your progress</h3><p class="small" style="margin:4px 0 8px">Keep everything in one file locked with a passphrase only you know, and open it on any device later.</p><div class="row"><button class="mini pri" data-a="vfnew">Create my data file</button><button class="mini ghost" data-a="vfskip">Not now</button></div></section>`
       : '';
   return (
-    `<section class="panel" role="region" aria-label="Start in 10 minutes" style="margin-bottom:16px;border:2px solid var(--blue)"><h2 style="margin:0 0 4px">${all ? 'You are set up' : 'Start in 10 minutes'}</h2><p class="small" style="margin:0 0 12px">${all ? '<a href="#today">Today</a> has your plan. When you want to, <a href="#reflect">check where you are</a>: a private check-in.<br>How was getting started? <button class="mini ghost" data-a="fb" data-k="Idea or comment" data-n="Get started">Tell us in a minute</button>' : 'Three steps. Each one is saved as you go.' + (FILE ? '' : ' Already have a data file? <button class="mini ghost" data-a="vfopen">Open it</button>')}</p>` +
+    `<section class="panel" role="region" aria-label="Start in 10 minutes" style="margin-bottom:16px;border:2px solid var(--blue)"><h2 style="margin:0 0 4px">${all ? 'You are set up' : 'Start in 10 minutes'}</h2><p class="small" style="margin:0 0 12px">${all ? '<a href="#today">Today</a> has your plan. When you want to, <a href="#reflect">check where you are</a>: a private check-in.<br>How was getting started? <button class="mini ghost" data-a="fb" data-k="Idea or comment" data-n="Get started">Tell us in a minute</button>' : 'Four steps. Each one is saved as you go.' + (FILE ? '' : ' Already have a data file? <button class="mini ghost" data-a="vfopen">Open it</button>')}</p>` +
     (all
       ? ''
       : `<ol style="padding-left:20px;margin:0">` +
         st(
           1,
+          d0,
+          'Where am I',
+          2,
+          `<p class="small" style="margin:4px 0 8px">Before any tactics: how you feel, what you want, what is next. Can you name three things you want in a next role, or are you just escaping the last one?</p><a class="btn mini pri" href="#reflect">Check where I am</a>`,
+        ) +
+        st(
+          2,
           d1,
           'Your story, loaded by Fo',
           3,
           `<p class="small" style="margin:4px 0 8px">Tell Fo where your resume lives, or drop it in. Fo reads it, fills your fact sheet, and you check every field before it is kept.</p><a class="btn mini pri" href="#start" data-a="frmore" data-n="story-load">Let Fo load my story</a> <label class="btn mini ghost" style="cursor:pointer">Upload my resume<input type="file" class="rfile" accept=".pdf,.docx,.doc,.txt,.md,.rtf,application/pdf" style="position:absolute;opacity:0;width:1px;height:1px"></label> <a class="btn mini ghost" href="#start" data-a="frmore">Other ways: paste text, LinkedIn, voice</a><p class="note" style="margin:6px 0">Manual upload reads your file on this device first. In the Claude artifact, its text goes to Claude to sort into fields; it does not go to Fo.</p>`,
         ) +
         st(
-          2,
+          3,
           d2,
           'Where you are headed',
           2,
           `<p class="small" style="margin:4px 0 8px">Pick the role you want next. You can change it any time. Not sure which? Fo reads your fact sheet and narrows the list with you.</p><div class="row">${pick}</div><p class="small" style="margin:6px 0 0"><a href="#roles">See all AI roles</a></p>`,
         ) +
         st(
-          3,
+          4,
           d3,
           'Your first move',
           5,

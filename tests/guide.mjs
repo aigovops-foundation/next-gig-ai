@@ -48,8 +48,8 @@ await test('Fo is named across onboarding and the walkthrough', async (page) => 
   header.includes('Fo does the legwork; you keep every decision.') ? ok('the header names Fo and keeps decisions with you') : bad('Fo header missing');
   const start = page.locator('main');
   const firstSteps = await start.locator('.frstep').allTextContents();
-  firstSteps.length === 3 && firstSteps.every((step) => step.includes('Fo')) && firstSteps.every((step) => !step.includes('Opened from its claude.ai link'))
-    ? ok('the three first steps name Fo and the old note is gone') : bad('first-visit copy does not name Fo throughout');
+  firstSteps.length === 4 && firstSteps[0].includes('Where am I') && firstSteps.slice(1).every((step) => step.includes('Fo')) && firstSteps.every((step) => !step.includes('Opened from its claude.ai link'))
+    ? ok('Where am I comes first, the three subsequent steps name Fo and the old note is gone') : bad('first-visit copy does not put Where am I first or name Fo in subsequent steps');
   await start.getByRole('link', { name: 'Let Fo load my story' }).click();
   await start.getByRole('heading', { name: 'Load your story', exact: true }).waitFor();
   const foPrompt = await start.locator('#frmore').getByRole('link', { name: 'Let Fo load my story' }).getAttribute('href');

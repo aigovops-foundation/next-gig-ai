@@ -50,6 +50,17 @@ tool's questions (`ASKS`) and pre-fills them from the member's own data. `docs/s
   bookmark asks before filling a page on another site. The member checks every outlined field and
   submits the form themselves.
 
+- **Walkthrough copy: Connect Fo (Bob, Jan 1).** In Prep, after you pick a target role, the
+  walkthrough step becomes **Connect Fo**:
+
+  > One connected assistant replaces the stack: the agent, the tracker, the coach and the watch.
+  > Connect your email, calendar and tracker sheet; Fo runs the plays from there.
+
+  This is a copy change that points members to the existing Automate with Fo guide. Connecting
+  services happens in the member's Wajo account, not in Pick your tools. The Pick your tools page and
+  its `tooluse` storage are unchanged. Nothing is sent to any service by the picker, and this change
+  causes no new data to leave the device.
+
 ## Consequences
 
 - Guided sign-up stays copy and paste. There is still no autofill or automation (ADR 0005).

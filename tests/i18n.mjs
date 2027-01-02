@@ -116,6 +116,7 @@ await test('a typed Spanish choice in the guided interview is understood', async
   await page.waitForSelector('main > *');
   await page.click('[data-a="gstart"][data-v="0"]');
   await page.click('#langtog');
+  (await page.textContent('#moretog')) === 'Más: Una llamada con Fo' ? ok('the selected More label for the Fo call is Spanish') : bad('the selected More label for the Fo call stayed English');
   await page.locator('[data-a="ggo"]', { hasText: 'Pipeline' }).click();
   for (const t of ['Contoso Health', 'AI Governance Lead', 'Entrevista', 'in 3 days']) { await page.fill('#g-ans', t); await page.press('#g-ans', 'Enter'); await page.waitForTimeout(80); }
   const stage = await page.evaluate(() => (JSON.parse(localStorage.getItem('aigovops-nextgig-v1') || '{}').jobs || []).find((j) => j.company === 'Contoso Health')?.stage);

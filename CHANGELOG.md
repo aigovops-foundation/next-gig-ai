@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Next Gig names Fo as the assistant across onboarding, interview prep, the daily brief and the walkthrough. Each step names the work Fo does and the decision you keep (#113).
+
 - **Humans helping humans.** The step-by-step walkthrough now leads with people, not portals: Where am I before any tactics, then your story, target roles, then tools; networking (coffee chats, a weekly ten-minutes-of-wisdom ask, five conversations a week asking for referrals, pods of 4 to 6) comes before the target list. Referred candidates reach interview 40% of the time; cold applicants 3% (Ashby). Get started’s first visit adds Where am I as an optional first step. Spanish included.
 - **Drafts say only what you entered.** The Me page no longer writes a layoff story, a certification date or a claim you did not give it. Missing facts show as [bracketed] prompts, and a certification in progress is never presented as held.
 - **Resumes read better without Claude**: job title, years, field, results, skills, certifications and work history are found on the device, and the review says which main facts were not found.

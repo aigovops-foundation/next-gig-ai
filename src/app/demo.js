@@ -33,7 +33,7 @@ const TOUR = [
   {
     go: 'interview',
     t: 'Prep',
-    d: 'In your own copy, the interview agent writes questions and draft answers only from the documents you tick, here a sample resume. Answers worth keeping go to the answer bank. Claude features are off in the walkthrough.',
+    d: 'In your own copy, Fo drafts questions and answers from the documents you tick, here a sample resume. Keep useful answers in your answer bank. The walkthrough does not use Fo or Claude.',
   },
   {
     go: 'coffee',

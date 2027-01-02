@@ -1,6 +1,6 @@
 # ADR 0008: Pick your tools, with reusable or copy-and-paste sign-up answers
 
-- Status: Proposed
+- Status: Accepted (Bob Rapp, 2027-01-01)
 - Date: 2026-12-10
 - Deciders: Bob Rapp (maintainer)
 
